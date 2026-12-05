@@ -378,15 +378,15 @@
             <svg class="edge" viewBox="0 0 220 142" role="img" aria-label="Penumbra gave 86%; a news-only forecast gave 32%">
               <path d="M110 6 V72 M110 88 V120" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/><!-- 50%, broken where the second label crosses it -->
               <path d="M20 6 V120" stroke="rgba(236,238,242,.3)"/>
-              <text class="edge__lab" x="20" y="20" fill="#ffaa40">Penumbra</text>
-              <defs><clipPath id="daybreak-edge-clip"><rect x="20" y="0" width="210" height="142"/></clipPath></defs>
-              <g clip-path="url(#daybreak-edge-clip)"><!-- the bars' rounded starts tuck behind the axis, so they meet it square -->
-              <rect class="edge__bar edge__bar--us" x="17" y="28" width="183" height="22" rx="3" fill="#ffaa40" style="--p:0"/>
-              <rect class="edge__bar" x="17" y="90" width="183" height="22" rx="3" fill="rgba(236,238,242,.45)" style="--p:0"/>
+              <text class="edge__lab" x="25" y="20" fill="#ffaa40">Penumbra</text>
+              <defs><clipPath id="daybreak-edge-clip"><rect x="20.5" y="0" width="210" height="142"/></clipPath></defs>
+              <g clip-path="url(#daybreak-edge-clip)"><!-- the bars start where the axis's stroke ends, square, with their rounded starts clipped off -->
+              <rect class="edge__bar edge__bar--us" x="17.5" y="28" width="183" height="22" rx="3" fill="#ffaa40" style="--p:0"/>
+              <rect class="edge__bar" x="17.5" y="90" width="183" height="22" rx="3" fill="rgba(236,238,242,.45)" style="--p:0"/>
               </g>
-              <text class="edge__lab edge__them" x="20" y="82" fill="#c4c8d1">News-only forecast</text>
-              <text class="edge__val" x="20" y="44.5" fill="#ffaa40" style="--p:0">0%</text>
-              <text class="edge__val" x="20" y="106.5" fill="#c4c8d1" style="--p:0">0%</text>
+              <text class="edge__lab edge__them" x="25" y="82" fill="#c4c8d1">News-only forecast</text>
+              <text class="edge__val" x="20.5" y="44.5" fill="#ffaa40" style="--p:0">0%</text>
+              <text class="edge__val" x="20.5" y="106.5" fill="#c4c8d1" style="--p:0">0%</text>
               <g class="horizon__ax" text-anchor="middle">
                 <text x="20" y="136">0%</text><text x="110" y="136">50%</text><text x="200" y="136">100%</text>
               </g>
