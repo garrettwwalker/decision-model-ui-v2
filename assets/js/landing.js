@@ -294,9 +294,9 @@
     var tile = document.querySelector(".edge-tile");
     if (!tile) return;
     var CASES = [
-      { t: "Clashes between Pakistan and Afghanistan", note: "The chance of clashes between Pakistan and Afghanistan, forecast 40 days before they began.", us: 86, them: 32, who: "News-only forecast" },
-      { t: "A new high representative for Bosnia takes office", note: "The chance a new high representative for Bosnia takes office, against the prediction market’s price.", us: 40, them: 93, who: "Prediction market" },
-      { t: "El Niño strengthens", note: "The chance El Niño strengthens, against a forecast built from news alone.", us: 69, them: 15, who: "News-only forecast" }
+      { t: "Clashes between Pakistan and Afghanistan", note: "Clashes began October 11, 2025. Forecast 40 days before.", us: 86, them: 32, who: "News-only forecast" },
+      { t: "A new high representative for Bosnia takes office", note: "The new high representative took office July 1, 2026.", us: 40, them: 93, who: "Prediction market" },
+      { t: "El Niño strengthens", note: "Confirmed in a NOAA report on August 13, 2026.", us: 69, them: 15, who: "News-only forecast" }
     ];
     var title = tile.querySelector(".edge__t"), note = tile.querySelector(".edge__note");
     var svg = tile.querySelector(".edge"), them = tile.querySelector(".edge__them");
