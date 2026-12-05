@@ -245,7 +245,7 @@
   /* ---------- Rigor charts: lines draw themselves once, left to right, when scrolled into view ---------- */
   (function () {
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var charts = Array.prototype.slice.call(document.querySelectorAll(".calib, .horizon, .edge"));
+    var charts = Array.prototype.slice.call(document.querySelectorAll(".calib, .horizon"));
     if (still || !charts.length) return;
     // a clip reveal works for solid, dashed and dotted lines alike
     function clip(el, k) { el.style.clipPath = "inset(-10% " + ((1 - k) * 110 - 10).toFixed(2) + "% -10% -10%)"; }
@@ -285,6 +285,63 @@
     }
     window.addEventListener("scroll", check, { passive: true });
     check();
+  })();
+
+  /* ---------- Rigor: our forecasts against the crowd's, taking turns. The bars rise once the tile comes into view; the
+     pager's current segment fills over six seconds and its animationend moves on (paused under the pointer or focus,
+     and never on its own under reduced motion). ---------- */
+  (function () {
+    var tile = document.querySelector(".edge-tile");
+    if (!tile) return;
+    var CASES = [
+      { q: "Clashes between Pakistan and Afghanistan, forecast 40 days out", us: 86, them: 32, who: "News-only forecast" },
+      { q: "A new high representative for Bosnia takes office", us: 40, them: 93, who: "Prediction market" },
+      { q: "El Niño strengthens", us: 69, them: 15, who: "News-only forecast" }
+    ];
+    var q = tile.querySelector(".edge__q"), svg = tile.querySelector(".edge"), them = tile.querySelector(".edge__them");
+    var bars = tile.querySelectorAll(".edge__bar"), vals = tile.querySelectorAll(".edge__val");
+    var btns = Array.prototype.slice.call(tile.querySelectorAll(".edge__pager button"));
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var cur = 0, shown = [0, 0];
+    function count(el, from, to) {
+      if (still) { el.textContent = to + "%"; return; }
+      var t0 = performance.now();
+      (function f(now) {
+        var k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(from + (to - from) * e) + "%";
+        if (k < 1) requestAnimationFrame(f);
+      })(t0);
+    }
+    function set(i) {
+      var c = CASES[i], v = [c.us, c.them];
+      [0, 1].forEach(function (n) {
+        bars[n].style.setProperty("--p", v[n] / 100);
+        vals[n].style.setProperty("--p", v[n] / 100);
+        count(vals[n], shown[n], v[n]);
+        shown[n] = v[n];
+      });
+      svg.setAttribute("aria-label", "Penumbra gave " + c.us + "%; " + (c.who === "Prediction market" ? "the prediction market" : "a news-only forecast") + " gave " + c.them + "%");
+    }
+    function go(i) {
+      if (i === cur) return;
+      cur = i;
+      btns.forEach(function (b, n) { b.setAttribute("aria-pressed", n === i ? "true" : "false"); });
+      tile.classList.add("is-swap"); // the question and the other side's name fade out, change, and come back
+      setTimeout(function () {
+        q.textContent = CASES[i].q;
+        them.textContent = CASES[i].who;
+        tile.classList.remove("is-swap");
+      }, 250);
+      set(i);
+    }
+    btns.forEach(function (b, n) { b.addEventListener("click", function () { go(n); }); });
+    tile.querySelector(".edge__pager").addEventListener("animationend", function () { go((cur + 1) % CASES.length); });
+    function start() { set(0); tile.classList.add("is-run"); }
+    if (!("IntersectionObserver" in window)) { start(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { io.disconnect(); start(); }
+    }, { rootMargin: "0px 0px -15% 0px" });
+    io.observe(svg);
   })();
 
   /* ---------- Nav theme follows the section under it ---------- */

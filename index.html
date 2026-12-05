@@ -369,21 +369,28 @@
             <p class="rigor__foot mono">Scored per engine and per horizon, declined questions included.</p>
           </article>
 
-          <article class="note">
-            <h3 class="h3 rigor__h">We saw the Pakistan–Afghanistan clashes coming 40 days out.</h3>
-            <svg class="edge" viewBox="0 0 220 196" role="img" aria-label="Forecasts made 40 days before the clashes: Penumbra gave an 86% chance of clashes between Pakistan and Afghanistan; a news-only forecast gave 32%">
-              <path d="M110 40 V112 M110 128 V162" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/><!-- broken where the label crosses it -->
-              <text x="20" y="62" class="edge__lab" fill="#ffaa40">Penumbra</text>
-              <rect class="draw edge__hit" x="20" y="70" width="154.8" height="22" rx="3" fill="#ffaa40"/>
-              <text x="20" y="124" class="edge__lab" fill="#c4c8d1">News-only forecast</text>
-              <rect class="draw" style="--d:.25s" x="20" y="132" width="57.6" height="22" rx="3" fill="rgba(236,238,242,.45)"/>
-              <text x="181" y="86.5" class="edge__val draw-label" fill="#ffaa40">86%</text>
-              <text x="84" y="148.5" class="edge__val draw-label" style="--d:.25s" fill="#c4c8d1">32%</text>
-              <g class="horizon__ax" text-anchor="middle">
-                <text x="20" y="178">0%</text><text x="110" y="178">even odds</text><text x="200" y="178">100%</text>
+          <article class="note edge-tile">
+            <h3 class="h3 rigor__h">Where we parted from the crowd.</h3>
+            <p class="edge__q" aria-live="polite">Clashes between Pakistan and Afghanistan, forecast 40 days out</p>
+            <svg class="edge" viewBox="0 0 220 196" role="img" aria-label="Penumbra gave 86%; a news-only forecast gave 32%">
+              <g class="horizon__ax" text-anchor="end">
+                <text x="34" y="43">100%</text><text x="34" y="103">50%</text><text x="34" y="163">0%</text>
               </g>
+              <path d="M40 40 H210" stroke="rgba(236,238,242,.14)"/>
+              <path d="M40 100 H210" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/>
+              <rect class="edge__bar edge__bar--us" x="62" y="40" width="46" height="120" rx="3" fill="#ffaa40" style="--p:0"/>
+              <rect class="edge__bar" x="142" y="40" width="46" height="120" rx="3" fill="rgba(236,238,242,.45)" style="--p:0"/>
+              <path d="M40 160 H210" stroke="rgba(236,238,242,.3)"/>
+              <text class="edge__val" x="85" y="160" text-anchor="middle" fill="#ffaa40" style="--p:0">0%</text>
+              <text class="edge__val" x="165" y="160" text-anchor="middle" fill="#c4c8d1" style="--p:0">0%</text>
+              <text class="edge__lab" x="85" y="178" text-anchor="middle" fill="#ffaa40">Penumbra</text>
+              <text class="edge__lab edge__them" x="165" y="178" text-anchor="middle" fill="#c4c8d1">News-only forecast</text>
             </svg>
-            <p class="rigor__foot mono">The chance of clashes between Pakistan and Afghanistan, forecast 40 days before they began.</p>
+            <div class="rigor__foot edge__pager" role="group" aria-label="Choose a forecast">
+              <button type="button" aria-label="Pakistan and Afghanistan" aria-pressed="true"><i></i></button>
+              <button type="button" aria-label="Bosnia’s high representative" aria-pressed="false"><i></i></button>
+              <button type="button" aria-label="El Niño" aria-pressed="false"><i></i></button>
+            </div>
           </article>
         </div>
         <p class="rigor__note mono">Figures on this page are illustrative mockup data.</p>
