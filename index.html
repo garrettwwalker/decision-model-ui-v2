@@ -380,13 +380,13 @@
               <path d="M110 4 V150" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/><!-- 50%, the axis's full height; labels it crosses carry a halo -->
               <defs><clipPath id="daybreak-edge-clip"><rect x="20.5" y="0" width="210" height="176"/></clipPath></defs>
               <g clip-path="url(#daybreak-edge-clip)"><!-- the bars start where the axis's stroke ends, square, with their rounded starts clipped off -->
-              <rect class="edge__bar edge__bar--us" x="17.5" y="32" width="183" height="28" rx="3" fill="#ffaa40" style="--p:0"/>
-              <rect class="edge__bar" x="17.5" y="108" width="183" height="28" rx="3" fill="#77797f" style="--p:0"/>
+              <rect class="edge__bar edge__bar--us" x="17.5" y="32" width="3" height="28" rx="3" fill="#ffaa40"/>
+              <rect class="edge__bar" x="17.5" y="108" width="3" height="28" rx="3" fill="#77797f"/>
               </g>
               <text class="edge__lab" x="25" y="23" fill="#ffaa40">Penumbra</text>
               <text class="edge__lab edge__them" x="25" y="99" fill="#c4c8d1">News-only forecast</text>
-              <text class="edge__val" x="20.5" y="51.5" fill="#ffaa40" style="--p:0">0%</text>
-              <text class="edge__val" x="20.5" y="127.5" fill="#c4c8d1" style="--p:0">0%</text>
+              <text class="edge__val" x="26.5" y="51.5" fill="#ffaa40">0%</text>
+              <text class="edge__val" x="26.5" y="127.5" fill="#c4c8d1">0%</text>
               <g class="horizon__ax" text-anchor="middle">
                 <text x="20" y="166">0%</text><text x="110" y="166">50%</text><text x="200" y="166">100%</text>
               </g>

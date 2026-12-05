@@ -314,21 +314,26 @@
     fit();
     window.addEventListener("resize", fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    function count(el, from, to) {
-      if (still) { el.textContent = to + "%"; return; }
+    // each bar's width, its figure's place past the end, and the figure itself move together; the width changes rather
+    // than a scale, which squashed the rounded tips of short bars
+    function draw(n, p) {
+      bars[n].setAttribute("width", (3 + p * 1.8).toFixed(2)); // 3 hides under the clip at the axis; 180 units is 100%
+      vals[n].setAttribute("x", (26.5 + p * 1.8).toFixed(2));
+      vals[n].textContent = Math.round(p) + "%";
+    }
+    function move(n, from, to) {
+      if (still) { draw(n, to); return; }
       var t0 = performance.now();
       (function f(now) {
         var k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = Math.round(from + (to - from) * e) + "%";
+        draw(n, from + (to - from) * e);
         if (k < 1) requestAnimationFrame(f);
       })(t0);
     }
     function set(i) {
       var c = CASES[i], v = [c.us, c.them];
       [0, 1].forEach(function (n) {
-        bars[n].style.setProperty("--p", v[n] / 100);
-        vals[n].style.setProperty("--p", v[n] / 100);
-        count(vals[n], shown[n], v[n]);
+        move(n, shown[n], v[n]);
         shown[n] = v[n];
       });
       svg.setAttribute("aria-label", "Penumbra gave " + c.us + "%; " + (c.who === "Prediction market" ? "the prediction market" : "a news-only forecast") + " gave " + c.them + "%");
