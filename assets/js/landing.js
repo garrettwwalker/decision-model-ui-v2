@@ -296,7 +296,7 @@
     var CASES = [
       { t: "Clashes between Pakistan and Afghanistan", note: "Clashes began October 11, 2025. Forecast 40 days before.", us: 86, them: 32, who: "News-only forecast" },
       { t: "A new high representative for Bosnia takes office", note: "No new high representative had taken office by September 7, 2026.", us: 40, them: 93, who: "Prediction market" },
-      { t: "El Niño strengthens", note: "Confirmed in a NOAA report on August 13, 2026.", us: 69, them: 15, who: "News-only forecast" }
+      { t: "El Niño is stronger than it was in July", note: "Confirmed in a NOAA report on August 13, 2026.", us: 69, them: 15, who: "News-only forecast" }
     ];
     var title = tile.querySelector(".edge__t"), note = tile.querySelector(".edge__note");
     var svg = tile.querySelector(".edge"), them = tile.querySelector(".edge__them");
