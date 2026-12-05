@@ -287,8 +287,7 @@
     check();
   })();
 
-  /* ---------- Rigor: our forecasts against another, taking turns every six seconds (held while the pointer or focus is
-     on the tile). The title and the note beneath change with it; both keep the height of their longest version, so the
+  /* ---------- Rigor: our forecasts against another, taking turns every six seconds. The title and the note beneath change with it; both keep the height of their longest version, so the
      row never jumps. The bars rise once the tile comes into view. ---------- */
   (function () {
     var tile = document.querySelector(".edge-tile");
@@ -302,7 +301,7 @@
     var svg = tile.querySelector(".edge"), them = tile.querySelector(".edge__them");
     var bars = tile.querySelectorAll(".edge__bar"), vals = tile.querySelectorAll(".edge__val");
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var cur = 0, shown = [0, 0], held = false;
+    var cur = 0, shown = [0, 0];
     function fit() { // reserve the tallest version's height for the title and the note
       [[title, "t"], [note, "note"]].forEach(function (pair) {
         var el = pair[0], keep = el.textContent, h = 0;
@@ -345,11 +344,9 @@
       }, 250);
       set(cur);
     }
-    tile.addEventListener("mouseenter", function () { held = true; });
-    tile.addEventListener("mouseleave", function () { held = false; });
     function start() {
       set(0);
-      setInterval(function () { if (!held && !document.hidden) next(); }, 6000);
+      setInterval(function () { if (!document.hidden) next(); }, 6000);
     }
     if (!("IntersectionObserver" in window)) { start(); return; }
     var io = new IntersectionObserver(function (es) {

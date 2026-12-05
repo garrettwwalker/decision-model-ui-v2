@@ -606,7 +606,7 @@ main, .footer { position: relative; z-index: 2; }
 .horizon__lab { font: 700 10px var(--font); }
 .horizon__ax { font: 500 9px var(--font); fill: var(--moon-3); } /* about 11px on screen */
 .edge { width: 100%; max-width: 280px; margin: 0.25rem auto; overflow: visible; }
-.edge__lab { font: 700 10px var(--font); transition: opacity 0.25s; }
+.edge__lab { font: 700 10px var(--font); transition: opacity 0.25s; paint-order: stroke; stroke: #181b22; stroke-width: 4px; stroke-linejoin: round; } /* a halo in the card's color where the 50% line passes behind */
 .edge__val { font: 700 15px var(--font); font-variant-numeric: tabular-nums; }
 .edge__t, .edge__note { transition: opacity 0.25s; }
 .edge-tile.is-swap .edge__t, .edge-tile.is-swap .edge__note, .edge-tile.is-swap .edge__them { opacity: 0; }
