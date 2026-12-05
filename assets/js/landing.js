@@ -287,22 +287,34 @@
     check();
   })();
 
-  /* ---------- Rigor: our forecasts against the crowd's, taking turns. The bars rise once the tile comes into view; the
-     pager's current segment fills over six seconds and its animationend moves on (paused under the pointer or focus,
-     and never on its own under reduced motion). ---------- */
+  /* ---------- Rigor: our forecasts against another, taking turns every six seconds (held while the pointer or focus is
+     on the tile). The title and the note beneath change with it; both keep the height of their longest version, so the
+     row never jumps. The bars rise once the tile comes into view. ---------- */
   (function () {
     var tile = document.querySelector(".edge-tile");
     if (!tile) return;
     var CASES = [
-      { q: "Clashes between Pakistan and Afghanistan, forecast 40 days out", us: 86, them: 32, who: "News-only forecast" },
-      { q: "A new high representative for Bosnia takes office", us: 40, them: 93, who: "Prediction market" },
-      { q: "El Niño strengthens", us: 69, them: 15, who: "News-only forecast" }
+      { t: "We predicted that Pakistan and Afghanistan would clash.", note: "The chance of clashes between Pakistan and Afghanistan, forecast 40 days before they began.", us: 86, them: 32, who: "News-only forecast" },
+      { t: "We forecasted that Bosnia’s new high representative was unlikely to take office.", note: "The chance a new high representative for Bosnia takes office, against the prediction market’s price.", us: 40, them: 93, who: "Prediction market" },
+      { t: "We forecasted that El Niño would strengthen.", note: "The chance El Niño strengthens, against a forecast built from news alone.", us: 69, them: 15, who: "News-only forecast" }
     ];
-    var q = tile.querySelector(".edge__q"), svg = tile.querySelector(".edge"), them = tile.querySelector(".edge__them");
+    var title = tile.querySelector(".edge__t"), note = tile.querySelector(".edge__note");
+    var svg = tile.querySelector(".edge"), them = tile.querySelector(".edge__them");
     var bars = tile.querySelectorAll(".edge__bar"), vals = tile.querySelectorAll(".edge__val");
-    var btns = Array.prototype.slice.call(tile.querySelectorAll(".edge__pager button"));
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var cur = 0, shown = [0, 0];
+    var cur = 0, shown = [0, 0], held = false;
+    function fit() { // reserve the tallest version's height for the title and the note
+      [[title, "t"], [note, "note"]].forEach(function (pair) {
+        var el = pair[0], keep = el.textContent, h = 0;
+        el.style.minHeight = "";
+        CASES.forEach(function (c) { el.textContent = c[pair[1]]; h = Math.max(h, el.offsetHeight); });
+        el.textContent = keep;
+        el.style.minHeight = h + "px";
+      });
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     function count(el, from, to) {
       if (still) { el.textContent = to + "%"; return; }
       var t0 = performance.now();
@@ -322,21 +334,23 @@
       });
       svg.setAttribute("aria-label", "Penumbra gave " + c.us + "%; " + (c.who === "Prediction market" ? "the prediction market" : "a news-only forecast") + " gave " + c.them + "%");
     }
-    function go(i) {
-      if (i === cur) return;
-      cur = i;
-      btns.forEach(function (b, n) { b.setAttribute("aria-pressed", n === i ? "true" : "false"); });
-      tile.classList.add("is-swap"); // the question and the other side's name fade out, change, and come back
+    function next() {
+      cur = (cur + 1) % CASES.length;
+      tile.classList.add("is-swap"); // the words fade out, change, and come back as the bars move
       setTimeout(function () {
-        q.textContent = CASES[i].q;
-        them.textContent = CASES[i].who;
+        title.textContent = CASES[cur].t;
+        note.textContent = CASES[cur].note;
+        them.textContent = CASES[cur].who;
         tile.classList.remove("is-swap");
       }, 250);
-      set(i);
+      set(cur);
     }
-    btns.forEach(function (b, n) { b.addEventListener("click", function () { go(n); }); });
-    tile.querySelector(".edge__pager").addEventListener("animationend", function () { go((cur + 1) % CASES.length); });
-    function start() { set(0); tile.classList.add("is-run"); }
+    tile.addEventListener("mouseenter", function () { held = true; });
+    tile.addEventListener("mouseleave", function () { held = false; });
+    function start() {
+      set(0);
+      setInterval(function () { if (!held && !document.hidden) next(); }, 6000);
+    }
     if (!("IntersectionObserver" in window)) { start(); return; }
     var io = new IntersectionObserver(function (es) {
       if (es[0].isIntersecting) { io.disconnect(); start(); }
