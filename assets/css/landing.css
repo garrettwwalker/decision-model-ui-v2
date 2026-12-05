@@ -601,9 +601,10 @@ main, .footer { position: relative; z-index: 2; }
 .horizon { width: 100%; max-width: 280px; margin: 0.25rem auto; overflow: visible; }
 .horizon__lab { font: 700 10px var(--font); }
 .horizon__ax { font: 500 9px var(--font); fill: var(--moon-3); } /* about 11px on screen */
-.prov { list-style: none; margin: 1.75rem 0 0; /* first line level with the tops of the two charts beside it */ padding: 0; display: grid; gap: 0.55rem; font-size: 0.82rem; }
-.prov li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.5rem; color: var(--moon-2); }
-.prov .mono { color: var(--moon-3); font-size: 0.75rem; }
+.edge { width: 100%; max-width: 280px; margin: 0.25rem auto; overflow: visible; }
+.edge__hit { filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); } /* only the answer is lit */
+.edge__lab { font: 700 10px var(--font); }
+.edge__val { font: 700 15px var(--font); font-variant-numeric: tabular-nums; }
 @media (max-width: 960px) {
   .rigor__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; }
   .rigor__lede { margin-left: 0; }
