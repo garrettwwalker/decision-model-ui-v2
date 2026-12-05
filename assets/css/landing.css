@@ -591,14 +591,18 @@ main, .footer { position: relative; z-index: 2; }
 .rigor__lede { max-width: 34rem; margin: 2rem 0 3.5rem calc(clamp(0rem, 6vw, 6rem) + 0.15rem); font-size: 1.1rem; color: var(--moon-2); }
 .rigor__lede .w.on { color: var(--moon-2); }
 .rigor__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 76rem; align-items: stretch; }
-.rigor__grid .note { display: flex; flex-direction: column; gap: 0.75rem; }
+/* the tiles share four rows (heading, question, chart, foot), so the charts' bottom axes and the feet's rules line up
+   however the headings wrap; the first two tiles have no question, so their charts span its row and sit at the foot */
+.rigor__grid .note { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0.75rem; }
+.rigor__grid .note > svg { align-self: end; }
+.rigor__grid .note > .rigor__h:first-child + svg { grid-row: 2 / 4; }
 .rigor__h { font-size: 1.3rem; }
-.rigor__foot { margin: auto 0 0; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--moon-3); }
+.rigor__foot { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--moon-3); }
 .rigor__note { margin: 2.5rem 0 0; font-size: var(--fs-micro); color: var(--moon-3); }
 .rigor__note .w.on { color: var(--moon-3); }
 .calib { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
 .calib .draw { filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); }
-.horizon { width: 100%; max-width: 280px; margin: 0.25rem auto; overflow: visible; }
+.horizon { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
 .horizon__lab { font: 700 10px var(--font); }
 .horizon__ax { font: 500 9px var(--font); fill: var(--moon-3); } /* about 11px on screen */
 .edge { width: 100%; max-width: 280px; margin: 0.25rem auto; overflow: visible; }

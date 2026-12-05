@@ -351,20 +351,22 @@
 
           <article class="note">
             <h3 class="h3 rigor__h">We publish where our skill runs out.</h3>
-            <svg class="horizon" viewBox="0 0 220 196" role="img" aria-label="Forecasting skill by horizon for each engine. Telemetry skill is highest over days and reaches zero within about three weeks. Judgment holds for months. Procedure holds out to a year. Past zero, the Totality engine declines to forecast.">
-              <line x1="26" y1="160" x2="206" y2="160" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/>
-              <path class="draw" d="M26 34 C50 40 64 62 78 96 S100 150 112 160" fill="none" stroke="#ffe07a" stroke-width="2.5"/>
-              <path class="draw" style="--d:.25s" d="M26 82 C70 84 110 96 140 124 S168 156 178 160" fill="none" stroke="#ff8a4c" stroke-width="2.5"/>
-              <path class="draw" style="--d:.5s" d="M26 112 C80 110 140 112 170 120 S200 130 206 134" fill="none" stroke="#ff6a9a" stroke-width="2.5" stroke-dasharray="6 4"/>
-              <line x1="26" y1="20" x2="26" y2="160" stroke="rgba(236,238,242,.22)"/>
-              <text x="40" y="30" class="horizon__lab draw-label" fill="#ffe07a">telemetry</text>
-              <text x="96" y="86" class="horizon__lab draw-label" style="--d:.25s" fill="#ff8a4c">judgment</text>
-              <text x="150" y="106" class="horizon__lab draw-label" style="--d:.5s" fill="#ff6a9a">procedure</text>
-              <text x="206" y="174" class="horizon__ax" text-anchor="end">past zero, we decline</text>
-              <g class="horizon__ax" text-anchor="middle">
-                <text x="26" y="188">1 day</text><text x="78" y="188">1 week</text><text x="126" y="188">1 month</text><text x="200" y="188">1 year</text>
+            <svg class="horizon" viewBox="0 0 210 208" role="img" aria-label="Forecasting skill by horizon for each engine. Telemetry skill is highest over days and reaches zero within about three weeks. Judgment holds for months. Procedure holds out to a year. Past zero, the Totality engine declines to forecast.">
+              <line x1="26" y1="190" x2="206" y2="190" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/>
+              <!-- the curves stretched down so the baseline sits level with the calibration chart's beside it -->
+              <g transform="matrix(1 0 0 1.2143 0 -4.286)">
+                <path class="draw" vector-effect="non-scaling-stroke" d="M26 34 C50 40 64 62 78 96 S100 150 112 160" fill="none" stroke="#ffe07a" stroke-width="2.5"/>
+                <path class="draw" vector-effect="non-scaling-stroke" style="--d:.25s" d="M26 82 C70 84 110 96 140 124 S168 156 178 160" fill="none" stroke="#ff8a4c" stroke-width="2.5"/>
+                <path class="draw" vector-effect="non-scaling-stroke" style="--d:.5s" d="M26 112 C80 110 140 112 170 120 S200 130 206 134" fill="none" stroke="#ff6a9a" stroke-width="2.5" stroke-dasharray="6 4"/>
               </g>
-              <text x="10" y="90" class="horizon__ax" text-anchor="middle" transform="rotate(-90 10 90)">skill over base rate</text>
+              <line x1="26" y1="20" x2="26" y2="190" stroke="rgba(236,238,242,.22)"/>
+              <text x="40" y="32" class="horizon__lab draw-label" fill="#ffe07a">telemetry</text>
+              <text x="96" y="100" class="horizon__lab draw-label" style="--d:.25s" fill="#ff8a4c">judgment</text>
+              <text x="150" y="124" class="horizon__lab draw-label" style="--d:.5s" fill="#ff6a9a">procedure</text>
+              <g class="horizon__ax" text-anchor="middle">
+                <text x="26" y="202">1 day</text><text x="78" y="202">1 week</text><text x="126" y="202">1 month</text><text x="196" y="202">1 year</text>
+              </g>
+              <text x="10" y="105" class="horizon__ax" text-anchor="middle" transform="rotate(-90 10 105)">skill over base rate</text>
             </svg>
             <p class="rigor__foot mono">Scored per engine and per horizon, declined questions included.</p>
           </article>
