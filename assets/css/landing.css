@@ -610,10 +610,10 @@ main, .footer { position: relative; z-index: 2; }
 .edge__val { font: 700 15px var(--font); font-variant-numeric: tabular-nums; }
 .edge__t, .edge__note { transition: opacity 0.25s; }
 .edge-tile.is-swap .edge__t, .edge-tile.is-swap .edge__note, .edge-tile.is-swap .edge__them { opacity: 0; }
-/* bars rise from the axis to --p (0 to 1); each figure rides 6 units above its bar */
-.edge__bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--p)); transition: transform 0.9s cubic-bezier(.3,.7,.3,1); }
+/* bars grow from the axis to --p (0 to 1); each figure rides 6 units past its bar's end */
+.edge__bar { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(var(--p)); transition: transform 0.9s cubic-bezier(.3,.7,.3,1); }
 .edge__bar--us { filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); } /* only the answer is lit */
-.edge__val { transform: translateY(calc(var(--p) * -120px - 6px)); transition: transform 0.9s cubic-bezier(.3,.7,.3,1); }
+.edge__val { transform: translateX(calc(var(--p) * 180px + 6px)); transition: transform 0.9s cubic-bezier(.3,.7,.3,1); }
 @media (prefers-reduced-motion: reduce) {
   .edge__bar, .edge__val { transition: none; }
 }
