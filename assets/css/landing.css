@@ -468,14 +468,17 @@ main, .footer { position: relative; z-index: 2; }
 .pv-ecl__moon { fill: #07080b; stroke: #ffe3a0; stroke-width: 1.2; filter: drop-shadow(0 0 3px rgba(255, 225, 150, 0.9)); }
 @media (prefers-reduced-motion: reduce) { .pv-ecl__corona, .pv-ecl__ray, .pv-ecl__str { animation: none; } }
 .pv-av { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-weight: 800; background: rgba(236, 238, 242, 0.1); color: var(--moon); }
-/* the decision lab's grid sits out of the flow, so the card's neighbours set its height, and its six rows stretch to fill it */
+/* the decision lab's grid sits out of the flow, so the card's neighbours set its height; landing.js picks its columns and rows to fit */
 .pv-mid { flex: 1; position: relative; min-height: 6rem; }
-.pv-heat { position: absolute; inset: 0.85rem; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 3px; }
+.pv-heat { position: absolute; inset: 0.85rem; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 3px; } /* until landing.js fits it */
 .pv-heat span { border-radius: 3px; }
 /* the living plan's rows spread down the space the same way */
 .pv-team { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
 @media (max-width: 1240px) { .modes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; } }
-@media (max-width: 760px) { .modes__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; gap: 2.5rem; } }
+@media (max-width: 760px) {
+  .modes__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; gap: 2.5rem; }
+  .pv-mid { flex: none; aspect-ratio: 2 / 1; } /* one card to a row: no neighbour sets its height, so the box takes a shape of its own */
+}
 
 /* ---------- What should I do? A moon chart ----------
    The four responses waxing from crescent to full moon, worst to best, on one orbit line; the best glows.

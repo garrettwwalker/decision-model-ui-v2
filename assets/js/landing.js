@@ -413,14 +413,16 @@
   });
 
   /* ---------- Decision lab preview heatmap (the old workbench card's) ----------
-     Six rows of eight, stretched to fill the space the card's neighbours leave under its line. */
+     It fills the space the card's neighbours leave under its line. The number of columns and rows follows that space, so
+     the squares stay close to one shape at any window size (six rows of eight on a wide screen), then stretch a little
+     to fill it exactly. */
   var heat = document.querySelector("[data-heat]");
   if (heat) {
     var vals = [.12,.08,.31,.05,.62,.18,.09,.22, .41,.12,.08,.71,.15,.05,.33,.10,
                 .06,.44,.19,.09,.07,.28,.52,.14, .23,.05,.11,.36,.83,.17,.06,.09,
                 .14,.27,.06,.48,.21,.11,.39,.04];
     var hue = DB_rng(29); hue(); // skip the first draw, which is tiny for a small seed
-    var more = DB_rng(53); // readings for rows past the first five, mostly low like the rest
+    var more = DB_rng(53); // readings past the first forty, mostly low like the rest
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var cells = [];
     var addCell = function () {
@@ -431,7 +433,20 @@
       // about four in five cells swing slowly around their reading, clearly enough to read as live, each on its own period and phase
       cells.push({ el: c, base: v, h: h, amp: Math.random() < 0.2 ? 0 : 0.12 + Math.random() * 0.2, per: 3500 + Math.random() * 5000, ph: Math.random() * Math.PI * 2 });
     };
-    while (cells.length < 48) addCell(); // six rows of eight
+    var fitHeat = function () {
+      var box = heat.getBoundingClientRect(), W = box.width, H = box.height, gap = 3;
+      if (!W || !H) return;
+      var cols = Math.max(6, Math.min(14, Math.round((W + gap) / (30 + gap))));
+      var cellW = (W - (cols - 1) * gap) / cols;
+      var rows = Math.max(3, Math.min(9, Math.round((H + gap) / (cellW / 1.15 + gap))));
+      heat.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+      heat.style.gridTemplateRows = "repeat(" + rows + ", 1fr)";
+      while (cells.length < rows * cols) addCell();
+      while (cells.length > rows * cols) cells.pop().el.remove();
+    };
+    fitHeat();
+    if (window.ResizeObserver) new ResizeObserver(fitHeat).observe(heat);
+    else window.addEventListener("resize", fitHeat);
     if (!calm) {
       var shown = false, last = 0;
       var frame = function (t) {
