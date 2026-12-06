@@ -428,8 +428,8 @@
       var c = document.createElement("span"), h = hue(); // each cell's hue at random from the palette (seeded, so the same every visit)
       c.style.background = heatColor(v, h);
       heat.appendChild(c);
-      // about three-quarters of the cells breathe slowly around their reading, each on its own period and phase
-      cells.push({ el: c, base: v, h: h, amp: Math.random() < 0.25 ? 0 : 0.06 + Math.random() * 0.12, per: 3500 + Math.random() * 5000, ph: Math.random() * Math.PI * 2 });
+      // about four in five cells swing slowly around their reading, clearly enough to read as live, each on its own period and phase
+      cells.push({ el: c, base: v, h: h, amp: Math.random() < 0.2 ? 0 : 0.12 + Math.random() * 0.2, per: 3500 + Math.random() * 5000, ph: Math.random() * Math.PI * 2 });
     };
     while (cells.length < 48) addCell(); // six rows of eight
     if (!calm) {
