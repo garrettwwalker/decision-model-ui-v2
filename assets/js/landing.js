@@ -436,9 +436,9 @@
     var fitHeat = function () {
       var box = heat.getBoundingClientRect(), W = box.width, H = box.height, gap = 3;
       if (!W || !H) return;
-      var cols = Math.max(6, Math.min(14, Math.round((W + gap) / (30 + gap))));
+      var cols = Math.max(6, Math.min(10, Math.round((W + gap) / (30 + gap)))); // at most ten across: wider boxes get bigger squares, not more
       var cellW = (W - (cols - 1) * gap) / cols;
-      var rows = Math.max(3, Math.min(9, Math.round((H + gap) / (cellW / 1.15 + gap))));
+      var rows = Math.max(3, Math.min(6, Math.round((H + gap) / (cellW / 1.15 + gap))));
       heat.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
       heat.style.gridTemplateRows = "repeat(" + rows + ", 1fr)";
       while (cells.length < rows * cols) addCell();
