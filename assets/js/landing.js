@@ -412,31 +412,37 @@
     if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); toggle.focus(); }
   });
 
-  /* ---------- Decision lab preview heatmap (the old workbench card's) ---------- */
+  /* ---------- Decision lab preview heatmap (the old workbench card's) ----------
+     The card's height is set by its neighbours, so the grid adds or drops whole rows of squares to fill the space under
+     the card's line (the squares keep their shape; stretched ones were disliked). */
   var heat = document.querySelector("[data-heat]");
   if (heat) {
     var vals = [.12,.08,.31,.05,.62,.18,.09,.22, .41,.12,.08,.71,.15,.05,.33,.10,
                 .06,.44,.19,.09,.07,.28,.52,.14, .23,.05,.11,.36,.83,.17,.06,.09,
                 .14,.27,.06,.48,.21,.11,.39,.04];
     var hue = DB_rng(29); hue(); // skip the first draw, which is tiny for a small seed
-    var cells = vals.map(function (v) {
-      var c = document.createElement("span");
-      var h = hue(); // each cell gets a hue at random from the palette (seeded, so it's the same every visit)
+    var more = DB_rng(53); // readings for rows past the first five, mostly low like the rest
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var cells = [];
+    var addCell = function () {
+      var i = cells.length, v = i < vals.length ? vals[i] : Math.pow(more(), 2.2) * 0.8;
+      var c = document.createElement("span"), h = hue(); // each cell's hue at random from the palette (seeded, so the same every visit)
       c.style.background = heatColor(v, h);
       heat.appendChild(c);
-      return { el: c, base: v, h: h };
-    });
-    // a live panel: about three-quarters of the cells breathe slowly around their reading, each on its own
-    // period and phase, staying on the same ramp. Computed continuously (no CSS transitions to interrupt),
-    // only while the card is on screen, and never under reduced motion
-    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // about three-quarters of the cells breathe slowly around their reading, each on its own period and phase
+      cells.push({ el: c, base: v, h: h, amp: Math.random() < 0.25 ? 0 : 0.06 + Math.random() * 0.12, per: 3500 + Math.random() * 5000, ph: Math.random() * Math.PI * 2 });
+    };
+    var fitHeat = function () {
+      var box = heat.parentElement, gap = 3;
+      var cellH = (heat.clientWidth - 7 * gap) / 8 / 1.6;
+      var rows = Math.max(3, Math.floor((box.clientHeight - 2 * heat.offsetLeft + gap) / (cellH + gap)));
+      while (cells.length < rows * 8) addCell();
+      while (cells.length > rows * 8) cells.pop().el.remove();
+    };
+    fitHeat();
+    window.addEventListener("resize", fitHeat);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeat);
     if (!calm) {
-      var rnd = Math.random;
-      cells.forEach(function (c) {
-        c.amp = rnd() < 0.25 ? 0 : 0.06 + rnd() * 0.12;
-        c.per = 3500 + rnd() * 5000;
-        c.ph = rnd() * Math.PI * 2;
-      });
       var shown = false, last = 0;
       var frame = function (t) {
         if (shown && !document.hidden && t - last > 50) {
