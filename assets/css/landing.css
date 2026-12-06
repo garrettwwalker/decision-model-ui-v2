@@ -468,8 +468,12 @@ main, .footer { position: relative; z-index: 2; }
 .pv-ecl__moon { fill: #07080b; stroke: #ffe3a0; stroke-width: 1.2; filter: drop-shadow(0 0 3px rgba(255, 225, 150, 0.9)); }
 @media (prefers-reduced-motion: reduce) { .pv-ecl__corona, .pv-ecl__ray, .pv-ecl__str { animation: none; } }
 .pv-av { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-weight: 800; background: rgba(236, 238, 242, 0.1); color: var(--moon); }
-.pv-heat { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
-.pv-heat span { aspect-ratio: 1.6; border-radius: 3px; }
+/* the decision lab's grid fills whatever height the card leaves under its line, so no gap opens above it */
+.pv-mid { flex: 1; display: grid; }
+.pv-heat { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, minmax(14px, 1fr)); gap: 3px; }
+.pv-heat span { border-radius: 3px; }
+/* the living plan's rows spread down the space the same way */
+.pv-team { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
 @media (max-width: 1240px) { .modes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; } }
 @media (max-width: 760px) { .modes__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; gap: 2.5rem; } }
 
