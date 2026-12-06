@@ -170,12 +170,10 @@
               </div>
             </article>
             <article class="swan swan--trip">
-              <p class="swan__tag">Tripwire</p>
               <h3>False GPS signals near the Suez Canal</h3>
-              <p>41 ships jumped position overnight. The chance of a canal delay passed the line you set, and the alert went out at 04:12.</p>
+              <p>41 ships jumped position overnight, pushing the chance of a delay past your 10% tripwire.</p>
               <div class="trip" role="img" aria-label="The chance of a 2-day delay rose overnight from 6% to 14%, past your 10% tripwire">
                 <div class="trip__track"><i class="trip__fill"></i><i class="trip__mark"></i></div>
-                <div class="trip__scale"><span class="trip__set">Your tripwire, 10%</span></div>
               </div>
               <div class="swan__foot">
                 <p class="swan__p"><b>14%</b> <span>chance of a 2-day delay in the next two weeks</span></p>
@@ -257,20 +255,24 @@
 
         <div class="modes__grid">
           <article class="note mode">
-            <p class="eyebrow mode__for">for the C-suite and policy teams</p>
+            <p class="eyebrow mode__for">for the C-suite</p>
             <h3 class="h3">Briefings and memos</h3>
-            <p class="mode__desc">A daily brief with the decisions that matter this week, options memos for the big calls, and a policy simulator that shows how a bill would hit you as drafted and as amended.</p>
+            <p class="mode__desc">The decisions that matter this week, and how a new policy would hit you.</p>
             <div class="pv pv-war" aria-hidden="true">
               <div class="pv-stat"><span>Hormuz closed 7+ days</span><b>27%</b></div>
               <div class="pv-stat"><span>Three moves protect</span><b>$25.0M</b></div>
-              <div class="pv-stat"><span>Sanctions bill, as drafted</span><b class="pv-loss">$62M at risk</b></div>
+              <svg viewBox="0 0 220 70" class="pv-fan">
+                <path d="M0 52 C40 50 70 46 100 40 S170 22 220 14 L220 50 C170 52 130 56 100 58 S40 60 0 56Z" fill="#ff7a3c" fill-opacity=".16"/>
+                <path d="M0 54 C40 53 70 50 100 47 S170 36 220 30 L220 40 C170 44 130 50 100 52 S40 56 0 55Z" fill="#ff7a3c" fill-opacity=".32"/>
+                <path d="M0 54.5 C40 53.5 70 49 100 49.5 S170 39 220 35" fill="none" stroke="#ff9a5c" stroke-width="1.8"/>
+              </svg>
             </div>
           </article>
 
           <article class="note mode">
-            <p class="eyebrow mode__for">for strategy and risk teams</p>
+            <p class="eyebrow mode__for">for strategy teams</p>
             <h3 class="h3">Decision lab</h3>
-            <p class="mode__desc">Stress-test a plan before you commit: the smallest set of shocks that would break it, how rivals and regulators are likely to respond, and how markets would reprice.</p>
+            <p class="mode__desc">Test a plan against the shocks and rivals that could break it.</p>
             <div class="pv pv-lab" aria-hidden="true">
               <div class="pv-lab__row"><span>Data bill passes</span><span class="pv-ok">Holds</span></div>
               <div class="pv-lab__row"><span>A rival launches first</span><span class="pv-ok">Holds</span></div>
@@ -281,7 +283,7 @@
           <article class="note mode">
             <p class="eyebrow mode__for">for team leads and managers</p>
             <h3 class="h3">Living plan</h3>
-            <p class="mode__desc">Leadership’s decisions, turned into tasks, owners, and deadlines that redraft themselves as the odds move, with a playbook ready for each threat.</p>
+            <p class="mode__desc">Leadership’s decisions, turned into tasks that redraft themselves as the odds move.</p>
             <div class="pv pv-team" aria-hidden="true">
               <div class="pv-team__row"><span class="pv-st pv-st--done">Done</span><span>Update arrival times</span><span class="pv-av">ML</span></div>
               <div class="pv-team__row"><span class="pv-st pv-st--doing">Doing</span><span>Line up 14 trucks a sailing</span><span class="pv-av">SP</span></div>
@@ -292,7 +294,7 @@
           <article class="note mode">
             <p class="eyebrow mode__for">for operations leaders</p>
             <h3 class="h3">Agentic orchestration</h3>
-            <p class="mode__desc">Totality steers the agents you already run, inside the tools your teams use: it points them at whatever would most change a decision and checks each action before it runs.</p>
+            <p class="mode__desc">A live view of every agent working on your questions, and what’s waiting for your sign-off.</p>
             <div class="pv pv-ecl" aria-hidden="true">
               <svg viewBox="0 0 240 118" class="pv-ecl__svg" preserveAspectRatio="xMidYMid slice">
                 <defs>
@@ -328,18 +330,6 @@
                 <circle class="pv-ecl__moon" cx="120" cy="59" r="16"/>
               </svg>
             </div>
-          </article>
-
-          <article class="note mode">
-            <p class="eyebrow mode__for">for data science and IT</p>
-            <h3 class="h3">Forecast API</h3>
-            <p class="mode__desc">Every forecast, live in your planning system and risk models, with alerts when a chance crosses a line you set and flags where markets look mispriced.</p>
-            <pre class="pv pv-code" aria-hidden="true"><span class="pv-code__k">GET</span> /forecasts/hormuz-7d
-{
-  "p": 0.27,
-  "band": 0.06,
-  "moved": "+0.03"
-}</pre>
           </article>
         </div>
       </section>
@@ -385,17 +375,17 @@
               </g>
               <text x="10" y="105" class="horizon__ax" text-anchor="middle" transform="rotate(-90 10 105)">skill over base rate</text>
             </svg>
-            <p class="rigor__foot mono">Scored per engine and per horizon, declined questions included.</p>
+            <p class="rigor__foot mono">Scored separately for each engine at each horizon.</p>
           </article>
 
           <article class="note edge-tile">
             <h3 class="h3 rigor__h">We prove wins above replacement.</h3>
             <div class="edge__fig">
             <p class="edge__t" aria-live="polite">Clashes between Pakistan and Afghanistan</p>
-            <svg class="edge" viewBox="0 0 220 176" role="img" aria-label="Penumbra gave 86%; a news-only forecast gave 32%">
+            <svg class="edge" viewBox="0 0 220 172" role="img" aria-label="Penumbra gave 86%; a news-only forecast gave 32%">
               <path d="M20 4 V150" stroke="rgba(236,238,242,.3)"/>
               <path d="M110 4 V150" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/><!-- 50%, the axis's full height; labels it crosses carry a halo -->
-              <defs><clipPath id="daybreak-edge-clip"><rect x="20.5" y="0" width="210" height="176"/></clipPath></defs>
+              <defs><clipPath id="daybreak-edge-clip"><rect x="20.5" y="0" width="210" height="172"/></clipPath></defs>
               <g clip-path="url(#daybreak-edge-clip)"><!-- the bars start where the axis's stroke ends, square, with their rounded starts clipped off -->
               <rect class="edge__bar edge__bar--us" x="17.5" y="32" width="3" height="28" rx="3" fill="#ffaa40"/>
               <rect class="edge__bar" x="17.5" y="108" width="3" height="28" rx="3" fill="#77797f"/>
@@ -412,7 +402,6 @@
             <p class="rigor__foot mono edge__note">Clashes began October 11, 2025. Forecast 40 days before.</p>
           </article>
         </div>
-        <p class="rigor__note mono">Figures on this page are illustrative mockup data.</p>
       </section>
 
       <!-- 9. Contact -->

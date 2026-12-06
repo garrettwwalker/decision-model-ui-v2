@@ -419,12 +419,9 @@ main, .footer { position: relative; z-index: 2; }
 .modes { padding: 2rem var(--gutter) clamp(6rem, 14vh, 9rem); }
 .modes__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; margin-left: clamp(0rem, 6vw, 6rem); }
 .modes__grid {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5rem; margin-top: 3.5rem; max-width: 86rem; align-items: stretch; /* squared up: equal heights, no stagger */
 }
-/* five product lines: the two that lead (briefings, the decision lab) share the first row, the other three the second */
-.modes__grid > .mode { grid-column: span 2; }
-.modes__grid > .mode:nth-child(-n+2) { grid-column: span 3; }
 .mode { display: flex; flex-direction: column; gap: 0.85rem; }
 .mode__for { margin: 0; color: var(--moon-3); } /* quiet: on this page only the answer is lit (the fused forecast, the best moon, the money a card protects) */
 .mode .h3 .w.on { color: var(--moon); }
@@ -473,22 +470,14 @@ main, .footer { position: relative; z-index: 2; }
 .pv-av { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-weight: 800; background: rgba(236, 238, 242, 0.1); color: var(--moon); }
 .pv-heat { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
 .pv-heat span { aspect-ratio: 1.6; border-radius: 3px; }
-@media (max-width: 1240px) {
-  .modes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; }
-  .modes__grid > .mode, .modes__grid > .mode:nth-child(-n+2) { grid-column: auto; }
-  .modes__grid > .mode:last-child { grid-column: 1 / -1; }
-}
+@media (max-width: 1240px) { .modes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; } }
 @media (max-width: 760px) { .modes__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; gap: 2.5rem; } }
-.pv-stat b.pv-loss, .pv-stat + .pv-stat b.pv-loss { color: var(--loss); }
 /* the decision lab: shocks tried on the plan, each holding or breaking it */
 .pv-lab__row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.4rem 0; font-weight: 600; color: var(--moon-2); }
 .pv-lab__row + .pv-lab__row { border-top: 1px solid var(--line); }
 .pv-ok, .pv-brk { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
 .pv-ok { background: rgba(255, 210, 90, 0.12); color: var(--safe); }
 .pv-brk { background: rgba(255, 84, 120, 0.16); color: var(--loss); }
-/* the API: a request and its answer */
-.pv-code { margin: auto 0 0; font: 500 0.74rem/1.55 var(--mono); color: var(--moon-2); white-space: pre; overflow-x: auto; }
-.pv-code__k { color: var(--a-amber); font-weight: 700; }
 
 /* ---------- What should I do? A moon chart ----------
    The four responses waxing from crescent to full moon, worst to best, on one orbit line; the best glows.
@@ -554,10 +543,9 @@ main, .footer { position: relative; z-index: 2; }
 .swans__lede { max-width: 36rem; margin: 2rem 0 3rem 0.15rem; font-size: 1.1rem; color: var(--moon-2); }
 .swans__lede .w.on { color: var(--moon-2); }
 .swans__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
-/* a tripwire: the chance on a track, the line its owner set, and the stretch it jumped overnight lit past that line.
+/* a tripwire: the chance on a track, the line its owner set (named in the card's text), and the stretch past it lit.
    The fill runs out from yesterday's reading when the tile appears. */
-.swan .swan__tag { align-self: flex-start; padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(255, 84, 120, 0.16); color: var(--loss); font-size: 0.72rem; font-weight: 800; }
-.trip { --set: 40; --was: 24; --now: 56; margin: 0.5rem 0 0.1rem; } /* percent of the track, which runs 0 to 25% */
+.trip { --set: 40; --was: 24; --now: 56; margin: 0.7rem 0 0.5rem; } /* percent of the track, which runs 0 to 25% */
 .trip__track { position: relative; height: 10px; border-radius: 999px; background: rgba(236, 238, 242, 0.1); }
 .trip__fill { position: absolute; inset: 0; border-radius: inherit; /* the whole track, clipped to the reading, so the colors stay fixed to the scale */
   background: linear-gradient(90deg, rgba(236, 238, 242, 0.32) 0 calc(var(--set) * 1%), var(--loss) 0); /* moonlight to the line, rose past it */
@@ -565,8 +553,6 @@ main, .footer { position: relative; z-index: 2; }
   transition: clip-path 1.1s cubic-bezier(.3, .7, .3, 1) 0.35s; }
 .swan--trip:not(.on) .trip__fill { clip-path: inset(0 calc(100% - var(--was) * 1%) 0 0 round 999px); }
 .trip__mark { position: absolute; top: -6px; bottom: -6px; left: calc(var(--set) * 1%); width: 2px; margin-left: -1px; border-radius: 2px; background: var(--moon); }
-.trip__scale { position: relative; height: 1.1rem; margin-top: 0.55rem; font-size: 0.72rem; }
-.trip__set { position: absolute; top: 0; left: calc(var(--set) * 1%); transform: translateX(-50%); white-space: nowrap; color: var(--moon); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .trip__fill { transition: none; } .swan--trip:not(.on) .trip__fill { clip-path: inset(0 calc(100% - var(--now) * 1%) 0 0 round 999px); } }
 .swan {
   border-radius: var(--radius); padding: 1.35rem;
@@ -621,7 +607,7 @@ main, .footer { position: relative; z-index: 2; }
 .rigor > .h2 { margin-left: clamp(0rem, 6vw, 6rem); display: inline-block; }
 .rigor__lede { max-width: 34rem; margin: 2rem 0 3.5rem calc(clamp(0rem, 6vw, 6rem) + 0.15rem); font-size: 1.1rem; color: var(--moon-2); }
 .rigor__lede .w.on { color: var(--moon-2); }
-.rigor__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 76rem; align-items: stretch; }
+.rigor__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 76rem; margin-inline: auto; align-items: stretch; } /* centred, as the gray swans are */
 /* the tiles share three rows (heading, chart, foot), so the charts' bottom axes and the feet's rules line up however
    the headings wrap */
 .rigor__grid .note { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0.75rem; }
@@ -629,8 +615,6 @@ main, .footer { position: relative; z-index: 2; }
 .edge__t { margin: 0 0 0.6rem; text-align: center; font-size: 0.9rem; font-weight: 600; line-height: 1.3; color: var(--moon-2); } /* the chart's title: which forecast is showing */
 .rigor__h { font-size: 1.3rem; }
 .rigor__foot { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--moon-3); }
-.rigor__note { margin: 2.5rem 0 0; font-size: var(--fs-micro); color: var(--moon-3); }
-.rigor__note .w.on { color: var(--moon-3); }
 .calib { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
 .calib .draw { filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); }
 .horizon { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
