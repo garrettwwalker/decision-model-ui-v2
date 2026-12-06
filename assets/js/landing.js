@@ -242,10 +242,10 @@
     check();
   })();
 
-  /* ---------- Rigor charts: lines draw themselves once, left to right, when scrolled into view ---------- */
+  /* ---------- Charts (rigor, and the tripwire): lines draw themselves once, left to right, when scrolled into view ---------- */
   (function () {
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var charts = Array.prototype.slice.call(document.querySelectorAll(".calib, .horizon"));
+    var charts = Array.prototype.slice.call(document.querySelectorAll(".calib, .autopsy, .trip"));
     if (still || !charts.length) return;
     // a clip reveal works for solid, dashed and dotted lines alike
     function clip(el, k) { el.style.clipPath = "inset(-10% " + ((1 - k) * 110 - 10).toFixed(2) + "% -10% -10%)"; }
@@ -411,60 +411,6 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); toggle.focus(); }
   });
-
-  /* ---------- Workbench preview heatmap ---------- */
-  var heat = document.querySelector("[data-heat]");
-  if (heat) {
-    var vals = [.12,.08,.31,.05,.62,.18,.09,.22, .41,.12,.08,.71,.15,.05,.33,.10,
-                .06,.44,.19,.09,.07,.28,.52,.14, .23,.05,.11,.36,.83,.17,.06,.09,
-                .14,.27,.06,.48,.21,.11,.39,.04];
-    var hue = DB_rng(29); hue(); // skip the first draw, which is tiny for a small seed
-    var cells = vals.map(function (v) {
-      var c = document.createElement("span");
-      var h = hue(); // each cell gets a hue at random from the palette (seeded, so it's the same every visit)
-      c.style.background = heatColor(v, h);
-      heat.appendChild(c);
-      return { el: c, base: v, h: h };
-    });
-    // a live panel: about three-quarters of the cells breathe slowly around their reading, each on its own
-    // period and phase, staying on the same ramp. Computed continuously (no CSS transitions to interrupt),
-    // only while the card is on screen, and never under reduced motion
-    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!calm) {
-      var rnd = Math.random;
-      cells.forEach(function (c) {
-        c.amp = rnd() < 0.25 ? 0 : 0.06 + rnd() * 0.12;
-        c.per = 3500 + rnd() * 5000;
-        c.ph = rnd() * Math.PI * 2;
-      });
-      var shown = false, last = 0;
-      var frame = function (t) {
-        if (shown && !document.hidden && t - last > 50) {
-          last = t;
-          cells.forEach(function (c) {
-            if (c.amp) c.el.style.background = heatColor(c.base + c.amp * Math.sin(t / c.per * Math.PI * 2 + c.ph), c.h);
-          });
-        }
-        requestAnimationFrame(frame);
-      };
-      if (window.IntersectionObserver) {
-        new IntersectionObserver(function (es) { shown = es[0].isIntersecting; }).observe(heat);
-      } else shown = true;
-      requestAnimationFrame(frame);
-    }
-  }
-  function heatColor(v, h) {
-    // muted like the original panel: brightness follows the reading closely, so most cells sit dark and only a few
-    // glow. Each cell has its own random hue from the palette (pink → rose → red → orange → amber), but low readings
-    // lean toward dusky rose, as the original ramp did, because dim orange on the dark ground reads as brown
-    var SPEC = [[255, 122, 170], [255, 84, 120], [255, 68, 56], [255, 122, 60], [255, 170, 64]];
-    v = clamp(v, 0, 1);
-    var x = lerp(0.2, clamp(h || 0, 0, 1), Math.min(1, v / 0.5)) * (SPEC.length - 1);
-    var i = Math.min(SPEC.length - 2, Math.floor(x)), t = x - i;
-    var k = Math.min(1, 0.06 + v * 1.1), BASE = [24, 20, 27];
-    var c = SPEC[i].map(function (a, n) { return Math.round(lerp(BASE[n], lerp(a, SPEC[i + 1][n], t), k)); });
-    return "rgb(" + c.join(",") + ")";
-  }
 
   /* ---------- Space: starfield, pointer glow, card spotlights ---------- */
 
