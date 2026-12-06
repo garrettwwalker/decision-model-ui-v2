@@ -415,35 +415,80 @@ main, .footer { position: relative; z-index: 2; }
 @media (max-width: 960px) { .engine__grid { grid-template-columns: minmax(0, 1fr); max-width: 40rem; } .engine__steps { gap: 2.25rem; } }
 @media (max-width: 480px) { .split__parts { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- One event, many desks: one glass card, the event on top, a row per team with hairlines between ---------- */
-.desks { padding: 2rem var(--gutter) clamp(6rem, 14vh, 9rem); }
-.desks__title { margin-left: clamp(0rem, 6vw, 6rem); }
-.desks__lede { max-width: 36rem; margin: 2rem 0 3rem calc(clamp(0rem, 6vw, 6rem) + 0.15rem); font-size: 1.1rem; color: var(--moon-2); }
-.desks__lede .w.on { color: var(--moon-2); }
-.desks__card { max-width: 76rem; padding: 0; }
-.desks__event { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding: 1.4rem 1.6rem; border-bottom: 1px solid var(--line); }
-.desks__q { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; color: var(--moon); }
-.desks__p { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--a-amber); font-variant-numeric: tabular-nums; }
-.desks__rows { list-style: none; margin: 0; padding: 0; }
-.desk { display: grid; grid-template-columns: minmax(11rem, 0.8fr) minmax(0, 2fr) minmax(9rem, 0.8fr); gap: 0.4rem 2rem; align-items: baseline; padding: 1.1rem 1.6rem; }
-.desk + .desk { border-top: 1px solid var(--line); }
-.desk p { margin: 0; }
-.desk__who { display: grid; gap: 0.15rem; }
-.desk__who span { font-size: 0.78rem; color: var(--moon-3); }
-.desk__who b { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; color: var(--moon); }
-.desk__what { font-size: 0.95rem; color: var(--moon-2); }
-.desk__fig { display: grid; gap: 0.1rem; text-align: right; }
-.desk__fig b { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; color: var(--moon); font-variant-numeric: tabular-nums; }
-.desk__fig b.is-lit { color: var(--safe); } /* only the answer is lit: the money the moves protect */
-.desk__fig b.desk__code { font-family: var(--mono); font-size: 1.1rem; font-weight: 600; letter-spacing: 0; }
-.desk__fig span { font-size: 0.78rem; color: var(--moon-3); }
-@media (max-width: 960px) { .desks__lede { margin-left: 0; } }
-@media (max-width: 760px) {
-  .desk { grid-template-columns: minmax(0, 1fr) auto; padding: 1.1rem 1.25rem; }
-  .desk__fig { grid-column: 2; grid-row: 1; }
-  .desk__what { grid-column: 1 / -1; }
-  .desks__event { padding: 1.2rem 1.25rem; }
+/* ---------- Modes ---------- */
+.modes { padding: 2rem var(--gutter) clamp(6rem, 14vh, 9rem); }
+.modes__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; margin-left: clamp(0rem, 6vw, 6rem); }
+.modes__grid {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5rem; margin-top: 3.5rem; max-width: 86rem; align-items: stretch; /* squared up: equal heights, no stagger */
 }
+/* five product lines: the two that lead (briefings, the decision lab) share the first row, the other three the second */
+.modes__grid > .mode { grid-column: span 2; }
+.modes__grid > .mode:nth-child(-n+2) { grid-column: span 3; }
+.mode { display: flex; flex-direction: column; gap: 0.85rem; }
+.mode__for { margin: 0; color: var(--moon-3); } /* quiet: on this page only the answer is lit (the fused forecast, the best moon, the money a card protects) */
+.mode .h3 .w.on { color: var(--moon); }
+.mode__desc { margin: 0; color: var(--moon-2); font-size: 0.95rem; }
+.mode .pv { margin-top: auto; } /* no buttons on the cards: each card's picture sits on one line at the foot */
+
+.pv { border-radius: 12px; padding: 0.85rem; background: rgba(7, 8, 11, 0.7); border: 1px solid var(--rim); font-size: 0.75rem; }
+.pv-slider { display: grid; gap: 0.3rem; margin-bottom: 0.6rem; font-weight: 600; color: var(--moon-2); }
+.pv-slider i {
+  height: 4px; border-radius: 4px; position: relative;
+  background: linear-gradient(90deg, var(--a-amber) calc(var(--v) * 100%), rgba(255, 255, 255, 0.14) 0); /* filled to the knob, one color */
+}
+.pv-slider i::after {
+  content: ""; position: absolute; top: 50%; left: calc(var(--v) * 100%);
+  width: 12px; height: 12px; border-radius: 50%; background: #fff;
+  transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(255, 84, 120, 0.8);
+}
+/* the brief's card: the forecast and what the moves protect, as figures (the user retired sliders site-wide) */
+.pv-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.3rem 0; font-weight: 600; color: var(--moon-2); }
+.pv-stat + .pv-stat { border-top: 1px solid var(--line); }
+.pv-stat b { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--moon); font-variant-numeric: tabular-nums; }
+.pv-stat + .pv-stat b { color: var(--safe); }
+.pv-fan { width: 100%; height: auto; margin-top: 0.3rem; }
+.pv-team__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; padding: 0.4rem 0; color: var(--moon-2); }
+.pv-team__row + .pv-team__row { border-top: 1px solid var(--line); }
+.pv-team__row span:nth-child(2) { line-height: 1.3; } /* wraps rather than truncating in narrow cards */
+.pv-st { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--moon-2); }
+.pv-st--done { background: rgba(94, 214, 138, 0.15); color: #6fdc96; box-shadow: none; } /* green by the user's request: the page's one exception to keeping off greens */
+.pv-st--doing { background: rgba(255, 210, 90, 0.14); color: var(--a-gold); box-shadow: none; }
+/* the agents card: an eclipse that is also a system map. The moon sits in its corona and straight rays leave its rim,
+   long ones fading out before the edges of the card's dark inner box, with short streamers between. Only the glow moves, a slight pulse. No text, no nodes; each line one color. */
+.pv-ecl { padding: 0; height: clamp(7.5rem, 10vw, 9.5rem); overflow: hidden; } /* the card's dark inner box, the rays running to its edges */
+.pv-ecl__svg { display: block; width: 100%; height: 100%; /* the rays fade out before they reach the box's edges; the box itself stays solid */
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 98%); mask-image: radial-gradient(closest-side, #000 35%, transparent 98%); }
+.pv-ecl__ray { fill: none; stroke: rgba(255, 210, 120, 0.3); stroke-width: 0.9; }
+.pv-ecl__str { fill: none; stroke: rgba(255, 195, 110, 0.26); stroke-width: 0.8; }
+.pv-ecl__corona { transform-box: fill-box; transform-origin: center; animation: ecl-breathe 5s ease-in-out infinite; }
+/* the rays pulse in two halves on opposite beats, alternating round the circle: the long rays brighten as the short
+   streamers between them dim, and back */
+.pv-ecl__ray, .pv-ecl__str { animation: ecl-ray 6s ease-in-out infinite; }
+.pv-ecl__str { animation-delay: -3s; }
+@keyframes ecl-ray { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; stroke: rgba(255, 215, 130, 0.45); } }
+@keyframes ecl-breathe { 0%, 100% { opacity: 0.88; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+.pv-ecl__moon { fill: #07080b; stroke: #ffe3a0; stroke-width: 1.2; filter: drop-shadow(0 0 3px rgba(255, 225, 150, 0.9)); }
+@media (prefers-reduced-motion: reduce) { .pv-ecl__corona, .pv-ecl__ray, .pv-ecl__str { animation: none; } }
+.pv-av { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-weight: 800; background: rgba(236, 238, 242, 0.1); color: var(--moon); }
+.pv-heat { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.pv-heat span { aspect-ratio: 1.6; border-radius: 3px; }
+@media (max-width: 1240px) {
+  .modes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; }
+  .modes__grid > .mode, .modes__grid > .mode:nth-child(-n+2) { grid-column: auto; }
+  .modes__grid > .mode:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) { .modes__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; gap: 2.5rem; } }
+.pv-stat b.pv-loss, .pv-stat + .pv-stat b.pv-loss { color: var(--loss); }
+/* the decision lab: shocks tried on the plan, each holding or breaking it */
+.pv-lab__row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.4rem 0; font-weight: 600; color: var(--moon-2); }
+.pv-lab__row + .pv-lab__row { border-top: 1px solid var(--line); }
+.pv-ok, .pv-brk { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
+.pv-ok { background: rgba(255, 210, 90, 0.12); color: var(--safe); }
+.pv-brk { background: rgba(255, 84, 120, 0.16); color: var(--loss); }
+/* the API: a request and its answer */
+.pv-code { margin: auto 0 0; font: 500 0.74rem/1.55 var(--mono); color: var(--moon-2); white-space: pre; overflow-x: auto; }
+.pv-code__k { color: var(--a-amber); font-weight: 700; }
 
 /* ---------- What should I do? A moon chart ----------
    The four responses waxing from crescent to full moon, worst to best, on one orbit line; the best glows.
@@ -472,10 +517,6 @@ main, .footer { position: relative; z-index: 2; }
 .lune__unit { font-size: 0.75rem; color: var(--moon-2); margin-top: -0.1rem; }
 .lune.is-best .lune__name { color: var(--moon); }
 .lune.is-best .lune__ev { color: #fff; }
-.lune__break { margin-top: 0.55rem; max-width: 13rem; font-size: 0.78rem; line-height: 1.35; color: var(--loss); } /* what would break the best move */
-.decide__note { margin: 3rem 0 0 calc(clamp(0rem, 6vw, 6rem) + 0.15rem); max-width: 36rem; font-size: 1.1rem; color: var(--moon-2); }
-.decide__note .w.on { color: var(--moon-2); }
-@media (max-width: 960px) { .decide__note { margin-left: 0; } }
 @media (max-width: 820px) {
   .lunes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; }
   .lunes::before { display: none; }
@@ -512,14 +553,21 @@ main, .footer { position: relative; z-index: 2; }
 .swans__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; }
 .swans__lede { max-width: 36rem; margin: 2rem 0 3rem 0.15rem; font-size: 1.1rem; color: var(--moon-2); }
 .swans__lede .w.on { color: var(--moon-2); }
-.swans__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; max-width: 60rem; }
-/* a tripwire: the chance's last eight weeks against the line its owner set, the crossing lit */
-.trip { display: block; width: 100%; height: auto; margin: 0.4rem 0 0.1rem; overflow: visible; }
-.trip__line { stroke: var(--moon-3); stroke-width: 1; stroke-dasharray: 3 3; }
-.trip__lab { font: 600 9.5px var(--font); fill: var(--moon-3); }
-.trip__p { fill: none; stroke: #ffaa40; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); }
-.trip__now { fill: #fff; filter: drop-shadow(0 0 5px rgba(255, 210, 140, 0.9)); }
-.trip__ax { font: 500 9px var(--font); fill: var(--moon-3); }
+.swans__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
+/* a tripwire: the chance on a track, the line its owner set, and the stretch it jumped overnight lit past that line.
+   The fill runs out from yesterday's reading when the tile appears. */
+.swan .swan__tag { align-self: flex-start; padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(255, 84, 120, 0.16); color: var(--loss); font-size: 0.72rem; font-weight: 800; }
+.trip { --set: 40; --was: 24; --now: 56; margin: 0.5rem 0 0.1rem; } /* percent of the track, which runs 0 to 25% */
+.trip__track { position: relative; height: 10px; border-radius: 999px; background: rgba(236, 238, 242, 0.1); }
+.trip__fill { position: absolute; inset: 0; border-radius: inherit; /* the whole track, clipped to the reading, so the colors stay fixed to the scale */
+  background: linear-gradient(90deg, rgba(236, 238, 242, 0.32) 0 calc(var(--set) * 1%), var(--loss) 0); /* moonlight to the line, rose past it */
+  clip-path: inset(0 calc(100% - var(--now) * 1%) 0 0 round 999px);
+  transition: clip-path 1.1s cubic-bezier(.3, .7, .3, 1) 0.35s; }
+.swan--trip:not(.on) .trip__fill { clip-path: inset(0 calc(100% - var(--was) * 1%) 0 0 round 999px); }
+.trip__mark { position: absolute; top: -6px; bottom: -6px; left: calc(var(--set) * 1%); width: 2px; margin-left: -1px; border-radius: 2px; background: var(--moon); }
+.trip__scale { position: relative; height: 1.1rem; margin-top: 0.55rem; font-size: 0.72rem; }
+.trip__set { position: absolute; top: 0; left: calc(var(--set) * 1%); transform: translateX(-50%); white-space: nowrap; color: var(--moon); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .trip__fill { transition: none; } .swan--trip:not(.on) .trip__fill { clip-path: inset(0 calc(100% - var(--now) * 1%) 0 0 round 999px); } }
 .swan {
   border-radius: var(--radius); padding: 1.35rem;
   background: var(--card);
@@ -585,9 +633,7 @@ main, .footer { position: relative; z-index: 2; }
 .rigor__note .w.on { color: var(--moon-3); }
 .calib { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
 .calib .draw { filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); }
-.horizon, .autopsy { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
-.autopsy__lab { font: 700 10px var(--font); paint-order: stroke; stroke: #181b22; stroke-width: 4px; stroke-linejoin: round; }
-.autopsy .draw { filter: drop-shadow(0 0 5px rgba(255, 224, 122, 0.45)); }
+.horizon { width: 100%; max-width: 260px; margin: 0.25rem auto; overflow: visible; }
 .horizon__lab { font: 700 10px var(--font); }
 .horizon__ax { font: 500 9px var(--font); fill: var(--moon-3); } /* about 11px on screen */
 .edge { width: 100%; max-width: 280px; margin: 0.25rem auto; overflow: visible; }
@@ -632,8 +678,6 @@ main, .footer { position: relative; z-index: 2; }
 .contact__send { margin-top: 1.6rem; }
 .contact__msg { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--moon-2); }
 .contact__msg:empty { display: none; }
-.contact__deploy { margin: 0; max-width: 26rem; font-size: 0.9rem; line-height: 1.5; color: var(--moon-3); }
-.contact__deploy .w.on { color: var(--moon-2); }
 @media (max-width: 820px) { .contact__inner { grid-template-columns: minmax(0, 1fr); } .contact__title { font-size: clamp(2.8rem, 11vw, 5rem); } }
 
 /* ---------- Footer ---------- */

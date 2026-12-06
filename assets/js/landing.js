@@ -242,10 +242,10 @@
     check();
   })();
 
-  /* ---------- Charts (rigor, and the tripwire): lines draw themselves once, left to right, when scrolled into view ---------- */
+  /* ---------- Rigor charts: lines draw themselves once, left to right, when scrolled into view ---------- */
   (function () {
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var charts = Array.prototype.slice.call(document.querySelectorAll(".calib, .autopsy, .trip"));
+    var charts = Array.prototype.slice.call(document.querySelectorAll(".calib, .horizon"));
     if (still || !charts.length) return;
     // a clip reveal works for solid, dashed and dotted lines alike
     function clip(el, k) { el.style.clipPath = "inset(-10% " + ((1 - k) * 110 - 10).toFixed(2) + "% -10% -10%)"; }

@@ -161,19 +161,25 @@
                 <p class="swan__hit">Affects 2 plants, 41,000 vehicles</p>
               </div>
             </article>
-            <article class="swan swan--trip">
+            <article class="swan">
               <h3>Indonesia may force data onshore</h3>
               <p>A new bill would require customer data to be stored in-country. Similar bills nearby have passed.</p>
-              <svg class="trip" viewBox="0 0 260 76" role="img" aria-label="The chance the bill passes rose over eight weeks from 9% to 24%, crossing the 20% tripwire this week">
-                <line class="trip__line" x1="0" y1="27" x2="260" y2="27"/>
-                <text class="trip__lab" x="0" y="20">Your tripwire, 20%</text>
-                <polyline class="trip__p draw" points="0,55 37,55 74,53 111,51 148,51 185,45 222,36 256,26"/>
-                <circle class="trip__now draw-label" cx="256" cy="26" r="3.5"/>
-                <g class="trip__ax"><text x="0" y="72">8 weeks ago</text><text x="260" y="72" text-anchor="end">Today</text></g>
-              </svg>
               <div class="swan__foot">
-                <p class="swan__p"><b>24%</b> <span>chance it passes within a year, past your tripwire this week</span></p>
+                <p class="swan__p"><b>24%</b> <span>chance it passes within a year</span></p>
                 <p class="swan__hit">Affects a $140M growth plan</p>
+              </div>
+            </article>
+            <article class="swan swan--trip">
+              <p class="swan__tag">Tripwire</p>
+              <h3>False GPS signals near the Suez Canal</h3>
+              <p>41 ships jumped position overnight. The chance of a canal delay passed the line you set, and the alert went out at 04:12.</p>
+              <div class="trip" role="img" aria-label="The chance of a 2-day delay rose overnight from 6% to 14%, past your 10% tripwire">
+                <div class="trip__track"><i class="trip__fill"></i><i class="trip__mark"></i></div>
+                <div class="trip__scale"><span class="trip__set">Your tripwire, 10%</span></div>
+              </div>
+              <div class="swan__foot">
+                <p class="swan__p"><b>14%</b> <span>chance of a 2-day delay in the next two weeks</span></p>
+                <p class="swan__hit">Affects 6 of your sailings</p>
               </div>
             </article>
           </div>
@@ -221,10 +227,8 @@
             <span class="lune__flag">Best move</span><span class="lune__name">Launch enterprise, hold the consumer app</span>
             <b class="lune__ev">$265M</b>
             <span class="lune__unit">expected revenue</span>
-            <span class="lune__break">Breaks if the data bill passes and a rival launches first</span>
           </li>
         </ol>
-        <p class="decide__note">Before you commit, Totality wargames how rivals and regulators are likely to respond.</p>
       </section>
 
       <!-- 7. Here's the plan: from the driver down to the owners who act -->
@@ -244,44 +248,100 @@
         </figure>
       </section>
 
-      <!-- 7b. One event, many desks: one forecast and what each team that buys Penumbra gets from it. It stands in for
-           the old product grid, each row naming its product. -->
-      <section class="desks" id="platform" aria-labelledby="desks-title">
-        <h2 class="h2 watermark desks__title" id="desks-title">One event,<br>many desks.</h2>
-        <p class="desks__lede">Take a single forecast. Every team that has to act on it gets the part it needs, from the boardroom to the trading desk to the systems that run the business.</p>
-        <article class="note desks__card">
-          <div class="desks__event">
-            <span class="desks__q">Strait of Hormuz closed for 7+ days within 90 days</span>
-            <b class="desks__p">27%</b>
-          </div>
-          <ul class="desks__rows">
-            <li class="desk">
-              <p class="desk__who"><span>For the COO</span><b>Daily brief</b></p>
-              <p class="desk__what">The three moves to lock in this week, and why the chance of a closure rose overnight.</p>
-              <p class="desk__fig"><b class="is-lit">$25.0M</b><span>protected by three moves</span></p>
-            </li>
-            <li class="desk">
-              <p class="desk__who"><span>For operations managers</span><b>Living plan</b></p>
-              <p class="desk__what">Tasks, owners, deadlines, and playbooks that redraft themselves as the odds move.</p>
-              <p class="desk__fig"><b>6 tasks</b><span>moved overnight</span></p>
-            </li>
-            <li class="desk">
-              <p class="desk__who"><span>For the policy lead</span><b>Policy simulator</b></p>
-              <p class="desk__what">How the Senate’s Iran sanctions bill would hit the company, as drafted and as amended.</p>
-              <p class="desk__fig"><b>$62M</b><span>at risk as drafted</span></p>
-            </li>
-            <li class="desk">
-              <p class="desk__who"><span>For the commodity desk</span><b>Market signals</b></p>
-              <p class="desk__what">Where our forecast and the war-risk insurance premium disagree, and by how much.</p>
-              <p class="desk__fig"><b>12%</b><span>chance the premium implies</span></p>
-            </li>
-            <li class="desk">
-              <p class="desk__who"><span>For the platform team</span><b>Forecast API</b></p>
-              <p class="desk__what">The same probability, kept live in your planning system and risk models.</p>
-              <p class="desk__fig"><b class="desk__code">p = 0.27</b><span>updated as it moves</span></p>
-            </li>
-          </ul>
-        </article>
+      <!-- 7b. The products, one per line of the business (after the plan, before the rigor: the agents card reads better
+           once the agent loop has been told). Since 2026-12-06 tailored to the product evolution outline. -->
+      <section class="modes" id="platform" aria-labelledby="modes-title">
+        <div class="modes__head">
+          <h2 class="h2 watermark" id="modes-title">For whatever<br>you need.</h2>
+        </div>
+
+        <div class="modes__grid">
+          <article class="note mode">
+            <p class="eyebrow mode__for">for the C-suite and policy teams</p>
+            <h3 class="h3">Briefings and memos</h3>
+            <p class="mode__desc">A daily brief with the decisions that matter this week, options memos for the big calls, and a policy simulator that shows how a bill would hit you as drafted and as amended.</p>
+            <div class="pv pv-war" aria-hidden="true">
+              <div class="pv-stat"><span>Hormuz closed 7+ days</span><b>27%</b></div>
+              <div class="pv-stat"><span>Three moves protect</span><b>$25.0M</b></div>
+              <div class="pv-stat"><span>Sanctions bill, as drafted</span><b class="pv-loss">$62M at risk</b></div>
+            </div>
+          </article>
+
+          <article class="note mode">
+            <p class="eyebrow mode__for">for strategy and risk teams</p>
+            <h3 class="h3">Decision lab</h3>
+            <p class="mode__desc">Stress-test a plan before you commit: the smallest set of shocks that would break it, how rivals and regulators are likely to respond, and how markets would reprice.</p>
+            <div class="pv pv-lab" aria-hidden="true">
+              <div class="pv-lab__row"><span>Data bill passes</span><span class="pv-ok">Holds</span></div>
+              <div class="pv-lab__row"><span>A rival launches first</span><span class="pv-ok">Holds</span></div>
+              <div class="pv-lab__row"><span>Both, by June</span><span class="pv-brk">Breaks, 9%</span></div>
+            </div>
+          </article>
+
+          <article class="note mode">
+            <p class="eyebrow mode__for">for team leads and managers</p>
+            <h3 class="h3">Living plan</h3>
+            <p class="mode__desc">Leadership’s decisions, turned into tasks, owners, and deadlines that redraft themselves as the odds move, with a playbook ready for each threat.</p>
+            <div class="pv pv-team" aria-hidden="true">
+              <div class="pv-team__row"><span class="pv-st pv-st--done">Done</span><span>Update arrival times</span><span class="pv-av">ML</span></div>
+              <div class="pv-team__row"><span class="pv-st pv-st--doing">Doing</span><span>Line up 14 trucks a sailing</span><span class="pv-av">SP</span></div>
+              <div class="pv-team__row"><span class="pv-st">To do</span><span>Book four Khor Fakkan slots</span><span class="pv-av">FS</span></div>
+            </div>
+          </article>
+
+          <article class="note mode">
+            <p class="eyebrow mode__for">for operations leaders</p>
+            <h3 class="h3">Agentic orchestration</h3>
+            <p class="mode__desc">Totality steers the agents you already run, inside the tools your teams use: it points them at whatever would most change a decision and checks each action before it runs.</p>
+            <div class="pv pv-ecl" aria-hidden="true">
+              <svg viewBox="0 0 240 118" class="pv-ecl__svg" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <radialGradient id="daybreak-ecl-corona">
+                    <stop offset="0.45" stop-color="#ffd25a" stop-opacity="0.55"/>
+                    <stop offset="0.62" stop-color="#ffaa40" stop-opacity="0.22"/>
+                    <stop offset="1" stop-color="#ff5478" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <path class="pv-ecl__ray" d="M134.0 58.6 L339.9 52.2"/>
+                <path class="pv-ecl__str" d="M133.6 62.1 L266.2 92.4"/>
+                <path class="pv-ecl__ray" d="M132.3 65.7 L313.4 163.8"/>
+                <path class="pv-ecl__str" d="M129.1 69.6 L217.6 172.9"/>
+                <path class="pv-ecl__ray" d="M126.8 71.2 L226.5 251.5"/>
+                <path class="pv-ecl__str" d="M122.0 72.9 L141.0 207.5"/>
+                <path class="pv-ecl__ray" d="M118.2 72.9 L91.2 277.1"/>
+                <path class="pv-ecl__str" d="M115.2 72.1 L68.3 199.8"/>
+                <path class="pv-ecl__ray" d="M111.0 69.7 L-21.9 227.1"/>
+                <path class="pv-ecl__str" d="M107.8 65.9 L-10.7 132.5"/>
+                <path class="pv-ecl__ray" d="M106.8 63.6 L-87.8 131.1"/>
+                <path class="pv-ecl__str" d="M106.0 58.7 L-30.0 55.8"/>
+                <path class="pv-ecl__ray" d="M106.6 54.9 L-90.2 -5.8"/>
+                <path class="pv-ecl__str" d="M108.1 51.6 L-7.6 -19.8"/>
+                <path class="pv-ecl__ray" d="M110.0 49.2 L-36.8 -95.4"/>
+                <path class="pv-ecl__str" d="M115.0 45.9 L66.4 -81.1"/>
+                <path class="pv-ecl__ray" d="M117.2 45.3 L75.2 -156.4"/>
+                <path class="pv-ecl__str" d="M121.1 45.0 L131.4 -90.6"/>
+                <path class="pv-ecl__ray" d="M126.5 46.6 L222.3 -135.8"/>
+                <path class="pv-ecl__str" d="M128.6 47.9 L211.9 -59.6"/>
+                <path class="pv-ecl__ray" d="M132.0 51.7 L307.9 -55.4"/>
+                <path class="pv-ecl__str" d="M133.3 54.8 L262.9 13.5"/>
+                <circle class="pv-ecl__corona" cx="120" cy="59" r="34" fill="url(#daybreak-ecl-corona)"/>
+                <circle class="pv-ecl__moon" cx="120" cy="59" r="16"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="note mode">
+            <p class="eyebrow mode__for">for data science and IT</p>
+            <h3 class="h3">Forecast API</h3>
+            <p class="mode__desc">Every forecast, live in your planning system and risk models, with alerts when a chance crosses a line you set and flags where markets look mispriced.</p>
+            <pre class="pv pv-code" aria-hidden="true"><span class="pv-code__k">GET</span> /forecasts/hormuz-7d
+{
+  "p": 0.27,
+  "band": 0.06,
+  "moved": "+0.03"
+}</pre>
+          </article>
+        </div>
       </section>
 
       <!-- 8. Rigor -->
@@ -307,20 +367,25 @@
           </article>
 
           <article class="note">
-            <h3 class="h3 rigor__h">We replay each decision against what we knew then.</h3>
-            <svg class="autopsy" viewBox="0 0 210 208" role="img" aria-label="Autopsy of a past decision: the forecast stood at 22% when the decision was made, rose past 75% by the eve of the event, and the event happened">
-              <path d="M20 20 V190 H190" fill="none" stroke="rgba(236,238,242,.22)"/>
-              <line x1="82" y1="20" x2="82" y2="190" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/>
-              <polyline class="draw" fill="none" stroke="#ffaa40" stroke-width="2.5" stroke-linejoin="round"
-                points="22,170 38,167 54,162 70,158 82,153 98,147 114,136 130,118 146,104 162,82 178,69 188,61"/>
-              <circle class="draw-label" cx="82" cy="153" r="3.5" fill="#ffaa40"/>
-              <circle class="draw-label" style="--d:1.1s" cx="188" cy="61" r="3.5" fill="#fff"/>
-              <text class="autopsy__lab draw-label" x="88" y="171" fill="#ffaa40">Decided at 22%</text>
-              <text class="autopsy__lab draw-label" style="--d:1.1s" x="186" y="48" text-anchor="end" fill="#eceef2">It happened</text>
-              <g class="horizon__ax" text-anchor="middle"><text x="20" y="202">12 weeks before</text><text x="186" y="202">Event</text></g>
-              <text x="8" y="105" class="horizon__ax" text-anchor="middle" transform="rotate(-90 8 105)">forecast chance</text>
+            <h3 class="h3 rigor__h">We publish where our skill runs out.</h3>
+            <svg class="horizon" viewBox="0 0 210 208" role="img" aria-label="Forecasting skill by horizon for each engine. Telemetry skill is highest over days and reaches zero within about three weeks. Judgment holds for months. Procedure holds out to a year. Past zero, the Totality engine declines to forecast.">
+              <line x1="26" y1="190" x2="206" y2="190" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/>
+              <!-- the curves stretched down so the baseline sits level with the calibration chart's beside it -->
+              <g transform="matrix(1 0 0 1.2143 0 -4.286)">
+                <path class="draw" vector-effect="non-scaling-stroke" d="M26 34 C50 40 64 62 78 96 S100 150 112 160" fill="none" stroke="#ffe07a" stroke-width="2.5"/>
+                <path class="draw" vector-effect="non-scaling-stroke" style="--d:.25s" d="M26 82 C70 84 110 96 140 124 S168 156 178 160" fill="none" stroke="#ff8a4c" stroke-width="2.5"/>
+                <path class="draw" vector-effect="non-scaling-stroke" style="--d:.5s" d="M26 112 C80 110 140 112 170 120 S200 130 206 134" fill="none" stroke="#ff6a9a" stroke-width="2.5" stroke-dasharray="6 4"/>
+              </g>
+              <line x1="26" y1="20" x2="26" y2="190" stroke="rgba(236,238,242,.22)"/>
+              <text x="40" y="32" class="horizon__lab draw-label" fill="#ffe07a">telemetry</text>
+              <text x="96" y="100" class="horizon__lab draw-label" style="--d:.25s" fill="#ff8a4c">judgment</text>
+              <text x="150" y="124" class="horizon__lab draw-label" style="--d:.5s" fill="#ff6a9a">procedure</text>
+              <g class="horizon__ax" text-anchor="middle">
+                <text x="26" y="202">1 day</text><text x="78" y="202">1 week</text><text x="126" y="202">1 month</text><text x="196" y="202">1 year</text>
+              </g>
+              <text x="10" y="105" class="horizon__ax" text-anchor="middle" transform="rotate(-90 10 105)">skill over base rate</text>
             </svg>
-            <p class="rigor__foot mono">Every forecast is kept as it stood when it was made, so any decision can be audited later.</p>
+            <p class="rigor__foot mono">Scored per engine and per horizon, declined questions included.</p>
           </article>
 
           <article class="note edge-tile">
@@ -363,7 +428,6 @@
               <button class="btn btn--primary contact__send" type="submit">Request a briefing</button>
               <p class="contact__msg" role="status" aria-live="polite"></p>
             </form>
-            <p class="contact__deploy">Penumbra runs on your own servers, air-gapped if you need it, and our engineers set it up alongside your team.</p>
           </div>
         </div>
         <div class="nebula nebula--close" aria-hidden="true">
