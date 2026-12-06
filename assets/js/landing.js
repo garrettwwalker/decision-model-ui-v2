@@ -413,8 +413,7 @@
   });
 
   /* ---------- Decision lab preview heatmap (the old workbench card's) ----------
-     The card's height is set by its neighbours, so the grid adds or drops whole rows of squares to fill the space under
-     the card's line (the squares keep their shape; stretched ones were disliked). */
+     Six rows of eight, stretched to fill the space the card's neighbours leave under its line. */
   var heat = document.querySelector("[data-heat]");
   if (heat) {
     var vals = [.12,.08,.31,.05,.62,.18,.09,.22, .41,.12,.08,.71,.15,.05,.33,.10,
@@ -432,16 +431,7 @@
       // about three-quarters of the cells breathe slowly around their reading, each on its own period and phase
       cells.push({ el: c, base: v, h: h, amp: Math.random() < 0.25 ? 0 : 0.06 + Math.random() * 0.12, per: 3500 + Math.random() * 5000, ph: Math.random() * Math.PI * 2 });
     };
-    var fitHeat = function () {
-      var box = heat.parentElement, gap = 3;
-      var cellH = (heat.clientWidth - 7 * gap) / 8 / 1.6;
-      var rows = Math.min(7, Math.max(3, Math.floor((box.clientHeight - 2 * heat.offsetLeft + gap) / (cellH + gap))));
-      while (cells.length < rows * 8) addCell();
-      while (cells.length > rows * 8) cells.pop().el.remove();
-    };
-    fitHeat();
-    window.addEventListener("resize", fitHeat);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeat);
+    while (cells.length < 48) addCell(); // six rows of eight
     if (!calm) {
       var shown = false, last = 0;
       var frame = function (t) {
