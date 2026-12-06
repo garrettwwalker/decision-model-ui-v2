@@ -435,7 +435,7 @@
     var fitHeat = function () {
       var box = heat.parentElement, gap = 3;
       var cellH = (heat.clientWidth - 7 * gap) / 8 / 1.6;
-      var rows = Math.max(3, Math.floor((box.clientHeight - 2 * heat.offsetLeft + gap) / (cellH + gap)));
+      var rows = Math.min(7, Math.max(3, Math.floor((box.clientHeight - 2 * heat.offsetLeft + gap) / (cellH + gap))));
       while (cells.length < rows * 8) addCell();
       while (cells.length > rows * 8) cells.pop().el.remove();
     };
