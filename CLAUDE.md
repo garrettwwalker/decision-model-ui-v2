@@ -278,7 +278,11 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   industry across the stack (Halvorsen's appliance manufacturing): four lanes on one white card, Information (Strait Watch,
   Supplier Scout, Market Reader, Data Buyer, which buys data feeds), Deals (Resin Negotiator, Freight Broker, Contract
   Checker), Factory Floor at Gebze (Moulding Cell 4, QA Vision, Mobile Robots, Line Planner), and Infrastructure (Plant
-  Power, Resin Stock, Digital Twin), under a Totality row with the Hormuz chance (33% to 35%) and what it's doing. An async
+  Power, Resin Stock, Digital Twin), under a Totality row with the Hormuz chance (33% to 35%) and, at its right, what it's doing (the
+  traces meet the "Totality" name itself, not that line). While a card waits for you (and automatic mode isn't about to
+  take it), the run is held (`hold()`, `.rs.is-held`): Totality's row shows an amber "Paused until you decide" pill, the
+  question, and a red Review button that brings the card into view; the waiting agents turn amber; the rest go gray and
+  still (no background updates) until you answer. An async
   `story()` plays the morning: tankers turn back, stock shows 19 days of Gulf resin, the scout finds Aegean Polymers'
   AP-340 (Izmir; fictional), the Data Buyer asks to buy a $4,800 truck feed, the planner asks to move order A17 to free
   Cell 4, robots fetch resin (one blocked in an aisle and rerouted), the twin forecasts, Cell 4 runs 12-drum trials that QA

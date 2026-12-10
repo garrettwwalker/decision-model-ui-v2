@@ -43,7 +43,7 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   var ST = { work: ["Working", "st--ok"], wait: ["Waiting for you", "st--wait"], bad: ["Problem", "st--bad"], idle: ["Idle", "st--off"], paused: ["Paused", "st--off"] };
   function drawStack() {
-    $("run-stack").innerHTML = '<div class="rs__hub" id="rs-hub" data-a="hub"><span class="rs__hk">Totality</span><b class="rs__hp" id="rs-hp">' + S.p + '%</b><span class="rs__hq">chance Hormuz closes for 7+ days</span><span class="rs__hn" id="rs-hn">' + esc(S.hub) + "</span></div>" +
+    $("run-stack").innerHTML = '<div class="rs__hub" id="rs-hub" data-a="hub"><span class="rs__hk">Totality</span><b class="rs__hp" id="rs-hp">' + S.p + '%</b><span class="rs__hq">chance Hormuz closes for 7+ days</span><span class="rs__hn" id="rs-hn">' + esc(S.hub) + '</span><span class="rs__hold" id="rs-hold"><span class="rs__hold-k">Paused until you decide</span><b id="rs-hold-t"></b><button type="button" class="btn btn--primary btn--sm" id="rs-hold-go" tabindex="-1">Review</button></span></div>' +
       LAYERS.map(function (L) {
         return '<div class="rs__lane"><div class="rs__lk"><b>' + L[1] + "</b><small>" + L[2] + '</small></div><div class="rs__ags">' +
           LIST.filter(function (r) { return r[1] === L[0]; }).map(function (r) { return tile(A[r[0]]); }).join("") + "</div></div>";
@@ -62,6 +62,7 @@
     if (prog !== undefined) a.prog = prog;
     var t = root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
     var pill = t.querySelector(".st"), s = ST[a.paused ? "paused" : a.st];
+    t.classList.toggle("is-waiting", a.st === "wait" && !a.paused);
     pill.className = "st " + s[1]; pill.textContent = s[0];
     if (now != null && now !== a.now) {
       a.now = now; var n = t.querySelector(".wk__now");
@@ -95,7 +96,7 @@
     rows.sort(function (a, b) { return a.t - b.t; });
     rows.forEach(function (w, i) { w.i = i; });
     var hb = rel($("rs-hub").getBoundingClientRect()), hk = rel($("rs-hub").querySelector(".rs__hk").getBoundingClientRect());
-    var hub = { x: (hk.l + hk.r) / 2, t: hk.t, b: hb.b - 1, row: { i: -1, t: hb.t, b: hb.b - 1 } };
+    var hub = { x: (hk.l + hk.r) / 2, t: hk.t, b: hk.b + 3, row: { i: -1, t: hb.t, b: hb.b - 1 } };
     var wide = rows.reduce(function (a, w) { return w.ls.length > a.ls.length ? w : a; }, rows[0]).ls.slice().sort(function (a, b) { return a.l - b.l; });
     var xs = [wide[0].l - 8];
     for (var k = 1; k < wide.length; k++) xs.push((wide[k - 1].r + wide[k].l) / 2);
@@ -200,7 +201,7 @@
       var pick = 0, done = false;
       function finish(i, auto) {
         if (done) return; done = true;
-        S.asks = S.asks.filter(function (x) { return x !== c; }); count();
+        S.asks = S.asks.filter(function (x) { return x !== c; }); count(); hold();
         c.who.forEach(function (id, k) { set(id, prev[k] === "wait" ? "work" : prev[k]); });
         var o = c.opts[i];
         note("you", c.who[0], (auto ? "Went ahead on its own: " : "") + (o.say || o.label + "."), auto ? "auto" : "you");
@@ -216,7 +217,17 @@
         var b = e.target.closest("[data-i]"); if (b) finish(+b.dataset.i);
       });
       if (c.small && mode() === "auto" && (c.cost || 0) <= limit()) setTimeout(function () { finish(0, true); }, 2400);
+      else hold();
     });
+  }
+  // while a card waits for you the run stops: the stack says so in Totality's row, the agents not waiting go gray and
+  // still, and the ones waiting turn amber
+  function hold() {
+    var c = S.asks.filter(function (x) { return !(x.small && mode() === "auto" && (x.cost || 0) <= limit()); })[0];
+    var st = $("run-stack"), on = !!c;
+    st.classList.toggle("is-held", on);
+    $("rs-hold-go").tabIndex = on ? 0 : -1;
+    if (c) { $("rs-hold-t").textContent = c.title; $("rs-hold-go").dataset.ask = c.id; }
   }
   function fold(el) {
     if (REDUCE) { el.remove(); after(); return; }
@@ -350,6 +361,12 @@
   root.addEventListener("click", function (e) {
     var t = e.target.closest(".wk"); if (!t) return;
     pick(S.sel === t.dataset.a ? null : t.dataset.a);
+  });
+  $("run-stack").addEventListener("click", function (e) {
+    var b = e.target.closest("#rs-hold-go"); if (!b) return;
+    var card = $(b.dataset.ask); if (!card) return;
+    card.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+    card.classList.remove("is-flag"); void card.offsetWidth; card.classList.add("is-flag");
   });
   side.addEventListener("click", function (e) {
     var p = e.target.closest("[data-peer]"); if (p) { pick(p.dataset.peer); return; }
@@ -526,7 +543,7 @@
   ];
   var amb = 0;
   setInterval(function () {
-    if (document.hidden) return;
+    if (document.hidden || $("run-stack").classList.contains("is-held")) return;
     var pick = AMB[amb % AMB.length], a = A[pick[0]]; amb++;
     if (a.paused || a.st !== "work" || a.prog != null) return;
     var opts = pick[1].filter(function (t) { return t !== a.now; });
