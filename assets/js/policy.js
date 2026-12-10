@@ -3,7 +3,7 @@
    step to certain, and every figure that depends on the measure (the ranking, the map, the list, the matrix, the head's
    figures) redraws from it. Selecting a measure anywhere opens it in the panel under the list. */
 (function () {
-  var P = window.POLICY, M = P.M, ASSETS = P.ASSETS, PEOPLE = P.PEOPLE;
+  var P = window.POLICY, M = P.M, ASSETS = P.ASSETS, PEOPLE = P.PEOPLE, TEAM = P.TEAM;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var NOW = new Date(2026, 11, 9);
   var REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,8 +40,19 @@
     for (var i = 0; i < m.chain.length; i++) if (!m.chain[i].done) return { s: m.chain[i], i: i };
     return null;
   }
-  var STANCE = { "for": ["Supports us", "pill--green"], against: ["Opposes us", "pill--red"], neutral: ["Neutral", ""], unclear: ["Unclear", "pill--amber"] };
-  var TIE = ["None", "Light", "Warm", "Strong"];
+  var STANCE = { "for": ["Supportive", "pill--green"], against: ["Opposed", "pill--red"], neutral: ["Neutral", ""], unclear: ["Undecided", "pill--amber"] };
+  var TIE = ["No contact", "Met", "Regular contact", "Close"];
+  // Corvane's team: avatars take the platform's shared palette in team order, as on the agents and workflows pages
+  var COLORS = ["#db3324", "#2f7a52", "#a16207", "#161412", "#7a1f2b", "#5b7f3a", "#c2410c", "#6a655e"];
+  var teamById = {}; TEAM.forEach(function (t, i) { t.color = COLORS[i]; t.ini = t.name.replace(/^Dr\. /, "").split(" ").map(function (w) { return w[0]; }).join(""); teamById[t.id] = t; });
+  function av(t, sm) { return '<span class="av' + (sm ? " av--sm" : "") + '" style="background:' + t.color + '" title="' + t.name + '" aria-hidden="true">' + t.ini + "</span>"; }
+  var SHORT = { commerce: "Senate Commerce staff", help: "Senate Health staff", bisote: "Commerce export controls office", fdaai: "FDA AI council", dir: "Texas sandbox office",
+    puct: "Texas utility commission", selectboard: "North Calder Select Board", cambio: "Cambridge Biosafety Committee", harlan: "Judge Harlan" };
+  function shortName(p) { return SHORT[p.id] || p.name.replace(/^Office of /, ""); }
+  function moved(m, v) { // a change in a measure's odds, for a pill: red when the change hurts us, green when it helps
+    var bad = m.kind === "threat" ? v > 0 : v < 0;
+    return (bad ? "pill--red" : "pill--green") + '">' + m.short + " " + (v > 0 ? "+" : "−") + Math.abs(v) + "%";
+  }
   function tieMeter(t) {
     return '<span class="tie" role="img" aria-label="Relationship: ' + TIE[t] + '">' + [1, 2, 3].map(function (k) { return '<i' + (k <= t ? ' class="on"' : "") + "></i>"; }).join("") + "<b>" + TIE[t] + "</b></span>";
   }
@@ -96,10 +107,10 @@
     var old = [].map.call(prev, function (e) { return e.textContent; });
     host.innerHTML = [
       ["Measures tracked", String(M.length), ["federal", "state", "local"].map(function (l) { return M.filter(function (m) { return m.level === l; }).length + " " + l; }).join(", ")],
-      ["Expected cost at risk in 2027", money(risk), "Chance of passing times cost, summed"],
-      ["Expected value of openings", money(gain), "Grants, abatements, and rules that help us"],
-      ["Next decision", md(nxt.s.d), nxt.s.t + ", " + nxt.m.short],
-      ["Close relationships", close + " of " + PEOPLE.length, "Stakeholders we know well or better"]
+      ["Expected cost at risk in 2027", money(risk), "Each threat’s cost, weighted by its chance of passing"],
+      ["Expected value of openings", money(gain), "Grants, tax breaks, and rules that would help us"],
+      ["Next decision", md(nxt.s.d), nxt.m.short + ": " + nxt.s.t],
+      ["Stakeholders we know well", close + " of " + PEOPLE.length, "In regular contact or close"]
     ].map(function (f) { return '<div class="fig"><p class="fig__k">' + f[0] + '</p><p class="fig__v">' + f[1] + '</p><p class="fig__n">' + f[2] + "</p></div>"; }).join("");
     if (!first) host.querySelectorAll(".fig__v").forEach(function (e, i) { window.CountFrom && CountFrom(e, old[i]); });
   }
@@ -112,7 +123,7 @@
     var row = function (m, up) {
       var v = Math.abs(exp(m));
       return '<li><button type="button" class="rank__row' + (S.sel === m.id ? " is-sel" : "") + '" data-m="' + m.id + '">' +
-        '<span class="rank__name">' + m.short + '<small>' + pct(chance(m)) + " chance, " + money(Math.abs(m.cost)) + (up ? " if it comes through" : " if it passes") + "</small></span>" +
+        '<span class="rank__name">' + m.short + '<small>' + pct(chance(m)) + " chance of a " + money(Math.abs(m.cost)) + (up ? " gain" : " cost") + "</small></span>" +
         '<span class="rank__bar"><i style="--w:' + (v / mx * 100).toFixed(1) + '%"></i></span>' +
         '<span class="rank__v">' + money(v) + "</span></button></li>";
     };
@@ -214,7 +225,7 @@
         '<span class="row__name"><b>' + m.title + "</b><small>" + where(m) + ", " + m.code + "</small></span>" +
         '<span class="row__st"><span class="pill' + (m.law ? "" : m.at >= 2 ? " pill--amber" : "") + '">' + stageName(m) + "</span>" + kindPill(m) + "</span>" +
         '<span class="row__p">' + (m.law ? '<span class="row__law">Law</span>' : '<span class="row__pv">' + pct(c) + (assumed ? '<em title="With your assumptions">*</em>' : "") + "</span>" + spark(m)) + "</span>" +
-        '<span class="row__e ' + (e < 0 ? "is-up" : "") + '">' + (e < 0 ? "+" : "") + money(e) + "<small>" + (e < 0 ? "expected value" : m.law ? "a year, certain" : "of " + money(m.cost)) + "</small></span></li>";
+        '<span class="row__e ' + (e < 0 ? "is-up" : "") + '">' + (e < 0 ? "+" : "") + money(e) + "<small>" + (e < 0 ? "expected value" : m.law ? "per year, in force" : "of " + money(m.cost) + " if passed") + "</small></span></li>";
     }).join("");
   }
   $("#rows").addEventListener("click", function (e) { var li = e.target.closest(".row"); if (li) select(li.dataset.id, false); });
@@ -227,16 +238,16 @@
   function drawLand() { drawMap(); drawRows(); }
 
   // ---------- the measure panel ----------
-  var TABS = [["stand", "Where it stands"], ["chain", "How it passes"], ["us", "What it does to us"], ["who", "Who matters"]];
+  var TABS = [["stand", "Status"], ["chain", "Path to passage"], ["us", "Impact"], ["who", "Stakeholders"]];
   function drawPanel(animate) {
     var m = byId[S.sel], host = $("#mp"), c = chance(m), b0 = baseChance(m), n = nextStep(m);
     var oldH = host.offsetHeight;
     host.innerHTML =
       '<div class="mp__head"><div><p class="mp__k">' + where(m) + ", " + m.code + (m.kind === "up" ? ", an opening" : "") + "</p>" +
       '<h3 class="mp__title">' + m.title + "</h3><p class=\"mp__what\">" + m.what + "</p></div>" +
-      '<div class="mp__figs"><div><p class="mp__fk">' + (m.law ? "Status" : "Chance in 2027") + '</p><p class="mp__fv ' + (m.kind === "up" ? "" : "red") + '">' + (m.law ? "Law" : pct(c)) + "</p>" +
-      (m.law ? '<p class="mp__fn">In force</p>' : c !== b0 ? '<p class="mp__fn">' + pct(b0) + " before your assumptions</p>" : '<p class="mp__fn">' + (chg(m) || "No change this week") + "</p>") + "</div>" +
-      '<div><p class="mp__fk">' + (m.cost < 0 ? "Expected value" : "Expected cost") + '</p><p class="mp__fv">' + money(exp(m)) + '</p><p class="mp__fn">' + (m.law ? "Each year" : pct(c) + " of " + money(m.cost)) + "</p></div></div></div>" +
+      '<div class="mp__figs"><div><p class="mp__fk">' + (m.law ? "Status" : m.kind === "up" ? "Chance in 2027" : "Chance of passing") + '</p><p class="mp__fv ' + (m.kind === "up" ? "" : "red") + '">' + (m.law ? "Law" : pct(c)) + "</p>" +
+      (m.law ? '<p class="mp__fn">In force</p>' : c !== b0 ? '<p class="mp__fn">' + pct(b0) + " without your assumptions</p>" : '<p class="mp__fn">' + (chg(m) || "No change this week") + "</p>") + "</div>" +
+      '<div><p class="mp__fk">' + (m.cost < 0 ? "Expected value" : "Expected cost") + '</p><p class="mp__fv">' + money(exp(m)) + '</p><p class="mp__fn">' + (m.law ? "Each year" : pct(c) + " × " + money(m.cost) + (m.cost < 0 ? " gain" : " cost")) + "</p></div></div></div>" +
       '<div class="sg" id="mp-tabs"></div><div class="mp__body" id="mp-body"></div>';
     seg($("#mp-tabs"), TABS, S.tab, function (v) { S.tab = v; drawTab(true); }, "Measure details");
     drawTab(false);
@@ -266,10 +277,10 @@
   function tabStand(m) {
     var n = nextStep(m);
     var h = '<div class="stand"><div><p class="lbl">Stage</p>' + stageTrack(m);
-    if (n) h += '<p class="lbl">Next step</p><p class="next"><b>' + n.s.t + "</b> " + longDate(n.s.d) + ", " + when(n.s.d) + (n.s.p < 1 ? ", " + pct(n.s.p) + " likely" : "") + "</p>";
-    h += '<p class="lbl">Tags</p><p class="tags">' + m.tags.map(function (t) { return '<span class="pill">' + t + "</span>"; }).join(" ") + "</p></div>";
+    if (n) h += '<p class="lbl">Next step</p><p class="next"><b>' + n.s.t + "</b><br>" + longDate(n.s.d) + ", " + when(n.s.d) + "." + (n.s.p < 1 ? " Chance this step happens: " + pct(n.s.p) + "." : "") + "</p>";
+    h += '<p class="lbl">Topics</p><p class="tags">' + m.tags.map(function (t) { return '<span class="pill">' + t + "</span>"; }).join(" ") + "</p></div>";
     if (!m.law) h += '<div class="trend"><p class="lbl">Chance of passing in 2027, last 13 weeks</p><div class="trend__fig" id="trend"></div></div>';
-    else h += '<div class="trend"><p class="lbl">What it means for us</p><p class="mp__p">' + m.us + "</p></div>";
+    else h += '<div class="trend"><p class="lbl">Effect on Corvane</p><p class="mp__p">' + m.us + "</p></div>";
     return h + "</div>";
   }
   function wireTrend(m) {
@@ -300,7 +311,7 @@
     requestAnimationFrame(function () { $("#trend").classList.add("is-in"); });
   }
   function tabChain(m) {
-    if (m.law) return '<p class="mp__p">Already law. ' + m.us + "</p>";
+    if (m.law) return '<p class="mp__p">Already in force. ' + m.us + "</p>";
     var c = chance(m), any = false;
     var steps = m.chain.map(function (s, i) {
       var key = m.id + ":" + i, as = !!S.assumed[key]; if (as) any = true;
@@ -313,10 +324,10 @@
     var then = m.then.map(function (t) {
       return '<li><span>' + t.t + '</span><span class="then__bar ' + (t.c < 0 ? "is-up" : "") + '"><i style="--w:' + (Math.abs(t.c) / mx * 100).toFixed(0) + '%"></i></span><b>' + (t.c < 0 ? "+" : "") + money(t.c) + "</b></li>";
     }).join("");
-    return '<p class="mp__p">The chance it passes is each remaining step’s chance multiplied together. Select a step to assume it happens and see the odds, and everything that depends on them, move.</p>' +
-      '<ol class="chain">' + steps + '<li class="chain__end"><span class="chain__res"><small>' + (m.kind === "up" ? "Chance it comes through" : "Chance it passes") + "</small><b>" + pct(c) + "</b></span></li></ol>" +
+    return '<p class="mp__p">The measure’s overall chance is the chances of its remaining steps multiplied together. Select a step to treat it as certain, and every figure on the page updates to match.</p>' +
+      '<ol class="chain">' + steps + '<li class="chain__end"><span class="chain__res"><small>' + (m.kind === "up" ? "Chance of success" : "Chance of passing") + "</small><b>" + pct(c) + "</b></span></li></ol>" +
       (any ? '<p class="chain__reset"><button type="button" class="btn-q" id="chain-reset">Clear assumptions</button></p>' : "") +
-      '<p class="lbl">' + (m.kind === "up" ? "If it comes through" : "If it passes") + '</p><ul class="then">' + then + '<li class="then__tot"><span>Total for 2027</span><span></span><b>' + (tot < 0 ? "+" : "") + money(tot) + "</b></li></ul>";
+      '<p class="lbl">' + (m.kind === "up" ? "Value to Corvane if approved" : "Cost to Corvane if passed") + '</p><ul class="then">' + then + '<li class="then__tot"><span>Total for 2027</span><span></span><b>' + (tot < 0 ? "+" : "") + money(tot) + "</b></li></ul>";
   }
   $("#mp").addEventListener("click", function (e) {
     var b = e.target.closest(".step__b");
@@ -334,26 +345,26 @@
   });
   function tabUs(m) {
     var hits = Object.keys(m.hits).sort(function (a, b) { return m.hits[b] - m.hits[a]; });
-    var sev = ["", "Some", "Serious", "Severe"];
-    var h = '<div class="us"><div><p class="mp__p">' + m.us + '</p><p class="calc">' + (m.law ? "A certain yearly cost of " + money(m.cost) + "." :
+    var sev = ["", "Minor", "Significant", "Severe"];
+    var h = '<div class="us"><div><p class="mp__p">' + m.us + '</p><p class="calc">' + (m.law ? "Costs " + money(m.cost) + " a year while in force." :
       pct(chance(m)) + " chance × " + money(m.cost) + " = <b>" + money(exp(m)) + "</b> " + (m.cost < 0 ? "expected value" : "expected cost") + " in 2027.") + "</p></div>";
     h += '<ul class="hits">' + hits.map(function (id) {
       var a = ASSETS.filter(function (x) { return x.id === id; })[0], s = m.hits[id];
       return '<li><span class="hits__n"><b>' + a.name + "</b><small>" + a.note + '</small></span><span class="sev sev--' + s + (m.kind === "up" ? " sev--up" : "") + '" aria-label="' + sev[s] + '">' +
-        [1, 2, 3].map(function (k) { return "<i" + (k <= s ? ' class="on"' : "") + "></i>"; }).join("") + "<b>" + (m.kind === "up" ? ["", "Helps a little", "Helps", "Helps a lot"][s] : sev[s]) + "</b></span></li>";
+        [1, 2, 3].map(function (k) { return "<i" + (k <= s ? ' class="on"' : "") + "></i>"; }).join("") + "<b>" + (m.kind === "up" ? ["", "Small gain", "Moderate gain", "Large gain"][s] : sev[s]) + "</b></span></li>";
     }).join("") + "</ul></div>";
     return h;
   }
   function tabWho(m) {
     var ps = m.people.map(function (id) { return personById[id]; });
     var st = P.STATEMENTS.filter(function (s) { return s.m === m.id; });
-    var h = '<div class="who"><div><p class="lbl">People and groups</p>';
+    var h = '<div class="who"><div><p class="lbl">Stakeholders</p>';
     h += ps.length ? '<ul class="who__list">' + ps.map(function (p) {
       var s = STANCE[p.stance];
       return '<li><button type="button" data-person="' + p.id + '"><span><b>' + p.name + "</b><small>" + p.role + '</small></span><span class="who__r"><span class="pill ' + s[1] + '">' + s[0] + "</span>" + tieMeter(p.tie) + "</span></button></li>";
-    }).join("") + "</ul>" : '<p class="mp__p">No one to work on for a law already in force; we track it for compliance.</p>';
-    h += '</div><div><p class="lbl">On the record</p>';
-    h += st.length ? '<ul class="who__q">' + st.map(function (s) { return '<li><p>“' + s.q + '”</p><small>' + s.who + ", " + s.where.toLowerCase() + ", " + md(s.d) + "</small></li>"; }).join("") + "</ul>" : '<p class="mp__p">Nothing notable yet.</p>';
+    }).join("") + "</ul>" : '<p class="mp__p">No advocacy planned. We track this law for compliance.</p>';
+    h += '</div><div><p class="lbl">Statements</p>';
+    h += st.length ? '<ul class="who__q">' + st.map(function (s) { return '<li><p>“' + s.q + '”</p><small>' + s.who + ". " + s.where + ", " + md(s.d) + "</small></li>"; }).join("") + "</ul>" : '<p class="mp__p">Nothing notable yet.</p>';
     return h + "</div></div>";
   }
 
@@ -375,7 +386,7 @@
       return exp(m) * w / tot;
     };
     var bins = [0.25, 1, 3, 6];
-    var head = "<thead><tr><th scope=\"col\" class=\"mx__corner\">Part of the business</th>" + cols.map(function (m) {
+    var head = "<thead><tr><th scope=\"col\" class=\"mx__corner\">Business line</th>" + cols.map(function (m) {
       return '<th scope="col" class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" data-m="' + m.id + '">' + m.short + "</button></th>";
     }).join("") + '<th scope="col" class="mx__tot">Total</th></tr></thead>';
     var body = "<tbody>" + ASSETS.map(function (a) {
@@ -392,15 +403,15 @@
     $("#mx").onmouseover = function (e) {
       var b = e.target.closest(".mx__c"); if (!b) return;
       var m = byId[b.dataset.m], a = ASSETS.filter(function (x) { return x.id === b.dataset.a; })[0];
-      showPop(b, "<b>" + money(cell(m, a.id)) + "</b><span>" + a.name + ", from the " + m.short.charAt(0).toLowerCase() + m.short.slice(1) + "</span>");
+      showPop(b, "<b>" + m.short + "</b><span>" + a.name + ": " + money(cell(m, a.id)) + " expected cost</span>");
     };
     $("#mx").onmouseout = function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".mx__c")) hidePop(); };
-    $("#mx-legend").innerHTML = ["Under $0.25M", "$0.25–1M", "$1–3M", "$3–6M", "$6M or more"].map(function (t, i) { return '<span><i style="background:' + RAMP[i] + '"></i>' + t + "</span>"; }).join("") + "<span>Values under $1M show on hover</span>";
+    $("#mx-legend").innerHTML = ["Under $0.25M", "$0.25–1M", "$1–3M", "$3–6M", "$6M or more"].map(function (t, i) { return '<span><i style="background:' + RAMP[i] + '"></i>' + t + "</span>"; }).join("") + "<span>Cells under $1M show their value on hover</span>";
   }
 
   // ---------- 4. on the ground ----------
   function drawGround() {
-    seg($("#gr-tabs"), [["timeline", "What’s happened"], ["site", "The site"], ["footage", "Footage"]], S.grTab, function (v) { S.grTab = v; drawGroundView(true); }, "North Calder");
+    seg($("#gr-tabs"), [["timeline", "Timeline"], ["site", "Site plan"], ["footage", "Footage"]], S.grTab, function (v) { S.grTab = v; drawGroundView(true); }, "North Calder");
     drawGroundView(false);
     barChart($("#turnout"), P.TURNOUT, function (v) { return v + " people"; });
     lineChart($("#petition"), P.PETITION, function (v) { return v.toLocaleString("en-US") + " signatures"; });
@@ -428,8 +439,8 @@
       '<path class="site__brook" d="M455 0 C435 80 505 150 475 230 C450 300 525 340 510 380"/>' +
       '<text class="site__lbl site__lbl--b" x="530" y="40">Calder Brook</text><text class="site__lbl" x="530" y="56">100-foot buffer</text>' +
       '<rect class="site__plot" x="70" y="60" width="300" height="230" rx="6"/><text class="site__lbl" x="80" y="80">Corvane parcel, 41 acres</text>' +
-      '<rect class="site__bld" x="95" y="100" width="110" height="70" rx="4"/><text class="site__in" x="150" y="132" text-anchor="middle">Wet lab</text><text class="site__in site__in--s" x="150" y="148" text-anchor="middle">Permitted, building</text>' +
-      '<rect class="site__bld" x="220" y="100" width="120" height="70" rx="4"/><text class="site__in" x="280" y="132" text-anchor="middle">Compute hall 1</text><text class="site__in site__in--s" x="280" y="148" text-anchor="middle">8 MW, building</text>' +
+      '<rect class="site__bld" x="95" y="100" width="110" height="70" rx="4"/><text class="site__in" x="150" y="132" text-anchor="middle">Wet lab</text><text class="site__in site__in--s" x="150" y="148" text-anchor="middle">Permitted, being built</text>' +
+      '<rect class="site__bld" x="220" y="100" width="120" height="70" rx="4"/><text class="site__in" x="280" y="132" text-anchor="middle">Compute hall 1</text><text class="site__in site__in--s" x="280" y="148" text-anchor="middle">8 MW, being built</text>' +
       '<rect class="site__stop" x="220" y="185" width="120" height="70" rx="4"/><text class="site__in site__in--r" x="280" y="217" text-anchor="middle">Compute hall 2</text><text class="site__in site__in--s site__in--r" x="280" y="233" text-anchor="middle">30 MW, 2028</text>' +
       '<rect class="site__stop" x="110" y="200" width="70" height="45" rx="4"/><text class="site__in site__in--r site__in--s" x="145" y="226" text-anchor="middle">Substation</text>' +
       '<ellipse class="site__basin" cx="405" cy="250" rx="34" ry="18"/><text class="site__lbl" x="405" y="286" text-anchor="middle">Stormwater basin</text>' +
@@ -518,16 +529,34 @@
 
   // ---------- 5. people ----------
   var TYPES = [["all", "Everyone"], ["office", "Members’ offices"], ["agency", "Agencies"], ["industry", "Industry groups"], ["advocate", "Advocates"], ["local", "Local"]];
-  function drawCover() {
-    var counts = [0, 0, 0, 0]; PEOPLE.forEach(function (p) { counts[p.tie]++; });
-    var un = PEOPLE.filter(function (p) { return p.owner === "Unassigned"; }).length, n = PEOPLE.length;
-    var unIn = PEOPLE.filter(function (p) { return p.owner === "Unassigned" && P.INCOMING.some(function (i) { return i.person === p.id; }); }).length;
-    var cols = ["#d9cfc1", "#b9ad9c", "#7d7264", "#161412"];
-    $("#cover").innerHTML = '<div class="cover__text"><p class="cover__k">How well we know the people who matter</p><p class="cover__n">' + (counts[3] + counts[2]) + " of " + n + " are warm or strong. " + counts[0] + " we’ve never met, and " + un + " have no owner at Corvane" + (unIn === un ? ", all of them officials taking office this winter" : ", " + unIn + " of them officials taking office this winter") + ".</p></div>" +
-      '<div class="cover__bar" role="img" aria-label="Strong ' + counts[3] + ", warm " + counts[2] + ", light " + counts[1] + ", none " + counts[0] + '">' + [3, 2, 1, 0].map(function (t) {
-        return counts[t] ? '<span style="flex:' + counts[t] + ";background:" + cols[t] + '"' + (t >= 2 ? ' class="is-dark"' : "") + "><b>" + counts[t] + "</b></span>" : "";
-      }).join("") + '</div><div class="cover__key">' + [3, 2, 1, 0].map(function (t) { return '<span><i style="background:' + cols[t] + '"></i>' + TIE[t] + "</span>"; }).join("") + "</div>";
+  var TYPE1 = { office: "Member’s office", agency: "Agency", industry: "Industry group", advocate: "Advocacy group", local: "Local" };
+  // our network: who on the team holds which relationships, and the outside groups and firms we work with most
+  function drawNet() {
+    var chip = function (p, own) {
+      return '<button type="button" class="nchip' + (own ? "" : " nchip--tie") + (S.ppSel === p.id ? " is-sel" : "") + '" data-person="' + p.id + '">' + shortName(p) + "</button>";
+    };
+    var team = TEAM.map(function (t) {
+      var owns = PEOPLE.filter(function (p) { return p.owner === t.id; });
+      var knows = PEOPLE.filter(function (p) { return p.owner !== t.id && p.ties.some(function (x) { return x[0] === t.id; }); });
+      return '<li class="tm">' + av(t) + '<span class="tm__n"><b>' + t.name + "</b><small>" + t.role + '</small></span>' +
+        '<span class="tm__chips">' + owns.map(function (p) { return chip(p, true); }).join("") + knows.map(function (p) { return chip(p, false); }).join("") + "</span></li>";
+    }).join("");
+    var none = PEOPLE.filter(function (p) { return !p.owner; });
+    team += '<li class="tm tm--none"><span class="av av--none" aria-hidden="true">?</span><span class="tm__n"><b>No owner yet</b><small>Officials taking office this winter</small></span><span class="tm__chips">' + none.map(function (p) { return chip(p, true); }).join("") + "</span></li>";
+    var collab = P.COLLAB.map(function (c) {
+      var name = c.person ? '<button type="button" class="col__name" data-person="' + c.person + '">' + c.name + "</button>" : '<b class="col__name">' + c.name + "</b>";
+      return '<li class="col"><span class="col__h"><span>' + name + '<small>' + c.kind + '</small></span><span class="col__team">' + c.team.map(function (id) { return av(teamById[id], true); }).join("") + "</span></span>" +
+        '<p class="col__what">' + c.what + '</p><p class="col__recent">Latest: ' + c.recent + "</p></li>";
+    }).join("");
+    $("#net").innerHTML = '<div class="net__team"><p class="net__k">Our Team’s Relationships</p><p class="net__note">Filled names are relationships each person owns. Outlined names are people they also know. Select a name to see that stakeholder below.</p><ul class="tms">' + team + "</ul></div>" +
+      '<div class="net__collab"><p class="net__k">Usual Collaborators</p><p class="net__note">The coalitions, firms, and partners we work with most, and who on our team works with them.</p><ul class="cols">' + collab + "</ul></div>";
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("#net [data-person]"); if (!b) return;
+    S.ppSel = b.dataset.person; S.ppType = "all"; drawPeople(); drawNet();
+    var pan = $("#pp-panel"), r = pan.getBoundingClientRect();
+    if (r.top > innerHeight - 120 || r.bottom < 80) pan.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "nearest" });
+  });
   function drawPeople() {
     seg($("#pp-filters"), TYPES, S.ppType, function (v) { S.ppType = v; drawPeopleList(); }, "Kind of stakeholder");
     drawPeopleList(); drawPerson(false);
@@ -539,7 +568,7 @@
       return '<li role="option" tabindex="0" aria-selected="' + (S.ppSel === p.id) + '" class="pr' + (S.ppSel === p.id ? " is-sel" : "") + '" data-p="' + p.id + '"><span class="pr__n"><b>' + p.name + "</b><small>" + p.role + '</small></span><span class="pr__r"><span class="pill ' + s[1] + '">' + s[0] + "</span>" + tieMeter(p.tie) + "</span></li>";
     }).join("");
   }
-  $("#pp-list").addEventListener("click", function (e) { var li = e.target.closest(".pr"); if (li) { S.ppSel = li.dataset.p; drawPeopleList(); drawPerson(true); } });
+  $("#pp-list").addEventListener("click", function (e) { var li = e.target.closest(".pr"); if (li) { S.ppSel = li.dataset.p; drawPeopleList(); drawPerson(true); drawNet(); } });
   $("#pp-list").addEventListener("keydown", function (e) {
     var li = e.target.closest(".pr"); if (!li) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); S.ppSel = li.dataset.p; drawPeopleList(); drawPerson(true); $('[data-p="' + S.ppSel + '"]').focus(); }
@@ -550,19 +579,25 @@
     var p = personById[S.ppSel], s = STANCE[p.stance], host = $("#pp-panel");
     var ms = M.filter(function (m) { return m.people.indexOf(p.id) >= 0; });
     var inc = P.INCOMING.filter(function (i) { return i.person === p.id; })[0];
-    host.innerHTML = '<p class="pp__k">' + TYPES.filter(function (t) { return t[0] === p.type; })[0][1].replace(/s$/, "").replace("Members’ office", "Member’s office").replace("Everyone", "") + "</p>" +
+    var ids = (p.owner ? [p.owner] : []).concat(p.ties.map(function (x) { return x[0]; }).filter(function (id) { return id !== p.owner; }));
+    var ties = ids.map(function (id) {
+      var t = teamById[id], how = p.ties.filter(function (x) { return x[0] === id; })[0];
+      return '<li>' + av(t, true) + '<span><b>' + t.name + "</b>" + (id === p.owner ? ' <span class="pill">Owner</span>' : "") + "<small>" + t.role + (how ? ". " + how[1] : "") + "</small></span></li>";
+    }).join("");
+    host.innerHTML = '<p class="pp__k">' + TYPE1[p.type] + "</p>" +
       '<h3 class="pp__name">' + p.name + '</h3><p class="pp__role">' + p.role + "</p>" +
-      '<div class="pp__facts"><div><p class="lbl">Stance</p><span class="pill ' + s[1] + '">' + s[0] + '</span></div><div><p class="lbl">Relationship</p>' + tieMeter(p.tie) + '</div><div><p class="lbl">Owner at Corvane</p><p class="pp__v' + (p.owner === "Unassigned" ? " red" : "") + '">' + p.owner + '</p></div><div><p class="lbl">Last contact</p><p class="pp__v">' + (p.last ? md(p.last) + ", " + when(p.last) : "Never") + "</p></div></div>" +
+      '<div class="pp__facts"><div><p class="lbl">Position</p><span class="pill ' + s[1] + '">' + s[0] + '</span></div><div><p class="lbl">Relationship</p>' + tieMeter(p.tie) + '</div><div><p class="lbl">Owner at Corvane</p><p class="pp__v' + (p.owner ? "" : " red") + '">' + (p.owner ? teamById[p.owner].name : "No one assigned") + '</p></div><div><p class="lbl">Last contact</p><p class="pp__v">' + (p.last ? md(p.last) + ", " + when(p.last) : "None yet") + "</p></div></div>" +
       (inc ? '<p class="pp__inc"><span class="pill pill--amber">Takes office ' + md(inc.start) + "</span></p>" : "") +
-      '<p class="lbl">History</p><p class="pp__p">' + p.history + '</p><p class="lbl">Our ask</p><p class="pp__p">' + p.ask + '</p><p class="lbl">Next step</p><p class="pp__p"><b>' + p.next + "</b></p>" +
-      (ms.length ? '<p class="lbl">Measures they shape</p><p class="pp__ms">' + ms.map(function (m) { return '<button type="button" class="btn-q" data-m="' + m.id + '">' + m.short + "</button>"; }).join(" ") + "</p>" : "");
+      (ties ? '<p class="lbl">Our ties</p><ul class="pp__ties">' + ties + "</ul>" : "") +
+      '<p class="lbl">Background</p><p class="pp__p">' + p.history + '</p><p class="lbl">Our ask</p><p class="pp__p">' + p.ask + '</p><p class="lbl">Next step</p><p class="pp__p"><b>' + p.next + "</b></p>" +
+      (ms.length ? '<p class="lbl">Related measures</p><p class="pp__ms">' + ms.map(function (m) { return '<button type="button" class="btn-q" data-m="' + m.id + '">' + m.short + "</button>"; }).join(" ") + "</p>" : "");
     if (fade && !REDUCE) { host.classList.remove("is-swap"); host.offsetWidth; host.classList.add("is-swap"); }
   }
 
   // ---------- 6. on the record ----------
-  var RK = { video: "Video", release: "Release", letter: "Letter", oped: "Op-ed", floor: "Floor statement", filing: "Filing", post: "Social post" };
+  var RK = { video: "Video", release: "Release", letter: "Letter", oped: "Op-ed", floor: "Floor speech", filing: "Filing", post: "Social post" };
   function drawRecord() {
-    seg($("#rec-filters"), [["all", "Everything"], ["video", "Video"], ["release", "Releases and letters"], ["oped", "Op-eds and floor"], ["filing", "Filings"], ["post", "Posts"]], S.recKind, function (v) { S.recKind = v; drawRecList(); }, "Kind of statement");
+    seg($("#rec-filters"), [["all", "Everything"], ["video", "Video"], ["release", "Releases and letters"], ["oped", "Op-eds and speeches"], ["filing", "Filings"], ["post", "Posts"]], S.recKind, function (v) { S.recKind = v; drawRecList(); }, "Kind of statement");
     drawRecList();
   }
   function drawRecList() {
@@ -575,7 +610,7 @@
     recCols = 0;
     $("#rec").innerHTML = P.STATEMENTS.filter(match).map(function (s) {
       var m = byId[s.m], bad = m.kind === "threat" ? s.eff > 0 : s.eff < 0;
-      var eff = s.eff ? '<span class="pill ' + (bad ? "pill--red" : "pill--green") + '">' + (s.eff > 0 ? "+" : "−") + Math.abs(s.eff) + "% to the " + m.short.charAt(0).toLowerCase() + m.short.slice(1) + "</span>" : '<span class="pill">No change to the odds</span>';
+      var eff = s.eff ? '<span class="pill ' + moved(m, s.eff) + "</span>" : '<span class="pill">No change in odds</span>';
       return '<li class="rc h-card' + (s.clip ? " rc--vid" : "") + '">' + (s.clip ? videoCard(s, false) : "") +
         '<p class="rc__meta"><span class="pill">' + RK[s.kind] + "</span><span>" + md(s.d) + "</span></p>" +
         '<blockquote class="rc__q">“' + s.q + '”</blockquote><p class="rc__who"><b>' + s.who + "</b>, " + s.where.charAt(0).toLowerCase() + s.where.slice(1) + "</p>" +
@@ -609,7 +644,7 @@
         '<h3 class="ic__name">' + i.who + '</h3><p class="ic__seat">' + i.seat + "</p>" +
         '<p class="ic__why">' + i.why + '</p><p class="ic__moves">' + i.moves.map(function (mv) {
           var m = byId[mv[0]], bad = m.kind === "threat" ? mv[1] > 0 : mv[1] < 0;
-          return '<button type="button" class="pill ' + (bad ? "pill--red" : "pill--green") + ' ic__mv" data-m="' + m.id + '">' + (mv[1] > 0 ? "+" : "−") + Math.abs(mv[1]) + "% to the " + m.short.charAt(0).toLowerCase() + m.short.slice(1) + "</button>";
+          return '<button type="button" class="ic__mv" data-m="' + m.id + '"><span class="pill ' + moved(m, mv[1]) + "</span></button>";
         }).join("") + '</p><div class="ic__foot"><span class="pill ' + s[1] + '">' + s[0] + "</span>" + tieMeter(p.tie) + '</div><p class="ic__next"><b>Next</b>' + i.next + "</p></li>";
     }).join("");
   }
@@ -632,14 +667,14 @@
         m.chain.forEach(function (s, i) {
           if (D(s.d) < C0) return;
           var cls = "cal__dot" + (m.kind === "up" ? " is-up" : "") + (s.done ? " is-done" : "") + (S.sel === m.id ? " is-sel" : "") + (S.sel && S.sel !== m.id ? " is-dim" : "");
-          dots += '<button type="button" class="' + cls + '" style="left:' + cx(s.d) + '" data-m="' + m.id + '" data-tip="' + esc(m.short + ": " + s.t + ", " + longDate(s.d) + (s.done ? " (done)" : s.p < 1 ? ", " + pct(s.p) + " likely" : "")) + '" aria-label="' + esc(m.short + ", " + s.t + ", " + longDate(s.d)) + '"></button>';
+          dots += '<button type="button" class="' + cls + '" style="left:' + cx(s.d) + '" data-m="' + m.id + '" data-tip="' + esc(m.short + ": " + s.t + ", " + longDate(s.d) + (s.done ? ", done" : s.p < 1 ? ", " + pct(s.p) + " chance" : "")) + '" aria-label="' + esc(m.short + ", " + s.t + ", " + longDate(s.d)) + '"></button>';
         });
       });
       return '<div class="cal__row"><span class="cal__name">' + r.name + '</span><div class="cal__track">' + spans + marks + dots + "</div></div>";
     }).join("");
     var now = '<span class="cal__now" style="left:' + cx("2026-12-09") + '"><b>Now</b></span>';
     $("#cal").innerHTML = head + '<div class="cal__body">' + rows + '<div class="cal__nowwrap">' + now + "</div></div>";
-    $("#cal-key").innerHTML = '<span><i class="k-span"></i>In session</span><span><i class="k-mk"></i>Deadline or event</span><span><i class="k-dot"></i>A threat’s step</span><span><i class="k-dot is-up"></i>An opening’s step</span><span><i class="k-dot is-done"></i>Done</span>';
+    $("#cal-key").innerHTML = '<span><i class="k-span"></i>In session</span><span><i class="k-mk"></i>Deadline or event</span><span><i class="k-dot"></i>Step for a threat</span><span><i class="k-dot is-up"></i>Step for an opening</span><span><i class="k-dot is-done"></i>Done</span>';
   }
   $("#cal").addEventListener("mouseover", function (e) { var t = e.target.closest("[data-tip]"); if (t) showPop(t, "<span>" + t.dataset.tip + "</span>"); });
   $("#cal").addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) hidePop(); });
@@ -652,7 +687,7 @@
   }
 
   // ---------- start ----------
-  drawFigs(true); drawRank(); drawFilters(); drawLand(); drawPanel(false); drawMatrix(); drawGround(); drawCover(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawAsks();
-  if (window.Reveal) Reveal(".rank, .ch, .cover, .mx");
+  drawFigs(true); drawRank(); drawFilters(); drawLand(); drawPanel(false); drawMatrix(); drawGround(); drawNet(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawAsks();
+  if (window.Reveal) Reveal(".rank, .ch, .mx");
   if (window.CountIn) CountIn(".fig__v");
 })();

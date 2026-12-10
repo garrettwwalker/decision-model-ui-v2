@@ -416,15 +416,22 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   RAISE Act, the Texas AI law, SB 6, the December 2025 executive order's DOJ task force) are summarized loosely. 20 measures
   (5 federal, 11 state, 4 local). Each measure's chance is the product of the steps still ahead in its `chain`; its expected
   cost is chance times `cost` ($M in 2027, negative for an opening); laws carry `law: true` and a certain yearly cost.
-  Selecting a chain step ("How it passes") assumes it, and every figure redraws. Sections: head figures (count on change),
+  Selecting a chain step ("How it passes") assumes it, and every figure redraws. Copy audited 2026-12-09 at the user's request: plain titles, not who/what headers ("Tracked Measures", "Exposure by
+  Business Line", "The North Calder Campus", "Relationships", "Incoming Officials", "2027 Calendar"; the panel tabs Status, Path to
+  passage, Impact, Stakeholders), no "it" or "they" without a clear subject, state names spelled out in measure names, no
+  lowercasing a name to fit a sentence (the matrix hover once read "from the north Calder moratorium"), relationships as No
+  contact, Met, Regular contact, Close (not None, Light, Warm, Strong), positions as Supportive, Opposed, Neutral, Undecided.
+  Sections: head figures (count on change),
   1 Bottom Line (key judgments with confidence pills; ranked threats in red and openings in green), 2 Every Measure We
   Track (level and kind filters, search, a tile-grid US map shaded on one red ramp by expected cost or in warm grays by
   count, a Federal button, the list with stage pills and 13-week sparklines, and a measure panel with tabs: where it
   stands, a stage track and trend chart; how it passes, the chain and its consequences; what it does to us, severity by
   asset; who matters, people and quotes), 3 What It Hits (asset by threat matrix on the same red ramp), 4 On the Ground in
   North Calder (the town fight over the compute hall: a timeline, a site plan, a clip whose transcript plays line by line,
-  turnout bars and a petition line as two charts, never one dual axis), 5 Who Matters (relationship coverage bar, a
-  filterable stakeholder list and a sticky panel: stance, tie meter, owner, last contact, history, ask, next step), 6
+  turnout bars and a petition line as two charts, never one dual axis), 5 Relationships (since 2026-12-09 headed by a network card in place of a coverage bar: our team (`TEAM`, avatars in the shared
+  palette) with the stakeholders each owns as filled chips and others each knows as outlined ones, those with no owner, and Usual
+  Collaborators (`COLLAB`: coalitions, lobbying firms, a pharma partner, the local chamber) with who works with them; a
+  filterable stakeholder list and a sticky panel: position, relationship, owner, last contact, our ties (`ties`: who on the team knows them and how), background, ask, next step), 6
   Newsroom ("On the Record" until the user renamed it; cards packed in masonry columns, each to the shortest column in
   reading order, since a grid's rows left gaps under short cards; a clip's transcript eases open and folds shut, `slide()`; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
   Coming In (incoming officials and how each moves the odds), 8 The 2027 Calendar (sessions, deadlines, and each chain
