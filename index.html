@@ -153,19 +153,20 @@
           <p class="swans__lede">A watchlist only covers the risks someone thought to add. The Totality engine checks events around the world against your organization’s exposure and flags risks with real base rates that aren’t on any list you’ve set up. Set a tripwire on any risk, and Penumbra tells you the moment its chance crosses it.</p>
 
           <div class="sweep" aria-hidden="true">
+            <div class="sweep__face"><div class="sweep__trail"></div></div>
             <svg class="sweep__svg" viewBox="-124 -124 248 248">
-              <circle class="sweep__disc" r="116"/>
-              <g class="sweep__beam"></g>
-              <g class="sweep__ticks"></g>
               <circle class="sweep__ring" r="116"/>
               <circle class="sweep__ring sweep__ring--in" r="76"/>
               <path class="sweep__cross" d="M-116 0H116M0 -116V116"/>
+              <g class="sweep__edge"><line x1="0" y1="0" x2="116" y2="0"/></g>
               <g class="sweep__dust"></g>
               <circle class="sweep__watch" r="30"/>
-              <circle class="sweep__mine" cx="-8" cy="-11" r="2.1"/>
-              <circle class="sweep__mine" cx="9" cy="-6" r="2.1"/>
-              <circle class="sweep__mine" cx="-5" cy="6" r="2.1"/>
-              <circle class="sweep__mine" cx="10" cy="10" r="2.1"/>
+              <g class="sweep__mines">
+                <circle cx="-8" cy="-11" r="2.1"/>
+                <circle cx="9" cy="-6" r="2.1"/>
+                <circle cx="-5" cy="6" r="2.1"/>
+                <circle cx="10" cy="10" r="2.1"/>
+              </g>
               <g class="sweep__blips"></g>
             </svg>
           </div>

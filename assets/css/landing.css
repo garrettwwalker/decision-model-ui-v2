@@ -546,25 +546,26 @@ main, .footer { position: relative; z-index: 2; }
 .swans__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(2rem, 6vw, 6rem); } /* the text block centred against the radar */
 .swans__head { grid-column: 1; grid-row: 2; }
 .swans__inner .swans__lede { grid-column: 1; grid-row: 3; margin-bottom: 0; }
-.sweep { grid-column: 2; grid-row: 1 / -1; align-self: center; width: 100%; }
-.sweep__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.sweep__disc { fill: rgba(5, 6, 9, 0.42); } /* tinted glass: the nebula shows through */
-.sweep__ring { fill: none; stroke: rgba(236, 238, 242, 0.22); stroke-width: 0.7; }
-.sweep__ring--in { stroke: rgba(236, 238, 242, 0.12); stroke-width: 0.5; }
-.sweep__cross { stroke: rgba(236, 238, 242, 0.08); stroke-width: 0.5; }
-.sweep__ticks line { stroke: rgba(236, 238, 242, 0.28); stroke-width: 0.6; }
-.sweep__ticks line.is-major { stroke: rgba(236, 238, 242, 0.5); stroke-width: 0.8; }
-.sweep__beam path { fill: var(--a-amber); }
-.sweep__beam line { stroke: #ffd9a0; stroke-width: 0.9; stroke-linecap: round; opacity: 0.75; }
+.sweep { grid-column: 2; grid-row: 1 / -1; align-self: center; width: 100%; position: relative; }
+.sweep__svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+/* the face: tinted glass the nebula shows through, and under the rings the beam's tail, one smooth conic gradient that
+   landing.js turns (an SVG tail had to be built of slices, and each showed) */
+.sweep__face { position: absolute; inset: 3.226%; border-radius: 50%; overflow: hidden; background: rgba(5, 6, 9, 0.42); } /* 8/248: the disc's edge in the SVG's box */
+.sweep__trail { position: absolute; inset: 0; border-radius: 50%; rotate: var(--beam, 0deg);
+  background: conic-gradient(from -60deg, rgba(255, 170, 64, 0) 0deg, rgba(255, 170, 64, 0.03) 18deg, rgba(255, 170, 64, 0.08) 34deg, rgba(255, 170, 64, 0.16) 46deg, rgba(255, 170, 64, 0.26) 54deg, rgba(255, 170, 64, 0.34) 60deg, transparent 60deg); }
+.sweep__ring { fill: none; stroke: rgba(236, 238, 242, 0.36); stroke-width: 0.8; }
+.sweep__ring--in { stroke: rgba(236, 238, 242, 0.26); stroke-width: 0.7; }
+.sweep__cross { stroke: rgba(236, 238, 242, 0.1); stroke-width: 0.5; }
+.sweep__edge line { stroke: #ffd9a0; stroke-width: 0.9; stroke-linecap: round; opacity: 0.75; }
 .sweep__dust circle { fill: #d4d6dc; }
-.sweep__watch { fill: rgba(255, 170, 64, 0.12); stroke: var(--a-amber); stroke-width: 0.8; }
-.sweep__mine { fill: var(--a-amber); }
-/* a blip: a bright core in a soft halo that flares as the beam passes (--f, 1 just after it, fading to 0), and a
-   ring that spreads out from it as it fades */
-.blip { --f: 0; }
-.blip__halo { fill: rgba(255, 122, 170, 0.28); transform-box: fill-box; transform-origin: center; scale: calc(1 + var(--f) * 0.6); opacity: calc(0.55 + var(--f) * 0.45); }
+.sweep__watch { fill: rgba(255, 170, 64, 0.12); stroke: rgba(255, 170, 64, 0.85); stroke-width: 0.8; }
+.sweep__mines circle { fill: var(--a-gold); }
+/* a blip: hidden until the beam finds it, then a bright core in a soft halo that fades with --f (1 as the beam passes,
+   falling to 0), and a ring that spreads out from it and is gone by the time the core has faded */
+.blip { --f: 0; --r: 0; opacity: calc(0.06 + var(--f) * 0.94); }
+.blip__halo { fill: rgba(255, 122, 170, 0.32); transform-box: fill-box; transform-origin: center; scale: calc(0.6 + var(--f) * 0.8); }
 .blip__core { fill: #ffd1e1; filter: drop-shadow(0 0 3px rgba(255, 122, 170, 0.9)); }
-.blip__ring { fill: none; stroke: var(--a-pink); stroke-width: 0.7; transform-box: fill-box; transform-origin: center; scale: calc(1 + (1 - var(--f)) * 4.5); opacity: calc(var(--f) * var(--f) * 0.8); }
+.blip__ring { fill: none; stroke: var(--a-pink); stroke-width: 0.7; transform-box: fill-box; transform-origin: center; scale: calc(1 + (1 - var(--r, 0)) * 4.5); opacity: calc(var(--r, 0) * 0.8); }
 @media (max-width: 860px) {
   .swans__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .swans__head, .swans__inner .swans__lede { grid-row: auto; }

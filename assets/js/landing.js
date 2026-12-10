@@ -465,7 +465,7 @@
     }
   }
   /* ---------- Gray swans radar (after the seed deck's slide 6, with no text) ----------
-     Rim ticks, a beam that turns once every 9 s with a fading tail, specks of dust, and three blips, risks off your
+     A beam that turns once every 9 s with a smooth fading tail, specks of dust, and three blips, risks off your
      watchlist, that flare and send out a ring as the beam passes. Runs only while in view; still under reduced motion. */
   var sweep = document.querySelector(".sweep");
   if (sweep) {
@@ -477,18 +477,7 @@
       for (var key in attrs) e.setAttribute(key, attrs[key]);
       parent.appendChild(e); return e;
     };
-    var ticks = svg.querySelector(".sweep__ticks");
-    for (var td = 0; td < 360; td += 5) { // every 5°, longer every 30°
-      var major = td % 30 === 0, r0 = major ? 109 : 112.5, ca = Math.cos(td * RAD), sa = Math.sin(td * RAD);
-      mk("line", { x1: (r0 * ca).toFixed(2), y1: (r0 * sa).toFixed(2), x2: (116 * ca).toFixed(2), y2: (116 * sa).toFixed(2), "class": major ? "is-major" : "" }, ticks);
-    }
-    var beam = svg.querySelector(".sweep__beam"), TRAIL = 56, SLICES = 14;
-    for (var k = 0; k < SLICES; k++) { // the tail, behind the leading edge at 0°
-      var a0 = -TRAIL * (k + 1) / SLICES * RAD, a1 = -TRAIL * k / SLICES * RAD + 0.002;
-      mk("path", { d: "M0 0L" + (116 * Math.cos(a0)).toFixed(2) + " " + (116 * Math.sin(a0)).toFixed(2) + "A116 116 0 0 1 " + (116 * Math.cos(a1)).toFixed(2) + " " + (116 * Math.sin(a1)).toFixed(2) + "Z" }, beam)
-        .style.opacity = (0.32 * Math.pow(1 - k / SLICES, 1.7)).toFixed(3);
-    }
-    mk("line", { x1: 0, y1: 0, x2: 116, y2: 0 }, beam); // the leading edge
+    var trail = sweep.querySelector(".sweep__trail"), edge = svg.querySelector(".sweep__edge");
     var dustG = svg.querySelector(".sweep__dust"), dust = [], drnd = DB_rng(41);
     for (var d = 0; d < 64; d++) { // specks between the watchlist and the rim
       var r = 36 + Math.sqrt(drnd()) * 76, th = drnd() * 360;
@@ -507,10 +496,19 @@
     var beamLit = function (beamA) { // how lit something at angle a is: 1 as the beam's edge passes, fading behind it
       return function (a) { var gap = ((beamA - a) % 360 + 360) % 360; return Math.exp(-gap / 75); };
     };
+    var mines = Array.prototype.map.call(svg.querySelectorAll(".sweep__mines circle"), function (c) { // the watchlist's own stars flare too
+      return { el: c, a: Math.atan2(+c.getAttribute("cy"), +c.getAttribute("cx")) / RAD };
+    });
     var paintSweep = function (beamA) {
-      beam.setAttribute("transform", "rotate(" + beamA.toFixed(2) + ")");
+      edge.setAttribute("transform", "rotate(" + beamA.toFixed(2) + ")");
+      trail.style.setProperty("--beam", (beamA + 90).toFixed(2) + "deg"); // CSS turns from 12 o'clock, SVG from 3
       var lit = beamLit(beamA);
-      blips.forEach(function (b) { b.el.style.setProperty("--f", lit(b.a).toFixed(3)); });
+      mines.forEach(function (m) { m.el.style.opacity = (0.3 + 0.7 * lit(m.a)).toFixed(3); });
+      blips.forEach(function (b) {
+        var f = lit(b.a);
+        b.el.style.setProperty("--f", f.toFixed(3));
+        b.el.style.setProperty("--r", Math.pow(f, 3).toFixed(3)); // the ring's own, quicker clock: spread and gone in about a second
+      });
       dust.forEach(function (s) { s.el.style.opacity = (s.base + 0.5 * lit(s.a)).toFixed(3); });
     };
     paintSweep(-25);
@@ -617,7 +615,7 @@
      painted once at low resolution when the section comes near, plus a full-resolution layer of specks.
      Each nebula gets its own seeds, so no two look alike. */
   document.querySelectorAll(".nebula").forEach(function (box, k) {
-    var seed = k * 140; // offsets picked by rendering them: 140 gives the closing cloud a full, wispy body
+    var seed = k ? k * 140 : 2; // the gray swans' 2 (picked by rendering several) blooms evenly round the radar; offsets picked by rendering them: 140 gives the closing cloud a full, wispy body
     var gasA = box.querySelector(".nebula__gas:not(.nebula__gas--b)"), gasB = box.querySelector(".nebula__gas--b");
     var dust = box.querySelector(".nebula__dust"), specks = box.querySelector(".nebula__specks");
 
@@ -715,27 +713,36 @@
       var steps = [];
       // the gray swans' cloud gathers behind the radar, so it never sits on bare black: near() is 1 under the radar
       // and falls to 0 a little past its rim, in the noise's units (the canvas spans -10% to 110% of the box)
-      var near = function () { return 0; }, focus = box.parentElement.querySelector(".sweep");
+      var near = function () { return 0; }, body = null, focus = box.parentElement.querySelector(".sweep");
       if (focus) {
         var fb = focus.getBoundingClientRect();
         var FX = (fb.left + fb.width / 2 - b.left + 0.1 * b.width) / (1.2 * b.width) * 3.4;
         var FY = (fb.top + fb.height / 2 - b.top + 0.1 * b.height) / (1.2 * b.width) * 3.4;
         var FR = fb.width / 2 / (1.2 * b.width) * 3.4;
         near = function (x, y) { var dx = x - FX, dy = y - FY; return 1 - band(Math.sqrt(dx * dx + dy * dy), FR * 0.7, FR * 2); };
+        // the cloud's body: a ragged bloom centred on the radar (its edge pushed in and out by noise), trailing wisps
+        // outward, in place of the noise mask that left a bright column off to one side
+        body = function (x, y) {
+          var dx = (x - FX) * 0.8, dy = y - FY, dist = Math.sqrt(dx * dx + dy * dy);
+          return 1 - band(dist * (0.7 + 0.6 * fbm(nC, x * 0.9 + 4, y * 0.9, 3)), FR * 0.6, FR * 2.4);
+        };
       }
       var gasAt = function (t) { return function (x, y) {
         var nr = near(x, y);
-        var open = Math.max(band(fbm(nB, x * 0.35, y * 0.35, 2), 0.3, 0.6), nr); // where the cloud is at all
+        var bd = body ? body(x, y) : 1;
+        var open = body ? Math.max(bd, nr) : band(fbm(nB, x * 0.35, y * 0.35, 2), 0.3, 0.6); // where the cloud is at all
         var w = warped(nA, x, y, t);
         var dens = band(w, 0.4, 0.76); dens = dens * dens * open + band(w, 0.3, 0.7) * 0.22 * (0.4 + 0.6 * open); // body + faint haze
         dens = Math.max(dens, nr * 0.42 * (0.45 + 0.55 * band(w, 0.22, 0.62)));     // no bare holes behind the radar
         var col = ramp(WARM, (fbm(nC, x * 0.6, y * 0.6, 3) - 0.3) / 0.4);
-        var hot = clamp((dens - 0.6) / 0.4, 0, 1) * 0.55;                  // hot cores go toward white
+        if (body) dens *= 0.3 + 0.7 * bd;                                   // brightest at the radar, thinning outward
+        var hot = clamp((dens - 0.6) / 0.4, 0, 1) * 0.55 * bd;             // hot cores go toward white, only in the body
         return [lerp(col[0], 255, hot), lerp(col[1], 245, hot), lerp(col[2], 250, hot), 255 * Math.min(1, dens * 1.1)];
       }; };
       var gasBt = function (t) { return function (x, y) {
         var dens = band(warped(nB, x * 1.4 + 5, y * 1.4, t), 0.48, 0.74);
         dens *= dens * band(fbm(nC, x * 0.4 + 3, y * 0.4, 2), 0.4, 0.62);
+        if (body) dens *= 0.25 + 0.75 * body(x, y);                        // the paler layer keeps to the bloom too
         var col = ramp(COOL, fbm(nA, x * 0.8, y * 0.8, 2) * 1.6 - 0.4);
         return [col[0], col[1], col[2], 200 * dens];
       }; };
