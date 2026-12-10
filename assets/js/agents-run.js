@@ -36,7 +36,7 @@
   ];
   var A = {};
   LIST.forEach(function (r, i) { A[r[0]] = { id: r[0], layer: r[1], name: r[2], role: r[3], now: r[4], st: r[0] === "twin" || r[0] === "contract" ? "idle" : "work", prog: null, paused: false, color: COLORS[i % COLORS.length], log: [] }; });
-  var NAME = function (id) { return id === "hub" ? "Totality" : id === "ext" ? "Aegean Polymers" : id === "you" ? "You" : A[id].name; };
+  var NAME = function (id) { return id === "hub" ? "Totality" : id === "ext" ? "Aegean Polymers" : id === "you" ? "You" : A[id] ? A[id].name : id; };
   var S = { p: 33, hub: "Watching Hormuz for the morning’s first moves", sel: null, asks: [], thread: [] };
 
   /* ---------- the stack ---------- */
@@ -177,49 +177,148 @@
     set(id, null, null, null);
   }
 
-  /* ---------- asks: a card under Waiting for You; in automatic mode a small, reversible one goes ahead ---------- */
+  /* ---------- work for you: each request is a piece of work done with the agents, not a multiple choice. Its card
+     under "Waiting for You" lists the steps; "Work on it" opens them in the side drawer: research an agent runs,
+     documents with the Contract Checker's markup, messages to people on the floor who answer, emails the agents draft
+     for you to edit or have rewritten and send, approvals, and links into the rest of Penumbra. The go-ahead unlocks
+     once the steps it needs are done; saying no never waits. In automatic mode the agents do a small one's steps. ---------- */
   function mode() { var b = document.querySelector('#mode [data-mode][aria-checked="true"]'); return b ? b.dataset.mode : "manual"; }
   function limit() { var b = document.querySelector('#mode-limit [aria-checked="true"]'); return b ? { "$1k": 1000, "$10k": 10000, "$50k": 50000 }[b.textContent] || 0 : 0; }
+  var side = $("run-side");
+  var KIND = { research: "Research", doc: "Document", check: "On the floor", email: "Email", approval: "Approval", link: "On Penumbra", choose: "Settings" };
+  function need(c) { return c.steps.filter(function (s) { return s.need && !s.done; }).length; }
   function ask(c) {
     return new Promise(function (resolve) {
       c.id = "ask" + Date.now(); S.asks.push(c);
+      c.steps.forEach(function (s) { if (s.kind === "choose") { s.pick = s.pick || 0; s.done = true; } if (s.kind === "email") s.text = s.text || s.body; if (s.kind === "check" || s.kind === "approval") s.text = s.text || s.msg; });
       var prev = c.who.map(function (id) { return A[id].st; });
       c.who.forEach(function (id) { set(id, "wait"); });
       var el = document.createElement("article");
-      el.className = "ak"; el.id = c.id; el.dataset.who = c.who.join(" ");
-      el.innerHTML = '<p class="ak__k">' + c.who.map(NAME).join(" and ") + "</p><h4 class=\"ak__t\">" + c.title + '</h4><p class="ak__p">' + c.text + "</p>" +
-        (c.figs ? '<dl class="ak__f">' + c.figs.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>" : "") +
-        (c.radio ? '<div class="ak__o" role="radiogroup" aria-label="' + esc(c.title) + '">' + c.opts.map(function (o, i) {
-          return '<button type="button" role="radio" class="ak__r' + (i === 0 ? " is-on" : "") + '" aria-checked="' + (i === 0) + '" data-i="' + i + '"><span class="ak__dot" aria-hidden="true"></span><span><b>' + o.label + (o.tag ? ' <span class="st st--ok">' + o.tag + "</span>" : "") + "</b><small>" + o.note + "</small></span></button>";
-        }).join("") + '</div><div class="ak__go"><button type="button" class="btn btn--primary btn--sm" data-go>' + (c.go || "Go ahead") + "</button></div>"
-          : '<div class="ak__go">' + c.opts.map(function (o, i) { return '<button type="button" class="' + (i === 0 ? "btn btn--primary btn--sm" : "btn-q btn-q--sm") + '" data-i="' + i + '">' + o.label + "</button>"; }).join("") + "</div>") +
-        '<p class="ak__auto" hidden></p>';
+      el.className = "ak"; el.id = c.id; c.el = el;
+      el.innerHTML = cardHTML(c);
       var box = $("run-asks"); $("run-none").hidden = true;
       box.insertBefore(el, $("run-none"));
       if (!REDUCE) el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
       count();
-      var pick = 0, done = false;
-      function finish(i, auto) {
-        if (done) return; done = true;
+      c.finish = function (i, auto) {
+        if (c.over) return; c.over = true;
         S.asks = S.asks.filter(function (x) { return x !== c; }); count(); hold();
         c.who.forEach(function (id, k) { set(id, prev[k] === "wait" ? "work" : prev[k]); });
-        var o = c.opts[i];
-        note("you", c.who[0], (auto ? "Went ahead on its own: " : "") + (o.say || o.label + "."), auto ? "auto" : "you");
-        if (auto) { var p = el.querySelector(".ak__auto"); p.hidden = false; p.textContent = "Went ahead on its own, as automatic mode allows: " + o.label.toLowerCase() + "."; }
+        var o = c.opts[i], ch = c.steps.filter(function (s) { return s.kind === "choose"; })[0];
+        var said = typeof o.say === "function" ? o.say(ch ? ch.opts[ch.pick] : null) : o.say;
+        note("you", c.who[0], (auto ? "Went ahead on its own: " : "") + (said || o.label + "."), auto ? "auto" : "you");
+        if (auto) { var p = el.querySelector(".ak__auto"); p.hidden = false; p.textContent = "The agents did the steps and went ahead, as automatic mode allows."; }
         el.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        if (S.work === c.id) { if (window.AgDrawer) AgDrawer.shut(); }
         setTimeout(function () { fold(el); }, auto ? 2600 : 250);
-        resolve(i);
-      }
-      el.addEventListener("click", function (e) {
-        var r = e.target.closest(".ak__r");
-        if (r) { pick = +r.dataset.i; el.querySelectorAll(".ak__r").forEach(function (b) { var on = b === r; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", on); }); return; }
-        if (e.target.closest("[data-go]")) return finish(pick);
-        var b = e.target.closest("[data-i]"); if (b) finish(+b.dataset.i);
-      });
-      if (c.small && mode() === "auto" && (c.cost || 0) <= limit()) setTimeout(function () { finish(0, true); }, 2400);
+        resolve(ch ? { i: i, pick: ch.pick } : i);
+      };
+      el.addEventListener("click", function (e) { if (e.target.closest("[data-work]")) openWork(c.id); });
+      if (c.small && mode() === "auto" && (c.cost || 0) <= limit()) setTimeout(function () { c.steps.forEach(function (s) { s.done = true; }); refresh(c); c.finish(0, true); }, 2400);
       else hold();
     });
   }
+  function cardHTML(c) {
+    var n = c.steps.filter(function (s) { return s.need; }).length, d = n - need(c);
+    return '<p class="ak__k">' + c.who.map(NAME).join(" and ") + '</p><h4 class="ak__t">' + c.title + '</h4><p class="ak__p">' + c.text + "</p>" +
+      '<ol class="ak__steps">' + c.steps.filter(function (s) { return s.kind !== "link"; }).map(function (s) {
+        return '<li class="' + (s.done ? "is-done" : "") + '"><span class="ak__ck" aria-hidden="true"></span><span>' + s.title + "</span></li>";
+      }).join("") + "</ol>" +
+      '<div class="ak__go"><span class="ak__prog">' + (need(c) ? d + " of " + n + " steps done" : "Ready for your call") + '</span><button type="button" class="btn btn--primary btn--sm" data-work>' + (need(c) ? "Work on it" : "Decide") + "</button></div>" +
+      '<p class="ak__auto" hidden></p>';
+  }
+  function refresh(c) {
+    if (c.el && !c.over) c.el.innerHTML = cardHTML(c);
+    if (S.work === c.id) drawWork(false);
+    hold();
+  }
+  function openWork(id) {
+    var c = S.asks.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    var open = document.body.classList.contains("run-drawer") && $("drawer").classList.contains("is-open");
+    S.sel = null; root.querySelectorAll(".wk.is-sel").forEach(function (x) { x.classList.remove("is-sel"); x.setAttribute("aria-pressed", "false"); });
+    var was = S.work; S.work = id; markCards();
+    document.body.classList.add("run-drawer");
+    if (open) { if (was !== id) swap(side, function () { side.innerHTML = workHTML(c); }); }
+    else { side.innerHTML = workHTML(c); window.AgDrawer && AgDrawer.open(); }
+  }
+  // drafts grow to fit their text rather than scroll inside the drawer
+  function fit(scope) { (scope || side).querySelectorAll(".ws__ta").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }); }
+  new MutationObserver(function () { fit(); }).observe(side, { childList: true, subtree: true });
+  function markCards() { S.asks.forEach(function (c) { c.el && c.el.classList.toggle("is-open", S.work === c.id); }); }
+  function cur() { return S.asks.filter(function (x) { return x.id === S.work; })[0]; }
+  function drawWork() { var c = cur(); if (c && !side._busy) side.innerHTML = workHTML(c); }
+
+  function workHTML(c) {
+    var gate = need(c);
+    return '<p class="rsd__k">' + c.who.map(NAME).join(" and ") + ', waiting for you</p><h3 class="rsd__n ws__t">' + c.title + '</h3><p class="rsd__p ws__p">' + c.text + "</p>" +
+      (c.figs ? '<dl class="ak__f">' + c.figs.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>" : "") +
+      '<ol class="ws">' + c.steps.map(function (s, i) { return stepHTML(c, s, i); }).join("") + "</ol>" +
+      '<div class="ws__call"><p class="rsd__l">Your call</p>' + (gate ? '<p class="ws__gate">' + gate + (gate > 1 ? " steps" : " step") + " left before you can " + c.opts[0].label.toLowerCase() + ".</p>" : "") +
+      '<div class="ws__btns">' + c.opts.map(function (o, i) {
+        return '<button type="button" class="' + (i === 0 ? "btn btn--primary btn--sm" : "btn-q btn-q--sm") + '" data-decide="' + i + '"' + (i === 0 && gate ? " disabled" : "") + ">" + o.label + "</button>";
+      }).join("") + "</div></div>";
+  }
+  function stepHTML(c, s, i) {
+    var head = '<li class="ws__s' + (s.done && s.kind !== "choose" ? " is-done" : "") + (s.busy ? " is-busy" : "") + '" data-step="' + i + '"><div class="ws__h"><span class="ws__n" aria-hidden="true">' + (s.done && s.kind !== "choose" ? "" : i + 1) + '</span><span class="ws__ht"><span class="ws__kind">' + KIND[s.kind] + (s.need ? "" : ", optional") + "</span><b>" + s.title + "</b></span></div>";
+    var b = "";
+    if (s.kind === "research") {
+      b = '<p class="ws__q">' + s.q + "</p>" + (s.done ? '<p class="ws__ans"><b>' + NAME(s.agent) + "</b> " + s.result + "</p>" : s.busy ? '<p class="ws__busy">' + NAME(s.agent) + ' is looking into it<span class="ws__bar"><i></i></span></p>' : '<div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">Ask ' + NAME(s.agent) + "</button></div>");
+    } else if (s.kind === "doc") {
+      b = '<p class="ws__q">' + s.note + '</p><ul class="ws__doc">' + s.lines.map(function (l) { var st = s.done && l[2] ? "added" : l[0]; var tx = s.done && l[3] ? l[3] : l[1]; return '<li class="ws__l ws__l--' + st + '">' + tx + "</li>"; }).join("") + "</ul>" +
+        (s.done ? (s.after ? '<p class="ws__ans">' + s.after + "</p>" : "") : s.busy ? '<p class="ws__busy">Working on it<span class="ws__bar"><i></i></span></p>' : '<div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">' + s.fix + "</button></div>");
+    } else if (s.kind === "check" || s.kind === "approval") {
+      b = '<p class="ws__to"><span>To</span><b>' + s.to + "</b></p>" + (s.done || s.busy ? '<p class="ws__sent">' + esc(s.text) + "</p>" : '<textarea class="ws__ta" data-text rows="4">' + esc(s.text) + "</textarea>") +
+        (s.done ? '<p class="ws__ans"><b>' + s.first + "</b> " + s.reply + "</p>" : s.busy ? '<p class="ws__busy">Waiting for ' + s.first + '<span class="ws__bar"><i></i></span></p>' : '<div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">Send to ' + s.first + "</button></div>");
+    } else if (s.kind === "email") {
+      b = '<p class="ws__to"><span>To</span><b>' + s.to + '</b></p><p class="ws__to"><span>Subject</span><b>' + s.subject + "</b></p>" +
+        (s.done ? '<p class="ws__sent">' + esc(s.text) + '</p><p class="ws__ans">Sent at ' + s.at + ".</p>" :
+          '<p class="ws__by">Drafted by ' + NAME(s.agent) + (s.v ? ", " + s.v : "") + '</p><textarea class="ws__ta" data-text rows="8">' + esc(s.text) + '</textarea><div class="ws__chips">' + Object.keys(s.variants).map(function (k) { return '<button type="button" class="ws__chip" data-v="' + k + '">' + k + "</button>"; }).join("") + '</div><div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">Send</button></div>');
+    } else if (s.kind === "link") {
+      b = '<p class="ws__q">' + s.note + '</p><div class="ws__act"><a class="btn-q btn-q--sm" href="' + s.href + '" target="_blank" rel="noopener" data-act="link">' + s.label + "</a></div>";
+    } else if (s.kind === "choose") {
+      b = '<div class="ak__o" role="radiogroup" aria-label="' + esc(s.title) + '">' + s.opts.map(function (o, k) {
+        return '<button type="button" role="radio" class="ak__r' + (k === s.pick ? " is-on" : "") + '" aria-checked="' + (k === s.pick) + '" data-pick="' + k + '"><span class="ak__dot" aria-hidden="true"></span><span><b>' + o.label + (o.tag ? ' <span class="st st--ok">' + o.tag + "</span>" : "") + "</b><small>" + o.note + "</small>" +
+          '<span class="ws__rng" aria-hidden="true"><i style="left:' + rng(o.lo) + ";width:calc(" + rng(o.hi) + " - " + rng(o.lo) + ')"></i><em style="left:' + rng(1.2) + '"></em></span></span></button>';
+      }).join("") + '</div><p class="ws__key"><span><i class="k-band"></i>Twin’s forecast of warpage</span><span><i class="k-spec"></i>1.2 mm spec</span></p>';
+    }
+    return head + '<div class="ws__b">' + b + "</div></li>";
+  }
+  function rng(v) { return ((v - 0.7) / (1.6 - 0.7) * 100).toFixed(1) + "%"; }
+  function stepAt(e) { var li = e.target.closest(".ws__s"), c = cur(); return li && c ? [c, c.steps[+li.dataset.step], +li.dataset.step] : null; }
+  function redrawStep(c, i) {
+    var li = side.querySelector('.ws__s[data-step="' + i + '"]'); if (!li) return;
+    var h0 = li.offsetHeight, tmp = document.createElement("div"); tmp.innerHTML = stepHTML(c, c.steps[i], i);
+    var nu = tmp.firstChild; li.replaceWith(nu);
+    if (!REDUCE) { var h1 = nu.offsetHeight; nu.style.height = h0 + "px"; nu.style.overflow = "hidden"; void nu.offsetHeight; nu.style.transition = "height .35s cubic-bezier(.3,.7,.3,1)"; nu.style.height = h1 + "px"; setTimeout(function () { nu.style.height = nu.style.overflow = nu.style.transition = ""; }, 380); var b = nu.querySelector(".ws__b"); b.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 300 }); }
+    var call = side.querySelector(".ws__call"), tmp2 = document.createElement("div"); tmp2.innerHTML = workHTML(c); call.replaceWith(tmp2.querySelector(".ws__call"));
+    if (c.el && !c.over) c.el.innerHTML = cardHTML(c);
+    hold();
+  }
+  side.addEventListener("input", function (e) { if (!e.target.matches("[data-text]")) return; fit(e.target.parentNode); var x = stepAt(e); if (x) x[1].text = e.target.value; });
+  side.addEventListener("click", function (e) {
+    var dc = e.target.closest("[data-decide]"); if (dc) { var c0 = cur(); if (c0) c0.finish(+dc.dataset.decide); return; }
+    var x = stepAt(e); if (!x) return;
+    var c = x[0], s = x[1], i = x[2];
+    var pk = e.target.closest("[data-pick]"); if (pk) { s.pick = +pk.dataset.pick; redrawStep(c, i); return; }
+    var v = e.target.closest("[data-v]");
+    if (v) {
+      s.text = s.variants[v.dataset.v]; s.v = v.dataset.v.toLowerCase();
+      var ta = side.querySelector('.ws__s[data-step="' + i + '"] [data-text]');
+      if (ta && !REDUCE) { ta.animate([{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }], { duration: 420 }); setTimeout(function () { redrawStep(c, i); }, 200); } else redrawStep(c, i);
+      return;
+    }
+    var act = e.target.closest("[data-act]"); if (!act) return;
+    if (act.dataset.act === "link") { if (!s.done) { s.done = true; setTimeout(function () { redrawStep(c, i); }, 300); note("you", null, "Opened " + s.label.replace(/^Open /, "") + " in a new tab."); } return; }
+    if (s.kind === "email") { s.done = true; s.at = clock(); redrawStep(c, i); note("you", s.agent, "Sent “" + s.subject + "” to " + s.to.split(",")[0] + ".", "you"); return; }
+    s.busy = true; redrawStep(c, i);
+    if (s.kind === "check" || s.kind === "approval") note("you", null, "Message to " + s.to.split(",")[0] + ": " + s.text, "you");
+    setTimeout(function () {
+      s.busy = false; s.done = true; redrawStep(c, i);
+      if (s.kind === "research") note(s.agent, "you", s.result);
+      if (s.kind === "check" || s.kind === "approval") note(s.to.split(",")[0], "you", s.reply);
+      if (s.kind === "doc" && s.after) note(s.agent || c.who[0], null, s.after, "fix");
+    }, s.ms || 2600);
+  });
   // while a card waits for you the run stops: the stack says so in Totality's row, the agents not waiting go gray and
   // still, and the ones waiting turn amber
   function hold() {
@@ -330,7 +429,6 @@
     twin: "Simulate any change on a cell before a robot runs it."
   };
   var LAYER = { sense: "Information", deal: "Deals", floor: "Factory Floor", infra: "Infrastructure" };
-  var side = $("run-side");
   function sideHTML() {
     var a = A[S.sel], st = ST[a.paused ? "paused" : a.st];
     var mine = S.asks.filter(function (c) { return c.who.indexOf(a.id) >= 0; })[0];
@@ -338,7 +436,7 @@
     var peers = []; S.thread.forEach(function (r) { [r.from, r.to].forEach(function (x) { if ((r.from === a.id || r.to === a.id) && x !== a.id && (A[x] || x === "hub") && peers.indexOf(x) < 0) peers.push(x); }); });
     return '<p class="rsd__k">' + LAYER[a.layer] + '</p><div class="rsd__head"><span class="wk__av wk__av--lg" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><div><h3 class="rsd__n">' + a.name + '</h3><p class="rsd__r">' + a.role + "</p></div></div>" +
       '<div class="rsd__ctl"><span class="st ' + st[1] + '">' + st[0] + '</span><label class="switch"><input type="checkbox" id="rd-run"' + (a.paused ? "" : " checked") + '><span class="switch__ui" aria-hidden="true"></span><span class="switch__text">' + (a.paused ? "Paused" : "Running") + "</span></label></div>" +
-      (mine ? '<div class="rsd__wait"><p class="rsd__l">Waiting for you</p><b>' + mine.title + '</b><button type="button" class="btn-q btn-q--sm" data-ask="' + mine.id + '">See the request</button></div>' : "") +
+      (mine ? '<div class="rsd__wait"><p class="rsd__l">Waiting for you</p><b>' + mine.title + '</b><button type="button" class="btn-q btn-q--sm" data-ask="' + mine.id + '">Work on it</button></div>' : "") +
       '<p class="rsd__l">Now</p><p class="rsd__p">' + esc(a.now) + "</p>" +
       '<p class="rsd__l">Brief</p><p class="rsd__p">' + BRIEF[a.id] + "</p>" +
       '<dl class="rsd__stats"><div><dt>Sent</dt><dd>' + sent + "</dd></div><div><dt>Received</dt><dd>" + got + "</dd></div><div><dt>Works with</dt><dd>" + peers.length + "</dd></div></dl>" +
@@ -351,27 +449,25 @@
     else if (!side._busy) side.innerHTML = sideHTML();
   }
   function pick(id) {
-    var was = S.sel; S.sel = id;
+    var was = S.sel; S.sel = id; S.work = null; markCards();
     root.querySelectorAll(".wk").forEach(function (x) { var on = x.dataset.a === S.sel; x.classList.toggle("is-sel", on); x.setAttribute("aria-pressed", on); });
     if (!id) { window.AgDrawer && AgDrawer.shut(); return; }
     var open = document.body.classList.contains("run-drawer") && $("drawer").classList.contains("is-open");
     document.body.classList.add("run-drawer");
-    if (open && was) drawDetail(true); else { side.innerHTML = sideHTML(); window.AgDrawer && AgDrawer.open(); }
+    if (open) swap(side, function () { side.innerHTML = sideHTML(); }); else { side.innerHTML = sideHTML(); window.AgDrawer && AgDrawer.open(); }
   }
   root.addEventListener("click", function (e) {
     var t = e.target.closest(".wk"); if (!t) return;
     pick(S.sel === t.dataset.a ? null : t.dataset.a);
   });
   $("run-stack").addEventListener("click", function (e) {
-    var b = e.target.closest("#rs-hold-go"); if (!b) return;
-    var card = $(b.dataset.ask); if (!card) return;
-    card.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
-    card.classList.remove("is-flag"); void card.offsetWidth; card.classList.add("is-flag");
+    var b = e.target.closest("#rs-hold-go"); if (b) openWork(b.dataset.ask);
   });
   side.addEventListener("click", function (e) {
     var p = e.target.closest("[data-peer]"); if (p) { pick(p.dataset.peer); return; }
     var k = e.target.closest("[data-ask]");
-    if (k) {
+    if (k) { openWork(k.dataset.ask); return; }
+    if (false) {
       var card = $(k.dataset.ask); if (!card) return;
       if (matchMedia("(max-width: 1000px)").matches) window.AgDrawer && AgDrawer.shut();
       card.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
@@ -387,6 +483,7 @@
   // the drawer shut (its close button, Escape, or another agent's panel): nothing stays selected here
   new MutationObserver(function () {
     if (!$("drawer").classList.contains("is-open") || !document.body.classList.contains("run-drawer")) {
+      if (S.work) { S.work = null; markCards(); }
       if (S.sel) { S.sel = null; root.querySelectorAll(".wk.is-sel").forEach(function (x) { x.classList.remove("is-sel"); x.setAttribute("aria-pressed", "false"); }); }
     }
   }).observe($("drawer"), { attributes: true, attributeFilter: ["class"] });
@@ -427,7 +524,14 @@
     await say("market", "buyer", "Izmir lead times are a guess from public schedules: anywhere from 2 to 5 days.", { now: "Izmir lead time: 2 to 5 days" });
     var feed = await ask({ who: ["buyer"], small: true, cost: 4800, title: "Buy a port congestion feed?",
       text: "A three-month feed of truck queues at Izmir and Gebze would let the Freight Broker quote delivery to within half a day.",
-      figs: [["Cost", "$4,800"], ["Term", "3 months, cancel any time"]],
+      figs: [["Cost", "$4,800"], ["Term", "3 months"]],
+      steps: [
+        { kind: "research", need: true, agent: "buyer", title: "Check what we already pay for", q: "Does any feed Halvorsen already buys cover truck queues at Izmir or Gebze?",
+          result: "No. Our shipping feed covers port calls and berths, and nothing we buy tracks trucks. This feed adds hourly gate queues at Izmir and Gebze." },
+        { kind: "doc", need: true, agent: "contract", title: "Read the vendor’s terms", note: "The Contract Checker marked one clause in the vendor’s order form.", fix: "Opt out of renewal",
+          lines: [["ok", "Three months at $1,600 a month"], ["flag", "Renews for 12 months unless cancelled 30 days before the term ends", "ok", "Renewal: opted out, so the feed ends January 6"], ["ok", "Data stays inside Halvorsen; our agents may use it"]],
+          after: "Opted out of the 12-month renewal, so the feed ends January 6." }
+      ],
       opts: [{ label: "Buy the feed", say: "Buy the Izmir and Gebze truck feed." }, { label: "Skip it", say: "Skip the feed and work from public schedules." }] });
     if (feed === 0) {
       await grind("buyer", "Subscribing to the Izmir and Gebze truck feed", 1600, 4);
@@ -440,6 +544,17 @@
     await say("hub", "planner", "Qualify AP-340 on a moulding cell this morning.", { then: "Looking for a free cell" });
     var slot = await ask({ who: ["planner"], small: true, cost: 0, title: "Move order A17 to free Cell 4?",
       text: "Cell 4 can run trials from 09:00 to 10:30 if order A17, 600 drum tubs, moves to Cell 6. A17 would finish three hours later, still a day before it ships.",
+      steps: [
+        { kind: "check", need: true, title: "Confirm Cell 6 can take A17", to: "Elif Şahin, production manager, Gebze", first: "Elif", ms: 3600,
+          msg: "Elif, can Cell 6 take order A17 (600 drum tubs) from 09:00, so Cell 4 is free for resin trials until 10:30?",
+          reply: "Yes. Cell 6 ran tubs on Friday and the mould is still fitted. Mert can run A17 from 09:00; it finishes around 15:40, in time for Thursday’s truck." },
+        { kind: "email", need: false, agent: "planner", title: "Tell the shift leads", to: "Gebze shift leads", subject: "Cell 4 resin trials, 09:00 to 10:30",
+          body: "Hi all,\n\nCell 4 runs trials of a new resin, AP-340, from 09:00 to 10:30 today. Order A17 moves to Cell 6 with Mert. QA Vision will measure every trial drum, so please keep them apart from production stock.\n\nThanks,\nLine Planner, for the COO",
+          variants: {
+            Shorter: "Cell 4: AP-340 resin trials 09:00–10:30. A17 moves to Cell 6 (Mert). Keep trial drums apart from production stock.",
+            "Add the safety note": "Hi all,\n\nCell 4 runs trials of a new resin, AP-340, from 09:00 to 10:30 today. Order A17 moves to Cell 6 with Mert. QA Vision will measure every trial drum, so please keep them apart from production stock.\n\nAP-340 is dried at 80°C before it reaches the hopper; keep the hopper lid closed and wear gloves when handling the dryer.\n\nThanks,\nLine Planner, for the COO" } },
+        { kind: "link", title: "See Elif’s plan for the week", note: "Moving A17 shifts Elif’s plan in workflows, alongside the resin bridge-buy her team is carrying out.", href: "team.html?directive=bridge", label: "Open workflows" }
+      ],
       opts: [{ label: "Move A17", say: "Move A17 to Cell 6 and free Cell 4 for trials." }, { label: "Wait for 14:00", say: "Leave A17 on Cell 4 and start the trials at 14:00." }] });
     if (slot === 0) await say("planner", "cell4", "A17 moves to Cell 6. You run AP-340 trials next.", { now: "Cell 4 freed for trials", then: "Finishing drum 412 of A17, then changing over" });
     else { await say("planner", "cell4", "Trials start once A17 finishes at 14:00.", { now: "Trials set for when A17 finishes" }); await grind("cell4", "Finishing order A17", 9000, 10); }
@@ -472,9 +587,16 @@
     ], best;
     while (!ok && tried.length < 3) {
       var left = OPTS.filter(function (o) { return tried.indexOf(o) < 0; });
-      var i = await ask({ who: ["qa", "twin"], small: true, cost: 0, radio: true, title: "Which settings for Run " + runN + "?",
-        text: "The twin simulated three changes. Each run uses 120 kg of AP-340 and 12 minutes of Cell 4.", go: "Run it", opts: left.map(function (o) { return { label: o.label, note: o.note, tag: o.tag, say: "Run " + runN + " at " + o.set + "." }; }) });
-      var o = left[i]; tried.push(o);
+      var n0 = runN, got = await ask({ who: ["qa", "twin"], small: true, cost: 0, title: "Choose the settings for Run " + runN,
+        text: "Run " + (runN - 1) + " came out of spec. The twin simulated " + ["", "one change", "two changes", "three changes"][left.length] + "; each run uses 120 kg of AP-340 and 12 minutes of Cell 4.",
+        steps: [
+          { kind: "choose", need: true, title: "Pick the settings", opts: left },
+          { kind: "research", need: false, agent: "qa", title: "Ask why the rim warps", q: "What makes AP-340 drums warp at the rim when our Gulf grade doesn’t?",
+            result: "AP-340 crystallizes faster, so the thin rim sets before the thick hub and pulls inward. A hotter mould slows the rim; a longer hold packs in more resin as it shrinks." },
+          { kind: "link", title: "Ask what a slower cycle costs", note: "A slower drum cycle trades output for supply. The Totality engine can price that for the quarter.", href: "ask.html?q=" + encodeURIComponent("What would a 4% slower drum cycle at Gebze cost us this quarter?"), label: "Ask the Totality engine" }
+        ],
+        opts: [{ label: "Run it", say: function (o) { return "Run " + n0 + " at " + o.set + "."; } }] });
+      var o = left[got.pick]; tried.push(o);
       await say("qa", "cell4", "Run " + runN + ": " + o.set + ".", { then: "Run " + runN + " starting", ms: 1400 });
       var res = await trial("Run " + runN, o.set, o.mu, o.sd, o.lo, o.hi, o.cycle);
       ok = res.pass >= 11; best = o;
@@ -500,8 +622,29 @@
     await say("freight", "nego", "Weekly trucks from Izmir add $18 a tonne, already in their price.", { ms: 1800 });
     var price = 1165, signed = false, countered = false;
     while (!signed) {
-      var c = await ask({ who: ["nego", "contract"], small: false, title: "Sign 1,200 t of AP-340 at $" + price.toLocaleString("en-US") + " a tonne?",
-        text: "Aegean has struck the regional conflict exclusion. Signing commits Halvorsen, so it always waits for you.",
+      var P$ = "$" + price.toLocaleString("en-US");
+      var c = await ask({ who: ["nego", "contract"], small: false, title: "Sign 1,200 t of AP-340 at " + P$ + " a tonne?",
+        text: countered ? "Aegean came back at " + P$ + " and holds it until Thursday. Aylin’s approval and the markup carry over." : "Aegean has struck the regional conflict exclusion. Signing commits Halvorsen, so it always waits for you.",
+        steps: countered ? [
+          { kind: "email", need: true, agent: "nego", title: "Confirm the new price with Aegean", to: "Deniz Arslan, sales director, Aegean Polymers", subject: "AP-340 supply at " + P$ + " a tonne",
+            body: "Dear Deniz,\n\nThank you for meeting us at " + P$ + " a tonne. On that basis we are ready to sign for 1,200 t of AP-340 over 12 weeks, weekly from October 12, with clause 14.2 as amended.\n\nKind regards,\nHalvorsen Group",
+            variants: { Shorter: "Deniz, " + P$ + " works. We’ll sign for 1,200 t over 12 weeks from October 12, clause 14.2 as amended. Halvorsen Group" } }
+        ] : [
+          { kind: "doc", need: true, agent: "contract", title: "Review the Contract Checker’s markup", note: "Aegean’s draft, with the Contract Checker’s changes. One term is still worse than our standard.", fix: "Ask for 60-day payment",
+            lines: [["ok", "1,200 t of AP-340 over 12 weeks, weekly from October 12"], ["ok", "Price: " + P$ + " a tonne, delivered to Gebze"], ["struck", "14.2 Force majeure excludes acts of war, regional conflict, or blockade"], ["added", "14.2 Force majeure covers regional conflict and blockade affecting either party"], ["flag", "Payment within 30 days; our standard is 60", "ok", "Payment within 45 days"]],
+            after: "Aegean met us partway: payment within 45 days.", ms: 3400 },
+          { kind: "approval", need: true, title: "Get procurement’s sign-off", to: "Aylin Demir, VP Procurement", first: "Aylin", ms: 4200,
+            msg: "Aylin, the Resin Negotiator has AP-340 from Aegean Polymers at " + P$ + " a tonne, 1,200 t over 12 weeks, as a second source next to your Singapore bridge-buy. Trials on Cell 4 passed this morning. Are you happy for me to sign today?",
+            reply: "Yes, sign it. It covers us if the Singapore cargo slips. Keep a clause that lets us cut to 800 t if Hormuz stays open." },
+          { kind: "email", need: true, agent: "nego", title: "Confirm the terms with Aegean", to: "Deniz Arslan, sales director, Aegean Polymers", subject: "AP-340 supply: confirming terms",
+            body: "Dear Deniz,\n\nThank you for this morning. We are ready to sign for 1,200 t of AP-340 over 12 weeks at " + P$ + " a tonne delivered to Gebze, weekly from October 12, with clause 14.2 covering regional conflict and blockade, and payment within 45 days.\n\nOur contract team will send the signed copy today.\n\nKind regards,\nHalvorsen Group",
+            variants: {
+              "Firmer on delivery": "Dear Deniz,\n\nWe are ready to sign for 1,200 t of AP-340 over 12 weeks at " + P$ + " a tonne delivered to Gebze, with clause 14.2 covering regional conflict and blockade, and payment within 45 days.\n\nWeekly deliveries from October 12 are essential to us: Gebze runs on 19 days of cover. Please confirm the first truck leaves Izmir by October 10.\n\nKind regards,\nHalvorsen Group",
+              "Add Aylin’s 800 t clause": "Dear Deniz,\n\nWe are ready to sign for 1,200 t of AP-340 over 12 weeks at " + P$ + " a tonne delivered to Gebze, weekly from October 12, with clause 14.2 covering regional conflict and blockade, and payment within 45 days.\n\nOne addition: we would like the option to reduce the volume to 800 t with four weeks’ notice.\n\nKind regards,\nHalvorsen Group",
+              Shorter: "Deniz, we’ll sign for 1,200 t of AP-340 at " + P$ + " a tonne, weekly from October 12, clause 14.2 as amended, payment in 45 days. Signed copy to follow today. Halvorsen Group" } },
+          { kind: "link", title: "Write it up for the CEO", note: "Turn the morning into an options memo: the threat, the resin choices, and what each costs. Opens in the sample memo’s format.", href: "memo.html", label: "Open the options memo" },
+          { kind: "link", title: "See the resin bridge-buy", note: "This deal sits beside the Singapore bridge-buy that Aylin’s directive put in Elif’s plan.", href: "team.html?directive=bridge", label: "Open workflows" }
+        ],
         figs: [["Total", "$" + (price * 1.2 / 1000).toFixed(2) + "M"], ["Over spot price", Math.round((price / 1090 - 1) * 100) + "%"], ["Gebze’s cover after", "61 days"]],
         opts: countered ? [{ label: "Sign", say: "Sign at $" + price.toLocaleString("en-US") + " a tonne." }, { label: "Walk away", say: "Walk away from the Aegean talks." }]
           : [{ label: "Sign", say: "Sign at $" + price.toLocaleString("en-US") + " a tonne." }, { label: "Counter at $1,150", say: "Counter at $1,150 a tonne." }] });

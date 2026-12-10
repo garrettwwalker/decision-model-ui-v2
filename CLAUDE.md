@@ -294,7 +294,18 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   the newest draws in and the last five stay faint, showing who has been working with whom (a straight black line over the
   content was hated, and "To/From" tags with gray flashes on the tiles were confusing; the traces clear on a resize)
   and adds a row to "Between Agents"; asks are cards under "Waiting for You" (a count on the tab), and in automatic mode the small ones under the
-  "Who acts" limit go ahead on their own (signing never does). Selecting a tile opens the page's side drawer (`#run-side`, beside agents.js's
+  "Who acts" limit go ahead on their own, the agents doing their steps (signing never does). Since 2026-12-10 an ask is a
+  piece of work done with the agents, not a multiple choice (the user found "buy it / don't buy it" too simple; real
+  decisions need drafting, emails and calls, checks on the floor, and more research, and the platform's pages are one
+  product, not separate ones): its card lists its steps with checks and "N of M steps done", and "Work on it" (or Review in
+  the held row) opens the workspace in the side drawer (`workHTML()`, `stepHTML()`): numbered steps of kinds Research (an
+  agent looks into a question and answers), Document (the Contract Checker's markup: struck, added, and flagged lines, with
+  a fix the agents negotiate), On the floor and Approval (an editable message to a named person, e.g. Elif or Aylin Demir,
+  who replies), Email (a draft by an agent, editable, with rewrite chips such as "Shorter" or "Add Aylin's 800 t clause",
+  then Send), Settings (the trial options as radio rows with the twin's forecast band against the 1.2 mm spec), and On
+  Penumbra (links into the platform: workflows `team.html?directive=bridge`, the options memo, ask.html?q=). Optional steps
+  say so; "Your call" at the foot keeps the go-ahead disabled until the needed steps are done (saying no never waits). Each
+  step's redraw eases its height; drafts grow to fit their text. Selecting a tile opens the page's side drawer (`#run-side`, beside agents.js's
   `#d-side`; `body.run-drawer` picks which shows; agents-views.js exposes `window.AgDrawer`), which on wide screens makes
   room so "Waiting for You" stays uncovered (the user's condition): layer, name, role, status and a Running switch, what
   it's waiting on you for with "See the request", now, its brief, sent, received, and works-with counts, the agents it
