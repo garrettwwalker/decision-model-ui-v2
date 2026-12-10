@@ -424,10 +424,13 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   asset; who matters, people and quotes), 3 What It Hits (asset by threat matrix on the same red ramp), 4 On the Ground in
   North Calder (the town fight over the compute hall: a timeline, a site plan, a clip whose transcript plays line by line,
   turnout bars and a petition line as two charts, never one dual axis), 5 Who Matters (relationship coverage bar, a
-  filterable stakeholder list and a sticky panel: stance, tie meter, owner, last contact, history, ask, next step), 6 On
-  the Record (statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
+  filterable stakeholder list and a sticky panel: stance, tie meter, owner, last contact, history, ask, next step), 6
+  Newsroom ("On the Record" until the user renamed it; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
   Coming In (incoming officials and how each moves the odds), 8 The 2027 Calendar (sessions, deadlines, and each chain
   step as a dot on one Gantt), 9 What We Watch (source types and freshness), 10 You Might Also Ask.
+  Its segmented controls are `.sg` (a cream track and sliding white pill), not `.seg`: app.css's older `.seg` rules gave
+  the track a border and styled the pill's span, unseating it. The ranking bars are rounded at both ends (a square start
+  read as cut off), and the openings' dollar figures stay black.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

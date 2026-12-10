@@ -63,10 +63,10 @@
 
   // ---------- a segmented control: a cream track with a sliding white pill ----------
   function seg(host, opts, val, onPick, label) {
-    host.innerHTML = '<span class="seg__thumb" aria-hidden="true"></span>' + opts.map(function (o) {
+    host.innerHTML = '<span class="sg__thumb" aria-hidden="true"></span>' + opts.map(function (o) {
       return '<button type="button" role="radio" aria-checked="' + (o[0] === val) + '" data-v="' + o[0] + '">' + o[1] + "</button>";
     }).join("");
-    host.classList.add("seg");
+    host.classList.add("sg");
     host.setAttribute("role", "radiogroup"); if (label) host.setAttribute("aria-label", label);
     var place = function (instant) {
       var b = host.querySelector('[aria-checked="true"]'), t = host.firstChild; if (!b) return;
@@ -83,7 +83,7 @@
     };
     host._place = place;
   }
-  window.addEventListener("resize", function () { document.querySelectorAll(".seg").forEach(function (h) { h._place && h._place(true); }); });
+  window.addEventListener("resize", function () { document.querySelectorAll(".sg").forEach(function (h) { h._place && h._place(true); }); });
 
   // ---------- head figures ----------
   function drawFigs(first) {
@@ -138,7 +138,7 @@
   }
   function drawFilters() {
     var f = $("#filters");
-    f.innerHTML = '<div class="seg" id="f-level"></div><div class="seg" id="f-kind"></div>' +
+    f.innerHTML = '<div class="sg" id="f-level"></div><div class="sg" id="f-kind"></div>' +
       '<span class="chip" id="f-state"' + (S.state ? "" : " hidden") + '><span>' + (S.state ? JUR[S.state] : "") + '</span><button type="button" aria-label="Clear state">×</button></span>' +
       '<label class="search"><span class="sr-only">Search measures</span><input type="search" id="f-q" placeholder="Search measures" value="' + esc(S.q) + '"></label>';
     seg($("#f-level"), [["all", "All levels"], ["federal", "Federal"], ["state", "State"], ["local", "Local"]], S.level, function (v) { S.level = v; drawLand(); }, "Level");
@@ -237,7 +237,7 @@
       '<div class="mp__figs"><div><p class="mp__fk">' + (m.law ? "Status" : "Chance in 2027") + '</p><p class="mp__fv ' + (m.kind === "up" ? "" : "red") + '">' + (m.law ? "Law" : pct(c)) + "</p>" +
       (m.law ? '<p class="mp__fn">In force</p>' : c !== b0 ? '<p class="mp__fn">' + pct(b0) + " before your assumptions</p>" : '<p class="mp__fn">' + (chg(m) || "No change this week") + "</p>") + "</div>" +
       '<div><p class="mp__fk">' + (m.cost < 0 ? "Expected value" : "Expected cost") + '</p><p class="mp__fv">' + money(exp(m)) + '</p><p class="mp__fn">' + (m.law ? "Each year" : pct(c) + " of " + money(m.cost)) + "</p></div></div></div>" +
-      '<div class="seg" id="mp-tabs"></div><div class="mp__body" id="mp-body"></div>';
+      '<div class="sg" id="mp-tabs"></div><div class="mp__body" id="mp-body"></div>';
     seg($("#mp-tabs"), TABS, S.tab, function (v) { S.tab = v; drawTab(true); }, "Measure details");
     drawTab(false);
     if (animate && !REDUCE) {
