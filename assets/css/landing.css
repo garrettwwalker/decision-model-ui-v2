@@ -453,9 +453,9 @@ main, .footer { position: relative; z-index: 2; }
 .pv-st--doing { background: rgba(255, 210, 90, 0.14); color: var(--a-gold); box-shadow: none; }
 /* the agents card, from the seed deck's slide 9: Totality a dark disc ringed in amber inside its glow, the team's agents
    circling it, each trailing a fading arc of its orbit. The glow breathes. Still under reduced motion. */
-.pv-orb { padding: 0.5rem; flex: 1; min-height: 7.5rem; display: flex; } /* fills the card's foot, the system growing with it */
-.pv-orb__svg { display: block; flex: 1; width: 100%; min-height: 0; overflow: visible; }
-.pv-orb__trail { fill: none; stroke-width: 1; stroke-linecap: round; } /* each agent trails a fading arc of its orbit */
+.pv-orb { position: relative; padding: 0; flex: 1; min-height: clamp(7.5rem, 10vw, 9.5rem); } /* takes up any slack under the card's line, never setting the row's height */
+.pv-orb__svg { position: absolute; inset: 0.5rem; width: calc(100% - 1rem); height: calc(100% - 1rem); overflow: visible; } /* out of the flow: a square SVG in the flow made its box square and stretched the whole row */
+.pv-orb__trail { fill: none; stroke-width: 1; stroke-linecap: round; } /* gray, as on the deck's slide */ /* each agent trails a fading arc of its orbit */
 .pv-orb__hub { fill: #07080b; stroke: var(--a-amber); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(255, 170, 64, 0.7)); }
 .pv-orb__glow { transform-box: fill-box; transform-origin: center; animation: ecl-breathe 5s ease-in-out infinite; }
 @keyframes ecl-breathe { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
@@ -547,7 +547,7 @@ main, .footer { position: relative; z-index: 2; }
 .sweep__svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
 /* the face: tinted glass the nebula shows through, and under the rings the beam's tail, one smooth conic gradient that
    landing.js turns (an SVG tail had to be built of slices, and each showed) */
-.sweep__face { position: absolute; inset: 3.226%; border-radius: 50%; overflow: hidden; background: rgba(5, 6, 9, 0.42); } /* 8/248: the disc's edge in the SVG's box */
+.sweep__face { position: absolute; inset: 3.226%; border-radius: 50%; overflow: hidden; background: rgba(5, 6, 9, 0.62); } /* 8/248: the disc's edge in the SVG's box */
 .sweep__trail { position: absolute; inset: 0; border-radius: 50%; rotate: var(--beam, 0deg);
   background: conic-gradient(from -60deg, rgba(255, 170, 64, 0) 0deg, rgba(255, 170, 64, 0.03) 18deg, rgba(255, 170, 64, 0.08) 34deg, rgba(255, 170, 64, 0.16) 46deg, rgba(255, 170, 64, 0.26) 54deg, rgba(255, 170, 64, 0.34) 60deg, transparent 60deg); }
 .sweep__ring { fill: none; stroke: rgba(236, 238, 242, 0.36); stroke-width: 0.8; }
