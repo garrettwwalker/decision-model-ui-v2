@@ -308,7 +308,7 @@
     LIMITS.forEach(function (l) { l.btn.setAttribute("aria-checked", String(l[0] === S.limit)); });
     // the limit drops down in automatic mode and folds away in manual (CSS animates it; inert keeps it out of reach shut)
     $("mode-auto").classList.toggle("is-open", S.mode === "auto"); $("mode-auto").inert = S.mode !== "auto";
-    $("roster").classList.toggle("is-manual", S.mode === "manual");  // no "acts on its own" column in manual
+    if ($("roster")) $("roster").classList.toggle("is-manual", S.mode === "manual");  // no "acts on its own" column in manual
     var all = [].concat.apply([], QUERIES.map(function (q) { return q.queue; }));
     var wait = all.filter(function (x) { return x.state === "waiting"; }).length, auto = all.filter(function (x) { return x.state === "auto"; }).length;
     $("mode-now").textContent = S.mode === "manual"
@@ -966,7 +966,7 @@
   /* ---------- every agent on the question, as a table ---------- */
   var rows = {};
   function buildRoster() {
-    var box = $("roster"); box.innerHTML = ""; rows = {};
+    var box = $("roster"); rows = {}; if (!box) return; box.innerHTML = "";
     var head = el("div", { class: "rt rt--head", role: "row" });
     ["Agent", "Status", "Latest", "Today", "Acts on its own"].forEach(function (h) { head.appendChild(el("span", { role: "columnheader" }, h)); });
     box.appendChild(head);

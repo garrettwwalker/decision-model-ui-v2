@@ -236,7 +236,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   Views (`agents-views.js`, 2026-11-04, because one long page read as cluttered): a short intro, your questions, then a
   sticky tab bar (overview: the status strip, needs attention with `PROBLEMS` and fixes, who acts; live map; activity, a
   filtered feed; waiting for you; negotiation, Hormuz only, the resin buyer's brief following the live forecast, with
-  version history; every agent, a table) with counts on overview and waiting. One view shows at a time and slides in
+  version history; an "Every agent" table tab was removed at the user's request, 2026-12-10) with counts on overview and waiting. One view shows at a time and slides in
   from its tab's side; the hash keeps it, so Back works. Selecting an agent or Totality slides the side panel in as a
   drawer (agent: problem and fixes, surfacing, waiting changes, brief, also serving, stats, log, pause, autonomy;
   Totality: chart, what moved it, what it wants to know next; on wide screens the page makes room, on narrow ones a

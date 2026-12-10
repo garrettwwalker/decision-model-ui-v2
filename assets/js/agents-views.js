@@ -7,7 +7,7 @@
 (function () {
   var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
-  var ORDER = ["work", "overview", "live", "activity", "waiting", "negotiation", "agents"];
+  var ORDER = ["work", "overview", "live", "activity", "waiting", "negotiation"];
   var views = {}, tabs = {};
   document.querySelectorAll("[data-view]").forEach(function (v) { views[v.dataset.view] = v; });
   document.querySelectorAll("[data-go]").forEach(function (t) { tabs[t.dataset.go] = t; });
