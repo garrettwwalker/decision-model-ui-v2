@@ -585,3 +585,7 @@
   .ask-q:hover, .option:hover, .option.is-on, .actor:hover, .actor.is-on { transform: none; }
   .plan.is-swap > *, .path.is-swap > *, .actor-panel.is-swap > * { animation: none; }
 }
+
+/* an option's groundwork is worked in the shared Work panel (work.css); its button says how far along it is */
+.plan__go { display: grid; justify-items: end; gap: 0.35rem; flex: none; }
+.plan__go .btn.is-sent { background: var(--ink); }

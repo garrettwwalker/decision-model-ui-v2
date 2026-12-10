@@ -713,22 +713,54 @@
     c.appendChild(dl);
     var foot = el("div", { class: "qc__foot" });
     foot.appendChild(el("p", { class: "qc__cost" + (x.rev ? "" : " is-big") }, x.costText + (x.rev ? "; can be undone" : "")));
-    var btns = el("div", { class: "qc__btns" });
-    var ok = el("button", { type: "button", class: "btn btn--primary btn--sm" }, x.rev ? "Approve" : "Sign off");
-    ok.addEventListener("click", function () { decide(x, "approved"); });
-    btns.appendChild(ok);
-    if (x.edit) {
-      var ed = el("button", { type: "button", class: "btn-q" }, "Edit the brief");
-      ed.addEventListener("click", function () { $("st-title").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); });
-      btns.appendChild(ed);
-    }
-    var no = el("button", { type: "button", class: "btn-q" }, "Decline");
-    no.addEventListener("click", function () { decide(x, "declined"); });
-    btns.appendChild(no);
+    var t = workQ(x), btns = el("div", { class: "qc__btns" });
+    var go = el("button", { type: "button", class: "btn btn--primary btn--sm" }, "Work on it");
+    go.addEventListener("click", function () { Work.open(workQ(x)); });
+    btns.appendChild(el("span", { class: "wprog" }, progQ(t)));
+    btns.appendChild(go);
     foot.appendChild(btns);
     c.appendChild(foot);
     return c;
   }
+  // each change in the queue is worked in the shared Work panel (work.js) before you approve or sign off
+  var QW = {
+    "q-supply": [{ kind: "research", need: true, agent: "Resin suppliers", title: "See what the traders’ feeds would have caught", q: "Have the traders’ feeds caught anything this year before our two producers announced it?",
+      result: "Twice. In March a trader flagged a Jubail cracker outage 31 hours before the producer’s notice, and in July a Mesaieed allocation cut came a day early." }],
+    "q-rates": [{ kind: "research", need: true, agent: "Freight and fuel", title: "See how fast bunker moves", q: "How far did Fujairah bunker move within an hour last week?",
+      result: "Twice by more than $9 a tonne, both on strait headlines. Hourly checks caught each about 40 minutes late." }],
+    "q-letters": [
+      { kind: "email", need: true, agent: "Customer letters", send: "Save the draft", saved: "Saved, not sent,", title: "Edit the draft letter", to: "Buyers at the five largest GCC accounts", subject: "Halvorsen deliveries: a short delay through Khor Fakkan",
+        body: "Dear colleague,\n\nWith carriers cancelling calls at Jebel Ali, we are routing your next deliveries through Khor Fakkan and trucking them to our Dubai distribution center. This adds about a day and a half. Your account manager will confirm dates every Monday until routes are back to normal.\n\nKind regards,\nLayla Mansour, Head of key accounts, GCC",
+        variants: { Shorter: "Dear colleague,\n\nYour next deliveries will come through Khor Fakkan, about a day and a half later than planned. Your account manager will confirm dates each Monday.\n\nLayla Mansour, Halvorsen", "Warmer, from Layla": "Dear colleague,\n\nI wanted you to hear this from us first. With carriers cancelling calls at Jebel Ali, we’re routing your deliveries through Khor Fakkan, which adds about a day and a half. We’ve held your promotion stock at our Dubai DC, and your account manager will call every Monday with dates.\n\nWarm regards,\nLayla" } },
+      { kind: "check", need: true, title: "Check Layla is happy to hold them", to: "Layla Mansour, key accounts, GCC", first: "Layla",
+        msg: "Layla, the letters agent has drafted delay letters to your five largest accounts. Shall it hold them until the Khor Fakkan bookings are firm?",
+        reply: "Yes, hold them, and let Omar call Al Noor before their letter goes. I’ll send the rest on Thursday." }],
+    "q-buyer": [
+      { kind: "doc", need: true, agent: "Resin buyer", title: "Compare brief v3 with v2", note: "What the counter-offer changes in the buyer’s brief.", fix: "Looks right",
+        lines: [["struck", "v2: up to $1,240 a tonne for all 7,000 t by October 30"], ["added", "v3: 4,000 t at $1,215 now, landing by October 20"], ["added", "v3: the last 3,000 t held open below $1,260"]] },
+      { kind: "approval", need: true, title: "Check procurement agrees", to: "Aylin Demir, VP Procurement", first: "Aylin",
+        msg: "Aylin, the resin buyer can take 4,000 t at $1,215 now and keep 3,000 t open below $1,260. Are you happy for it to sign?",
+        reply: "Yes. That covers both plants to October 20, and AP-340 from Izmir may cover the rest." },
+      { kind: "link", title: "Edit the brief yourself", note: "Change the buyer’s limits on the Negotiation tab.", href: "#negotiation", go: "Open Negotiation" }]
+  };
+  var QT = {};
+  function workQ(x) {
+    if (QT[x.id]) return QT[x.id];
+    var a = AGENTS[x.agent], t;
+    if (x.id === "q-booking") t = WorkTasks("kf-book");
+    else if (x.id === "q-cover") t = WorkTasks("war-cover");
+    else t = { id: "agents-" + x.id, steps: (QW[x.id] || [{ kind: "doc", need: true, agent: a.name, title: "Read what changes", fix: "Looks right",
+      lines: x.diff.map(function (r) { return ["ok", r[0] + ": " + r[1] + " becomes " + r[2]]; }) }]).map(function (s) { return Object.assign({}, s); }) };
+    t = Work.state(t);
+    t.title = x.title; t.text = x.why; t.figs = [["Cost", x.costText]];
+    t.kicker = (x.kind === "Strategy" ? "Strategy change" : x.kind) + ", from " + a.name;
+    t.from = "agents-queue";
+    t.opts = [{ label: x.rev ? "Approve" : "Sign off", verb: x.rev ? "approve it" : "sign it off" }, { label: "Decline", free: true }];
+    t.onDecide = function (i) { decide(x, i === 0 ? "approved" : "declined"); };
+    t.onChange = function () { var p = document.querySelector("#" + x.id + " .wprog"); if (p) p.textContent = progQ(t); };
+    return (QT[x.id] = t);
+  }
+  function progQ(t) { return Work.label(t); }
   function decide(x, how) {
     x.state = how; x.when = S.t;
     var a = AGENTS[x.agent], q = x.q;
@@ -743,6 +775,12 @@
   }
   function drawQueue() {
     var box = $("queue"); box.innerHTML = "";
+    // a decision already made in the daily brief doesn't wait here too
+    Q.queue.forEach(function (x) {
+      if (x.state === "waiting" && (x.id === "q-booking" || x.id === "q-cover") && Work.progress(workQ(x)).decided === 0) {
+        x.state = "approved"; x.when = S.t; log(x.q, x.agent, "change", "Assigned in the daily brief: " + lower(x.title) + ".");
+      }
+    });
     var wait = Q.queue.filter(function (x) { return x.state === "waiting"; });
     wait.sort(function (a, b) { return b.cost - a.cost; }).forEach(function (x) { box.appendChild(qCard(x)); });
     if (!wait.length) box.appendChild(el("p", { class: "queue__empty" }, Q.p == null ? "Nothing yet. Totality proposes changes once it has a forecast for this question." : "Nothing is waiting for you on this question. The agents carry on with their current briefs."));

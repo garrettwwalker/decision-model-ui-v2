@@ -49,6 +49,16 @@
 
   // the four ways to respond, as expected values over a year at the 41% chance; Totality's view marks when to start
   var P = 0.41;
+  var WT = {};
+  function workOf(o, p) {
+    if (WT[o.id]) return WT[o.id];
+    var t = Work.state(WorkTasks("memo-" + o.id));
+    t.kicker = "Option " + o.n + " for the CEO, led by the " + p.lead;
+    t.from = "memo";
+    t.opts = [{ label: "Send to workflows", verb: "send it to workflows", keep: true, done: p.steps.length + " tasks sent to workflows for the " + p.lead + " to staff." }, { label: "Not yet", free: true }];
+    t.onDecide = t.onReopen = t.onChange = function () { redrawPlan(); };
+    return (WT[o.id] = t);
+  }
   var OPTIONS = [
     { id: "resin", n: 1, title: "Re-source Resin", if: "If we re-source resin",
       sub: "Qualify Singapore and Korean resin at Gebze, and move 40% of its supply off the Gulf by December.",
@@ -813,6 +823,14 @@
   /* ---------- our options: a short card each; the selected card fills the panel below with its figures, for and against,
      and implementation timeline ---------- */
   var panel = $("#plan"), olist = $("#options-list"), cardEls = {}, shown = "resin";
+  function redrawPlan() {
+    var go = $(".plan__go", panel), t = WT[shown]; if (!go || !t) return;
+    var pg = Work.progress(t), b = go.querySelector("button"), pr = go.querySelector(".wprog");
+    b.textContent = pg.decided === 0 ? "Sent to workflows" : "Work on it"; b.classList.toggle("is-sent", pg.decided === 0);
+    if (pg.decided === 0) { if (pr) pr.remove(); return; }
+    if (!pr) { pr = el("span", "wprog"); go.appendChild(pr); }
+    pr.textContent = Work.label(t, "Ready to send");
+  }
   OPTIONS.forEach(function (o) {
     var c = el("li", "option");
     c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-controls", "plan");
@@ -897,10 +915,16 @@
     tl.appendChild(el("h3", "plan__t", o.title));
     tl.appendChild(el("p", "plan__line", o.detail));
     top.appendChild(tl);
-    var send = el("button", "btn btn--primary btn--sm", "Send to workflows");
+    // the groundwork for an option is done with the agents in the shared Work panel; then it goes to workflows
+    var t = workOf(o, p), pg = Work.progress(t);
+    var go = el("div", "plan__go");
+    var send = el("button", "btn btn--primary btn--sm", pg.decided === 0 ? "Sent to workflows" : "Work on it");
     send.type = "button";
-    send.addEventListener("click", function () { DB.toast(p.steps.length + " tasks sent to workflows for " + p.lead + " to staff."); });
-    top.appendChild(send);
+    if (pg.decided === 0) send.classList.add("is-sent");
+    send.addEventListener("click", function () { Work.open(t); });
+    go.appendChild(send);
+    if (pg.decided !== 0) { var pr = el("span", "wprog"); pr.textContent = Work.label(t, "Ready to send"); go.appendChild(pr); }
+    top.appendChild(go);
     panel.appendChild(top);
 
     // costs and benefits beside who runs it
@@ -1130,4 +1154,11 @@
   // figures make their entrance the first time they scroll into view
   Reveal(".mix, .fall, .trend, .posts, .gaps, #plan");
   CountIn(".bl__p, .figs dd"); // the headline odds and money count up on first view
+  // arriving from elsewhere on Penumbra: say from where, and open on the option it concerns
+  var came = Work.arrive({
+    "agents:deal": "The Resin Negotiator is closing on AP-340 from Aegean Polymers, a resin from outside the Gulf. Its case is Option 1, Re-source Resin, under Our Options.",
+    "agents-queue:bridge": "Re-sourcing resin for good is Option 1 below; the bridge-buy covers the next three weeks.",
+    "brief:bridge": "Re-sourcing resin for good is Option 1 below; the bridge-buy covers the next three weeks."
+  });
+  if (came && /deal|bridge/.test(came)) setTimeout(function () { $("#respond").scrollIntoView({ behavior: "smooth", block: "start" }); }, 400);
 })();

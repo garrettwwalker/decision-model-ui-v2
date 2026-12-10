@@ -162,13 +162,11 @@
 .decision__nums dd { margin: 0; font-family: var(--display); font-size: 1.5rem; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .decision__act { display: grid; gap: 0.45rem; justify-items: stretch; min-width: 10rem; }
 .decision__act .btn-q { justify-content: center; }
+.decision__act .wprog { justify-content: center; }
+.decision__facts { display: none; }
+.decision { transition: background-color 0.25s ease, box-shadow 0.25s ease; }
+.decision.is-working { background: var(--accent-soft); }
 /* details drop open beneath the card's words, with the team's part at the foot */
-.decision__more { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; margin-top: -1rem; transition: grid-template-rows 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), margin-top 0.3s ease; }
-.decision__more > div { min-height: 0; overflow: hidden; }
-.decision.is-open .decision__more { grid-template-rows: 1fr; margin-top: 0; }
-.decision__more .did__dl { padding: 0.8rem 0.95rem; border-radius: var(--r-sm); background: var(--mist); }
-.decision__more .did__dl > div { grid-template-columns: 7rem minmax(0, 1fr); }
-.decision__more .btn-q { margin-top: 0.6rem; }
 /* assigned: the deadline gives way to a quiet note, the button turns ink, the number red */
 .decision.is-assigned .decision__n { background: var(--accent); }
 .decision.is-assigned .decision__due { display: none; }
@@ -182,8 +180,7 @@
 }
 @media (max-width: 560px) {
   .decision { grid-template-columns: minmax(0, 1fr); }
-  .decision__more { grid-column: 1; }
-  .decision__nums, .decision__act { grid-column: 1; }
+    .decision__nums, .decision__act { grid-column: 1; }
   .decision__act { grid-auto-flow: row; justify-content: stretch; }
 }
 
@@ -438,8 +435,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bmap__zone, .bmap__ring, .rw__win { animation: none; }
-  .did__more, .decision__more, .did__line, .did.is-undone .did__line { transition: none; }
-  .q, .q > *, .decision > *, .decision__n, .did__what, .did__who, .rt, .sw button, .sw.is-ready .sw__pill, .ask-q,
+  .did__more,   .q, .q > *, .decision > *, .decision__n, .did__what, .did__who, .rt, .sw button, .sw.is-ready .sw__pill, .ask-q,
   .bmap [data-ship], .bmap [data-ship] circle, .tbl td { transition: none; }
   .q:hover, .q.is-lead, .ask-q:hover { transform: none; }
 }

@@ -17,12 +17,14 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   var WEEK = ["resin bridge-buy", "Khor Fakkan booking", "war-risk cover"];
+  var tasks = null;
   function render() {
     $$(".decision").forEach(function (card, i) {
       var on = S.d[i] === "ok", state = $(".decision__state", card), a = $("[data-assign]", card);
       card.classList.toggle("is-assigned", on);
       state.textContent = on ? (a.dataset.verb ? "Approved, sent to " : "Assigned to ") + state.dataset.owner : "";
-      a.textContent = on ? (a.dataset.did || "Assigned") : (a.dataset.verb || "Assign"); a.setAttribute("aria-pressed", String(on));
+      a.textContent = on ? "Review" : "Work on it";
+      if (window.Work && tasks) prog(i);
     });
     var n = S.d.filter(function (s) { return !s; }).length, count = $("#wait-n");
     count.textContent = n; count.hidden = !n; count.setAttribute("aria-label", n + " waiting");
@@ -50,22 +52,30 @@
       if (!t.classList.contains("is-ready")) requestAnimationFrame(function () { t.classList.add("is-ready"); });
     });
   }
-  // a Details button drops its panel open (grid rows 0fr to 1fr) and back
-  function details(host, btn) {
-    btn.addEventListener("click", function () {
-      var open = host.classList.toggle("is-open");
-      btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? "Hide details" : "Details";
-    });
+  // each decision is worked in the shared Work panel (work.js): its steps, then the call to assign or approve it
+  var TASKS = ["resin-bridge", "kf-book", "war-cover"], OWNERS = [
+    { label: "Assign to Aylin", verb: "assign it", done: "Assigned to Aylin Demir, VP Procurement, and added to Elif’s plan in workflows." },
+    { label: "Assign to Tomas", verb: "assign it", done: "Assigned to Tomas Varga, VP Logistics, and added to Farah’s plan in workflows." },
+    { label: "Approve", verb: "approve it", done: "Approved and sent to Hanne Sørli, Group Treasurer, to bind today." }];
+  var tasks = TASKS.map(function (id, i) {
+    var card = $('.decision[data-d="' + i + '"]'), t = Work.state(WorkTasks(id));
+    var due = $(".decision__due", card).textContent; t.kicker = "Waiting for you: " + due.charAt(0).toLowerCase() + due.slice(1);
+    t.from = "brief"; t.facts = $(".decision__facts", card).innerHTML;
+    t.opts = [Object.assign({ keep: true }, OWNERS[i]), { label: "Not now", free: true }];
+    t.decided = S.d[i] === "ok" ? 0 : null;
+    t.onDecide = function (k) { if (k === 0) { S.d[i] = "ok"; render(); } };
+    t.onReopen = function () { S.d[i] = ""; render(); };
+    t.onChange = function () { prog(i); };
+    t.onOpen = function () { mark(i); }; t.onClose = function () { mark(-1); };
+    return t;
+  });
+  function prog(i) {
+    var p = Work.progress(tasks[i]), el = $('.decision[data-d="' + i + '"] [data-prog]');
+    el.innerHTML = S.d[i] === "ok" ? "" : '<span class="wprog__ck">' + tasks[i].steps.filter(function (s) { return s.need; }).map(function (s) { return '<i class="wck' + (s.done ? " is-done" : "") + '"></i>'; }).join("") + "</span>" + Work.label(tasks[i]);
   }
+  function mark(i) { $$(".decision").forEach(function (c, k) { c.classList.toggle("is-working", k === i); }); }
   $$(".decision").forEach(function (card, i) {
-    var owner = $(".decision__state", card).dataset.owner, btn = $("[data-assign]", card);
-    btn.addEventListener("click", function () {
-      S.d[i] = S.d[i] === "ok" ? "" : "ok";
-      if (S.d[i] === "ok") DB.toast(btn.dataset.verb ? "Approved and sent to " + owner + "." : "Assigned to " + owner + ", and added to their workflows.");
-      render();
-    });
-    details(card, $("[data-details]", card));
+    $("[data-assign]", card).addEventListener("click", function () { Work.open(tasks[i]); });
   });
   // an overnight step drops its details open when its line is selected; its switch keeps or undoes it, and its details
   // set whether the agent may take a step like it on its own next time

@@ -185,6 +185,12 @@
   function mode() { var b = document.querySelector('#mode [data-mode][aria-checked="true"]'); return b ? b.dataset.mode : "manual"; }
   function limit() { var b = document.querySelector('#mode-limit [aria-checked="true"]'); return b ? { "$1k": 1000, "$10k": 10000, "$50k": 50000 }[b.textContent] || 0 : 0; }
   var side = $("run-side");
+  Work.host({
+    side: side,
+    open: function () { document.body.classList.add("run-drawer"); if (window.AgDrawer) AgDrawer.open(); },
+    shut: function () { if (window.AgDrawer) AgDrawer.shut(); },
+    isOpen: function () { return document.body.classList.contains("run-drawer") && $("drawer").classList.contains("is-open"); }
+  });
   var KIND = { research: "Research", doc: "Document", check: "On the floor", email: "Email", approval: "Approval", link: "On Penumbra", choose: "Settings" };
   function need(c) { return c.steps.filter(function (s) { return s.need && !s.done; }).length; }
   function ask(c) {
@@ -209,7 +215,6 @@
         note("you", c.who[0], (auto ? "Went ahead on its own: " : "") + (said || o.label + "."), auto ? "auto" : "you");
         if (auto) { var p = el.querySelector(".ak__auto"); p.hidden = false; p.textContent = "The agents did the steps and went ahead, as automatic mode allows."; }
         el.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
-        if (S.work === c.id) { if (window.AgDrawer) AgDrawer.shut(); }
         setTimeout(function () { fold(el); }, auto ? 2600 : 250);
         resolve(ch ? { i: i, pick: ch.pick } : i);
       };
@@ -224,101 +229,37 @@
       '<ol class="ak__steps">' + c.steps.filter(function (s) { return s.kind !== "link"; }).map(function (s) {
         return '<li class="' + (s.done ? "is-done" : "") + '"><span class="ak__ck" aria-hidden="true"></span><span>' + s.title + "</span></li>";
       }).join("") + "</ol>" +
-      '<div class="ak__go"><span class="ak__prog">' + (need(c) ? d + " of " + n + " steps done" : "Ready for your call") + '</span><button type="button" class="btn btn--primary btn--sm" data-work>' + (need(c) ? "Work on it" : "Decide") + "</button></div>" +
+      '<div class="ak__go"><span class="ak__prog">' + (need(c) ? d + " of " + n + (n === 1 ? " step" : " steps") + " done" : "Ready for your call") + '</span><button type="button" class="btn btn--primary btn--sm" data-work>' + (need(c) ? "Work on it" : "Decide") + "</button></div>" +
       '<p class="ak__auto" hidden></p>';
   }
   function refresh(c) {
     if (c.el && !c.over) c.el.innerHTML = cardHTML(c);
-    if (S.work === c.id) drawWork(false);
     hold();
   }
+  // the work itself is the shared Work panel (work.js), in this page's drawer
   function openWork(id) {
     var c = S.asks.filter(function (x) { return x.id === id; })[0]; if (!c) return;
-    var open = document.body.classList.contains("run-drawer") && $("drawer").classList.contains("is-open");
     S.sel = null; root.querySelectorAll(".wk.is-sel").forEach(function (x) { x.classList.remove("is-sel"); x.setAttribute("aria-pressed", "false"); });
-    var was = S.work; S.work = id; markCards();
-    document.body.classList.add("run-drawer");
-    if (open) { if (was !== id) swap(side, function () { side.innerHTML = workHTML(c); }); }
-    else { side.innerHTML = workHTML(c); window.AgDrawer && AgDrawer.open(); }
+    if (!c.kicker) {
+      c.kicker = c.who.map(NAME).join(" and ") + ", waiting for you"; c.from = "agents"; c.nosave = true;
+      c.steps.forEach(function (s) { if (s.agent && A[s.agent]) { s.aid = s.agent; s.agent = NAME(s.agent); } if (s.kind === "link") s.tab = true; });
+      c.onOpen = function () { S.work = c.id; markCards(); };
+      c.onClose = function () { if (S.work === c.id) { S.work = null; markCards(); } };
+      c.onChange = function () { refresh(c); };
+      c.onDecide = function (i) { c.finish(i); };
+      c.onEvent = function (ev, s) {
+        var who = s.to ? s.to.split(",")[0] : null;
+        if (ev === "done" && s.kind === "research") note(s.aid, "you", s.result);
+        if (ev === "start" && who) note("you", null, "Message to " + who + ": " + s.text, "you");
+        if (ev === "done" && who) note(who, "you", s.reply);
+        if (ev === "done" && s.kind === "doc" && s.after) note(s.aid || c.who[0], null, s.after, "fix");
+        if (ev === "email") note("you", s.aid, "Sent “" + s.subject + "” to " + s.to.split(",")[0] + ".", "you");
+        if (ev === "link") note("you", null, "Opened " + s.go.replace(/^Open /, "") + " in a new tab.");
+      };
+    }
+    Work.open(c);
   }
-  // drafts grow to fit their text rather than scroll inside the drawer
-  function fit(scope) { (scope || side).querySelectorAll(".ws__ta").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }); }
-  new MutationObserver(function () { fit(); }).observe(side, { childList: true, subtree: true });
   function markCards() { S.asks.forEach(function (c) { c.el && c.el.classList.toggle("is-open", S.work === c.id); }); }
-  function cur() { return S.asks.filter(function (x) { return x.id === S.work; })[0]; }
-  function drawWork() { var c = cur(); if (c && !side._busy) side.innerHTML = workHTML(c); }
-
-  function workHTML(c) {
-    var gate = need(c);
-    return '<p class="rsd__k">' + c.who.map(NAME).join(" and ") + ', waiting for you</p><h3 class="rsd__n ws__t">' + c.title + '</h3><p class="rsd__p ws__p">' + c.text + "</p>" +
-      (c.figs ? '<dl class="ak__f">' + c.figs.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>" : "") +
-      '<ol class="ws">' + c.steps.map(function (s, i) { return stepHTML(c, s, i); }).join("") + "</ol>" +
-      '<div class="ws__call"><p class="rsd__l">Your call</p>' + (gate ? '<p class="ws__gate">' + gate + (gate > 1 ? " steps" : " step") + " left before you can " + c.opts[0].label.toLowerCase() + ".</p>" : "") +
-      '<div class="ws__btns">' + c.opts.map(function (o, i) {
-        return '<button type="button" class="' + (i === 0 ? "btn btn--primary btn--sm" : "btn-q btn-q--sm") + '" data-decide="' + i + '"' + (i === 0 && gate ? " disabled" : "") + ">" + o.label + "</button>";
-      }).join("") + "</div></div>";
-  }
-  function stepHTML(c, s, i) {
-    var head = '<li class="ws__s' + (s.done && s.kind !== "choose" ? " is-done" : "") + (s.busy ? " is-busy" : "") + '" data-step="' + i + '"><div class="ws__h"><span class="ws__n" aria-hidden="true">' + (s.done && s.kind !== "choose" ? "" : i + 1) + '</span><span class="ws__ht"><span class="ws__kind">' + KIND[s.kind] + (s.need ? "" : ", optional") + "</span><b>" + s.title + "</b></span></div>";
-    var b = "";
-    if (s.kind === "research") {
-      b = '<p class="ws__q">' + s.q + "</p>" + (s.done ? '<p class="ws__ans"><b>' + NAME(s.agent) + "</b> " + s.result + "</p>" : s.busy ? '<p class="ws__busy">' + NAME(s.agent) + ' is looking into it<span class="ws__bar"><i></i></span></p>' : '<div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">Ask ' + NAME(s.agent) + "</button></div>");
-    } else if (s.kind === "doc") {
-      b = '<p class="ws__q">' + s.note + '</p><ul class="ws__doc">' + s.lines.map(function (l) { var st = s.done && l[2] ? "added" : l[0]; var tx = s.done && l[3] ? l[3] : l[1]; return '<li class="ws__l ws__l--' + st + '">' + tx + "</li>"; }).join("") + "</ul>" +
-        (s.done ? (s.after ? '<p class="ws__ans">' + s.after + "</p>" : "") : s.busy ? '<p class="ws__busy">Working on it<span class="ws__bar"><i></i></span></p>' : '<div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">' + s.fix + "</button></div>");
-    } else if (s.kind === "check" || s.kind === "approval") {
-      b = '<p class="ws__to"><span>To</span><b>' + s.to + "</b></p>" + (s.done || s.busy ? '<p class="ws__sent">' + esc(s.text) + "</p>" : '<textarea class="ws__ta" data-text rows="4">' + esc(s.text) + "</textarea>") +
-        (s.done ? '<p class="ws__ans"><b>' + s.first + "</b> " + s.reply + "</p>" : s.busy ? '<p class="ws__busy">Waiting for ' + s.first + '<span class="ws__bar"><i></i></span></p>' : '<div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">Send to ' + s.first + "</button></div>");
-    } else if (s.kind === "email") {
-      b = '<p class="ws__to"><span>To</span><b>' + s.to + '</b></p><p class="ws__to"><span>Subject</span><b>' + s.subject + "</b></p>" +
-        (s.done ? '<p class="ws__sent">' + esc(s.text) + '</p><p class="ws__ans">Sent at ' + s.at + ".</p>" :
-          '<p class="ws__by">Drafted by ' + NAME(s.agent) + (s.v ? ", " + s.v : "") + '</p><textarea class="ws__ta" data-text rows="8">' + esc(s.text) + '</textarea><div class="ws__chips">' + Object.keys(s.variants).map(function (k) { return '<button type="button" class="ws__chip" data-v="' + k + '">' + k + "</button>"; }).join("") + '</div><div class="ws__act"><button type="button" class="btn-q btn-q--sm" data-act="run">Send</button></div>');
-    } else if (s.kind === "link") {
-      b = '<p class="ws__q">' + s.note + '</p><div class="ws__act"><a class="btn-q btn-q--sm" href="' + s.href + '" target="_blank" rel="noopener" data-act="link">' + s.label + "</a></div>";
-    } else if (s.kind === "choose") {
-      b = '<div class="ak__o" role="radiogroup" aria-label="' + esc(s.title) + '">' + s.opts.map(function (o, k) {
-        return '<button type="button" role="radio" class="ak__r' + (k === s.pick ? " is-on" : "") + '" aria-checked="' + (k === s.pick) + '" data-pick="' + k + '"><span class="ak__dot" aria-hidden="true"></span><span><b>' + o.label + (o.tag ? ' <span class="st st--ok">' + o.tag + "</span>" : "") + "</b><small>" + o.note + "</small>" +
-          '<span class="ws__rng" aria-hidden="true"><i style="left:' + rng(o.lo) + ";width:calc(" + rng(o.hi) + " - " + rng(o.lo) + ')"></i><em style="left:' + rng(1.2) + '"></em></span></span></button>';
-      }).join("") + '</div><p class="ws__key"><span><i class="k-band"></i>Twin’s forecast of warpage</span><span><i class="k-spec"></i>1.2 mm spec</span></p>';
-    }
-    return head + '<div class="ws__b">' + b + "</div></li>";
-  }
-  function rng(v) { return ((v - 0.7) / (1.6 - 0.7) * 100).toFixed(1) + "%"; }
-  function stepAt(e) { var li = e.target.closest(".ws__s"), c = cur(); return li && c ? [c, c.steps[+li.dataset.step], +li.dataset.step] : null; }
-  function redrawStep(c, i) {
-    var li = side.querySelector('.ws__s[data-step="' + i + '"]'); if (!li) return;
-    var h0 = li.offsetHeight, tmp = document.createElement("div"); tmp.innerHTML = stepHTML(c, c.steps[i], i);
-    var nu = tmp.firstChild; li.replaceWith(nu);
-    if (!REDUCE) { var h1 = nu.offsetHeight; nu.style.height = h0 + "px"; nu.style.overflow = "hidden"; void nu.offsetHeight; nu.style.transition = "height .35s cubic-bezier(.3,.7,.3,1)"; nu.style.height = h1 + "px"; setTimeout(function () { nu.style.height = nu.style.overflow = nu.style.transition = ""; }, 380); var b = nu.querySelector(".ws__b"); b.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 300 }); }
-    var call = side.querySelector(".ws__call"), tmp2 = document.createElement("div"); tmp2.innerHTML = workHTML(c); call.replaceWith(tmp2.querySelector(".ws__call"));
-    if (c.el && !c.over) c.el.innerHTML = cardHTML(c);
-    hold();
-  }
-  side.addEventListener("input", function (e) { if (!e.target.matches("[data-text]")) return; fit(e.target.parentNode); var x = stepAt(e); if (x) x[1].text = e.target.value; });
-  side.addEventListener("click", function (e) {
-    var dc = e.target.closest("[data-decide]"); if (dc) { var c0 = cur(); if (c0) c0.finish(+dc.dataset.decide); return; }
-    var x = stepAt(e); if (!x) return;
-    var c = x[0], s = x[1], i = x[2];
-    var pk = e.target.closest("[data-pick]"); if (pk) { s.pick = +pk.dataset.pick; redrawStep(c, i); return; }
-    var v = e.target.closest("[data-v]");
-    if (v) {
-      s.text = s.variants[v.dataset.v]; s.v = v.dataset.v.toLowerCase();
-      var ta = side.querySelector('.ws__s[data-step="' + i + '"] [data-text]');
-      if (ta && !REDUCE) { ta.animate([{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }], { duration: 420 }); setTimeout(function () { redrawStep(c, i); }, 200); } else redrawStep(c, i);
-      return;
-    }
-    var act = e.target.closest("[data-act]"); if (!act) return;
-    if (act.dataset.act === "link") { if (!s.done) { s.done = true; setTimeout(function () { redrawStep(c, i); }, 300); note("you", null, "Opened " + s.label.replace(/^Open /, "") + " in a new tab."); } return; }
-    if (s.kind === "email") { s.done = true; s.at = clock(); redrawStep(c, i); note("you", s.agent, "Sent “" + s.subject + "” to " + s.to.split(",")[0] + ".", "you"); return; }
-    s.busy = true; redrawStep(c, i);
-    if (s.kind === "check" || s.kind === "approval") note("you", null, "Message to " + s.to.split(",")[0] + ": " + s.text, "you");
-    setTimeout(function () {
-      s.busy = false; s.done = true; redrawStep(c, i);
-      if (s.kind === "research") note(s.agent, "you", s.result);
-      if (s.kind === "check" || s.kind === "approval") note(s.to.split(",")[0], "you", s.reply);
-      if (s.kind === "doc" && s.after) note(s.agent || c.who[0], null, s.after, "fix");
-    }, s.ms || 2600);
-  });
   // while a card waits for you the run stops: the stack says so in Totality's row, the agents not waiting go gray and
   // still, and the ones waiting turn amber
   function hold() {
@@ -553,7 +494,7 @@
           variants: {
             Shorter: "Cell 4: AP-340 resin trials 09:00–10:30. A17 moves to Cell 6 (Mert). Keep trial drums apart from production stock.",
             "Add the safety note": "Hi all,\n\nCell 4 runs trials of a new resin, AP-340, from 09:00 to 10:30 today. Order A17 moves to Cell 6 with Mert. QA Vision will measure every trial drum, so please keep them apart from production stock.\n\nAP-340 is dried at 80°C before it reaches the hopper; keep the hopper lid closed and wear gloves when handling the dryer.\n\nThanks,\nLine Planner, for the COO" } },
-        { kind: "link", title: "See Elif’s plan for the week", note: "Moving A17 shifts Elif’s plan in workflows, alongside the resin bridge-buy her team is carrying out.", href: "team.html?directive=bridge", label: "Open workflows" }
+        { kind: "link", title: "See Elif’s plan for the week", note: "Moving A17 shifts Elif’s plan in workflows, alongside the resin bridge-buy her team is carrying out.", href: "team.html?directive=bridge", from: "agents:a17", go: "Open workflows" }
       ],
       opts: [{ label: "Move A17", say: "Move A17 to Cell 6 and free Cell 4 for trials." }, { label: "Wait for 14:00", say: "Leave A17 on Cell 4 and start the trials at 14:00." }] });
     if (slot === 0) await say("planner", "cell4", "A17 moves to Cell 6. You run AP-340 trials next.", { now: "Cell 4 freed for trials", then: "Finishing drum 412 of A17, then changing over" });
@@ -587,13 +528,13 @@
     ], best;
     while (!ok && tried.length < 3) {
       var left = OPTS.filter(function (o) { return tried.indexOf(o) < 0; });
-      var n0 = runN, got = await ask({ who: ["qa", "twin"], small: true, cost: 0, title: "Choose the settings for Run " + runN,
+      var n0 = runN, got = await ask({ who: ["qa", "twin"], small: true, cost: 0, scale: { min: 0.7, max: 1.6, mark: 1.2, band: "Twin’s forecast of warpage", markLabel: "1.2 mm spec" }, title: "Choose the settings for Run " + runN,
         text: "Run " + (runN - 1) + " came out of spec. The twin simulated " + ["", "one change", "two changes", "three changes"][left.length] + "; each run uses 120 kg of AP-340 and 12 minutes of Cell 4.",
         steps: [
-          { kind: "choose", need: true, title: "Pick the settings", opts: left },
+          { kind: "choose", label: "Settings", need: true, title: "Pick the settings", opts: left },
           { kind: "research", need: false, agent: "qa", title: "Ask why the rim warps", q: "What makes AP-340 drums warp at the rim when our Gulf grade doesn’t?",
             result: "AP-340 crystallizes faster, so the thin rim sets before the thick hub and pulls inward. A hotter mould slows the rim; a longer hold packs in more resin as it shrinks." },
-          { kind: "link", title: "Ask what a slower cycle costs", note: "A slower drum cycle trades output for supply. The Totality engine can price that for the quarter.", href: "ask.html?q=" + encodeURIComponent("What would a 4% slower drum cycle at Gebze cost us this quarter?"), label: "Ask the Totality engine" }
+          { kind: "link", title: "Ask what a slower cycle costs", note: "A slower drum cycle trades output for supply. The Totality engine can price that for the quarter.", href: "ask.html?q=" + encodeURIComponent("What would a 4% slower drum cycle at Gebze cost us this quarter?"), go: "Ask the Totality engine" }
         ],
         opts: [{ label: "Run it", say: function (o) { return "Run " + n0 + " at " + o.set + "."; } }] });
       var o = left[got.pick]; tried.push(o);
@@ -642,8 +583,8 @@
               "Firmer on delivery": "Dear Deniz,\n\nWe are ready to sign for 1,200 t of AP-340 over 12 weeks at " + P$ + " a tonne delivered to Gebze, with clause 14.2 covering regional conflict and blockade, and payment within 45 days.\n\nWeekly deliveries from October 12 are essential to us: Gebze runs on 19 days of cover. Please confirm the first truck leaves Izmir by October 10.\n\nKind regards,\nHalvorsen Group",
               "Add Aylin’s 800 t clause": "Dear Deniz,\n\nWe are ready to sign for 1,200 t of AP-340 over 12 weeks at " + P$ + " a tonne delivered to Gebze, weekly from October 12, with clause 14.2 covering regional conflict and blockade, and payment within 45 days.\n\nOne addition: we would like the option to reduce the volume to 800 t with four weeks’ notice.\n\nKind regards,\nHalvorsen Group",
               Shorter: "Deniz, we’ll sign for 1,200 t of AP-340 at " + P$ + " a tonne, weekly from October 12, clause 14.2 as amended, payment in 45 days. Signed copy to follow today. Halvorsen Group" } },
-          { kind: "link", title: "Write it up for the CEO", note: "Turn the morning into an options memo: the threat, the resin choices, and what each costs. Opens in the sample memo’s format.", href: "memo.html", label: "Open the options memo" },
-          { kind: "link", title: "See the resin bridge-buy", note: "This deal sits beside the Singapore bridge-buy that Aylin’s directive put in Elif’s plan.", href: "team.html?directive=bridge", label: "Open workflows" }
+          { kind: "link", title: "Write it up for the CEO", note: "Turn the morning into an options memo: the threat, the resin choices, and what each costs. Opens in the sample memo’s format.", href: "memo.html#respond", from: "agents:deal", go: "Open the options memo" },
+          { kind: "link", title: "See the resin bridge-buy", note: "This deal sits beside the Singapore bridge-buy that Aylin’s directive put in Elif’s plan.", href: "team.html?directive=bridge", from: "agents:deal", go: "Open workflows" }
         ],
         figs: [["Total", "$" + (price * 1.2 / 1000).toFixed(2) + "M"], ["Over spot price", Math.round((price / 1090 - 1) * 100) + "%"], ["Gebze’s cover after", "61 days"]],
         opts: countered ? [{ label: "Sign", say: "Sign at $" + price.toLocaleString("en-US") + " a tonne." }, { label: "Walk away", say: "Walk away from the Aegean talks." }]
@@ -697,6 +638,10 @@
   window.addEventListener("resize", function () { TRACES.forEach(function (g) { g.remove(); }); TRACES = []; });
   new MutationObserver(function () { setTimeout(function () { TRACES.forEach(function (g) { g.remove(); }); TRACES = []; }, 400); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   drawStack(); drawTrialFrame(); readout({ label: "—", set: "—", shots: [], cycle: "—" }); drawDeal(); count();
+  Work.arrive({
+    "brief:bridge": "The AP-340 trial runs below, a second resin source beside the Singapore bridge-buy.",
+    "memo:resin": "Option 1, Re-source Resin, starts here: AP-340 from Izmir is on trial on Cell 4 this morning."
+  });
   story();
   $("run-again").addEventListener("click", function () { location.hash = "work"; location.reload(); });
 })();

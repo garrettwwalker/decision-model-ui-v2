@@ -517,4 +517,9 @@
   // arriving from the memo's related questions: put the question in the box, ready to send
   var q = new URLSearchParams(location.search).get("q");
   if (q) { input.value = q.slice(0, 300); input.focus({ preventScroll: true }); }
+  if (window.Work) Work.arrive({
+    "brief:cover": "The war-risk cover decision. Your question is in the box, ready to send.",
+    "agents-queue:cover": "The war-risk cover in your agents’ queue. Your question is in the box, ready to send.",
+    "agents": "The Cell 4 resin trial. Your question is in the box, ready to send."
+  });
 })();

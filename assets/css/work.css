@@ -1,0 +1,118 @@
+/* Work: a decision worked as steps with the agents, in a side panel (work.js). Shared by the brief, the memo,
+   workflows, and the agents page; tokens come from house.css or agents.css. */
+:root { --wp-w: 27rem; }
+.wp { position: fixed; top: var(--bar-h, 73px); right: 0; bottom: 0; z-index: 45; width: min(var(--wp-w), 100vw); pointer-events: none; }
+.wp__panel {
+  position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; outline: none; pointer-events: auto; background: #fff;
+  box-shadow: -1px 0 0 var(--line), -30px 0 60px -30px rgba(11, 13, 18, 0.3);
+  transform: translateX(104%); visibility: hidden; transition: transform 0.36s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.36s;
+}
+.wp.is-open .wp__panel { transform: none; visibility: visible; transition: transform 0.36s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.wp__panel:focus, .wp__panel:focus-visible, .house .wp [tabindex].wp__panel:focus-visible { outline: none; }
+.wp__scrim { display: none; }
+.wp__x {
+  position: sticky; top: 0.9rem; z-index: 2; display: block; width: 36px; height: 36px; margin: 0.9rem 0.9rem -2.25rem auto; padding: 0; border: 0;
+  border-radius: 50%; background: var(--mist); cursor: pointer; transition: background-color 0.15s ease;
+}
+.wp__x:hover { background: var(--mist-2); }
+.wp__x::before, .wp__x::after { content: ""; position: absolute; left: 11px; top: 17px; width: 14px; height: 1.75px; border-radius: 2px; background: var(--ink); transform: rotate(45deg); }
+.wp__x::after { transform: rotate(-45deg); }
+.wp__side { display: grid; gap: 1.1rem; align-content: start; padding: 1.5rem; }
+/* on wide screens the page makes room for the panel rather than hiding under it */
+@media (min-width: 1101px) {
+  body > main, body > .from, body > footer { transition: padding-right 0.36s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  body.wp-open > main, body.wp-open > .from, body.wp-open > footer { padding-right: var(--wp-w); }
+}
+@media (max-width: 1100px) {
+  .wp { top: 0; z-index: 70; width: min(30rem, 100vw); }
+  .wp__scrim { display: block; position: fixed; inset: 0; background: rgba(11, 13, 18, 0.38); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .wp.is-open .wp__scrim { opacity: 1; pointer-events: auto; }
+}
+
+/* the task */
+.ws__kk { margin: 0; padding-right: 2.75rem; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
+.ws__t { margin: -0.4rem 0 0; padding-right: 2.75rem; font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.12; }
+.ws__p { margin: -0.4rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--ink-2); }
+.ws__f { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 0; padding: 0.7rem 0 0; border-top: 1px solid var(--line); }
+.ws__f dt { font-size: 0.68rem; font-weight: 700; color: var(--ink-3); }
+.ws__f dd { margin: 0.1rem 0 0; font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ws { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ws__s { padding: 0.95rem 0 1rem; border-bottom: 1px solid var(--line); }
+.ws__h { display: flex; align-items: flex-start; gap: 0.7rem; }
+.ws__n { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--mist-2); font-size: 0.72rem; font-weight: 800; color: var(--ink-2); transition: background-color 0.3s ease; }
+.ws__s.is-done .ws__n, .wck.is-done { background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.ws__ht { display: grid; gap: 0.05rem; }
+.ws__kind { font-size: 0.7rem; font-weight: 700; color: var(--ink-3); }
+.ws__ht b { font-size: 0.92rem; }
+.ws__b { display: grid; gap: 0.6rem; margin: 0.65rem 0 0 2.15rem; }
+.ws__q { margin: 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-2); }
+.ws__ans { margin: 0; padding: 0.7rem 0.85rem; border-radius: var(--r-sm); background: var(--green-soft); font-size: 0.82rem; line-height: 1.5; color: var(--ink); }
+.ws__ans b { color: var(--green-ink); }
+.ws__busy { display: grid; gap: 0.4rem; margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
+.ws__bar { display: block; height: 4px; border-radius: 2px; background: var(--mist-2); overflow: hidden; }
+.ws__bar i { display: block; height: 100%; width: 40%; border-radius: 2px; background: var(--ink-3); animation: ws-bar 1.1s ease-in-out infinite; }
+@keyframes ws-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.ws__act { display: flex; gap: 0.5rem; }
+.ws__act .btn-q { text-decoration: none; }
+.ws__to { display: flex; gap: 0.6rem; margin: 0; font-size: 0.8rem; }
+.ws__to span { width: 3.8rem; flex: none; color: var(--ink-3); font-weight: 600; }
+.ws__by { margin: 0; font-size: 0.72rem; font-weight: 700; color: var(--ink-3); }
+.ws__ta { width: 100%; padding: 0.75rem 0.85rem; border: 0; border-radius: var(--r-sm); background: var(--mist); font: inherit; font-size: 0.84rem; line-height: 1.5; color: var(--ink); resize: none; overflow: hidden; box-sizing: border-box; transition: box-shadow 0.2s ease, background-color 0.2s ease; }
+.ws__ta:focus { outline: none; background: #fff; box-shadow: var(--shadow-sm); }
+.ws__sent { margin: 0; padding: 0.7rem 0.85rem; border-radius: var(--r-sm); background: var(--mist); font-size: 0.82rem; line-height: 1.5; color: var(--ink-2); white-space: pre-line; }
+.ws__chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ws__chip { padding: 0.3rem 0.75rem; border: 0; border-radius: 999px; background: var(--mist-2); font: inherit; font-size: 0.74rem; font-weight: 700; color: var(--ink-2); cursor: pointer; transition: background-color 0.2s ease; }
+.ws__chip:hover { background: var(--mist-3); color: var(--ink); }
+.ws__doc { display: grid; gap: 0.3rem; margin: 0; padding: 0.7rem 0.85rem; border-radius: var(--r-sm); background: var(--mist); list-style: none; }
+.ws__ln { font-size: 0.8rem; line-height: 1.45; }
+.ws__ln--struck { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--accent); }
+.ws__ln--added { color: var(--green-ink); font-weight: 600; }
+.ws__ln--flag { color: var(--yellow-ink, var(--bad-ink)); font-weight: 600; }
+.ws__o { display: grid; gap: 0.2rem; }
+.ws__r { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.5rem 0.55rem; border: 0; border-radius: 10px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: background-color 0.2s ease; }
+.ws__r:hover { background: var(--mist); }
+.ws__r.is-on { background: var(--accent-soft); }
+.ws__r > span:last-child { flex: 1; }
+.ws__dot { flex: none; width: 16px; height: 16px; margin-top: 0.1rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mist-3); background: #fff; transition: box-shadow 0.2s ease; }
+.ws__r.is-on .ws__dot { box-shadow: inset 0 0 0 5px var(--accent); }
+.ws__r b { display: block; font-size: 0.82rem; }
+.ws__r small { display: block; margin-top: 0.1rem; font-size: 0.74rem; line-height: 1.4; color: var(--ink-2); }
+.ws__tag { margin-left: 0.3rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--green-soft); color: var(--green-ink); font-size: 0.6rem; font-weight: 800; vertical-align: 0.1em; }
+.ws__r.is-on .ws__tag { background: #fff; }
+.ws__rng { position: relative; display: block; height: 8px; margin-top: 0.45rem; border-radius: 4px; background: var(--mist-2); }
+.ws__rng i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--ink-3); }
+.ws__r.is-on .ws__rng i { background: var(--accent); }
+.ws__rng em { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--accent-ink); }
+.ws__key { display: flex; gap: 1rem; margin: 0; font-size: 0.7rem; color: var(--ink-3); }
+.ws__key span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ws__key .k-band { width: 14px; height: 6px; border-radius: 3px; background: var(--ink-3); }
+.ws__key .k-spec { width: 2px; height: 10px; background: var(--accent-ink); }
+.ws__call { display: grid; gap: 0.6rem; }
+.ws__l { margin: 0; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
+.ws__gate { margin: 0; font-size: 0.8rem; color: var(--yellow-ink, var(--bad-ink)); font-weight: 600; }
+.ws__done { margin: 0; padding: 0.7rem 0.85rem; border-radius: var(--r-sm); background: var(--green-soft); font-size: 0.86rem; font-weight: 600; line-height: 1.45; color: var(--green-ink); }
+.ws__btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* a task's progress where it sits on the page: a small check per step and "N of M steps done" */
+.wprog { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
+.wprog__ck { display: inline-flex; gap: 3px; }
+.wck { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mist-3); transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.wck.is-done { box-shadow: none; background-size: 12px; }
+
+/* where you came from: a cream strip under the top bar, with a way back */
+.from { position: relative; z-index: 4; background: var(--mist, #efe8dd); }
+.from__in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; max-width: var(--max, 76rem); margin: 0 auto; padding: 0.6rem var(--gutter, 1.5rem); }
+.from__k { font-size: 0.78rem; font-weight: 800; color: var(--ink); }
+.from__t { flex: 1; min-width: 14rem; font-size: 0.82rem; line-height: 1.45; color: var(--ink-2); }
+.from .btn-q { background: #fff; text-decoration: none; }
+.from .btn-q:hover { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ws__bar i { animation: none; width: 100%; }
+  .wp__panel, .wp.is-open .wp__panel, body > main { transition: none; }
+}
+.house .btn-q--sm, .btn-q--sm { min-height: 32px; padding: 0.2rem 0.75rem; font-size: 0.75rem; }
+.ws__facts dl { display: grid; gap: 0.45rem; margin: 0; padding: 0.75rem 0.9rem; border-radius: var(--r-sm); background: var(--mist); }
+.ws__facts dl > div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0.6rem; }
+.ws__facts dt { font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
+.ws__facts dd { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--ink-2); }

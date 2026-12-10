@@ -569,3 +569,6 @@ div.step__row { grid-template-columns: auto minmax(0, 1fr) auto; }
   .tc__steps li.is-new .tc__st, .tc__steps li.is-undo .tc__st { animation: none; }
   .wi:hover, .wi.is-on, .decard:hover, .decard.is-on, .ask-q:hover, .stat:hover { transform: none; }
 }
+
+/* a decision is worked in the shared Work panel (work.css); its button says how far along it is */
+.dp__go { display: grid; justify-items: end; gap: 0.35rem; flex: none; }

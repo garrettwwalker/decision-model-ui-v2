@@ -504,6 +504,23 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   Its segmented controls are `.sg` (a cream track and sliding white pill), not `.seg`: app.css's older `.seg` rules gave
   the track a border and styled the pill's span, unseating it. The ranking bars are rounded at both ends (a square start
   read as cut off), and the openings' dollar figures stay black.
+- Work (2026-12-10): decisions across the platform are work done with the agents, not a pick-one choice (the user's call:
+  real decisions need drafting, emails and calls, checks on the floor, and research, and the pages are one product).
+  `assets/js/work.js` + `assets/css/work.css` are shared: `Work.open(task)` slides in a side panel (the page makes room
+  on wide screens and keeps what you clicked in place, a scrim on narrow ones; on the agents page it uses the page's own
+  drawer through `Work.host()`), with numbered steps of kinds research, doc (markup: struck, added, flagged, and a fix),
+  check and approval (an editable message to a named person, who replies), email (an agent's draft, editable, with
+  rewrite chips), choose, and link (elsewhere on Penumbra), then "Your call", whose go-ahead stays disabled until the needed
+  steps are done. Step states persist in localStorage (`daybreak.work`). `assets/js/work-tasks.js` (`WorkTasks(id)`)
+  holds tasks shared across pages under one id: the brief's three decisions (`resin-bridge`, `kf-book`, `war-cover`; the
+  last two are also the agents queue's q-booking and q-cover, so a decision made in the brief leaves that queue) and the
+  memo's four options (`memo-*`). Where they live: the brief's decisions ("Work on it" with a step count; the old Details
+  facts move into the panel; Assign or Approve is the call), the memo's Our Options ("Work on it", then "Send to
+  workflows"), workflows' Waiting for You (`DW` in team.js; Commit, or past the limit an email to the boss drafted by
+  Totality and "Send for approval"), the agents page's Waiting for You tab (`QW`, `workQ()` in agents.js; Approve or Sign
+  off, Decline), and Agents at Work's asks. Link steps add `?from=` (a step's `from` beginning ":" is appended to the
+  page's), and `Work.arrive(notes)` on the page you land on shows a cream strip under the top bar: "From [page]", a line
+  on why you're here, and "Back to [page]" (the system map: brief, memo, workflows, agents, and ask link to one another).
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

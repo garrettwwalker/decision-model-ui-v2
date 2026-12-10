@@ -13,6 +13,72 @@
   var WORK = [1, 1, 1, 1, 0, 0, 1]; // Saturday and Sunday off, unless a task lands there
   var NOW = 7 + 10 / 60; // 07:10 on day 0
   var LIMIT = 25; // $k a manager can commit without the boss's approval
+  /* ---------- the work behind each decision, done with the agents in the shared Work panel (work.js) ---------- */
+  var DW = {
+    "kf-slots": [
+      { kind: "research", need: true, agent: "Booking agent", title: "Check who else wants the berths", q: "Is anyone else bidding for Khor Fakkan berths this week?",
+        result: "Two Gulf shippers asked about slots yesterday. The port is 70% booked and expects to be full by Wednesday night." },
+      { kind: "link", title: "See the decision in the brief", note: "This is the COO’s diversion decision, assigned to Tomas this morning.", href: "briefing.html#waiting", from: "workflows", go: "Open the brief" }],
+    "yard": [
+      { kind: "check", need: true, title: "Check the DC can take the boxes", to: "Rashid Al Mansoori, shift supervisor", first: "Rashid",
+        msg: "Rashid, can the Dubai DC take the 90 fast-moving boxes tomorrow without overtime?", reply: "Yes, if they arrive before 14:00. After that the DC needs a second shift." }],
+    "nights": [
+      { kind: "check", need: true, title: "Find a second certified operator", to: "Nadia Haddad, shift supervisor", first: "Nadia",
+        msg: "Nadia, could someone certified from the day pool cover Saturday night with Aisha? Three vessels bunch up and Tariq is on leave.", reply: "Karim from days is certified and has agreed to six hours on Saturday night." }],
+    "surcharge": [
+      { kind: "approval", label: "Treasury", need: true, title: "Ask Treasury whether the cover overlaps", to: "Hanne Sørli, Group Treasurer", first: "Hanne",
+        msg: "Hanne, the AE7 carrier wants $180 a box for war risk this week. Does the Gulf cover you’re binding today already insure AE7’s cargo?",
+        reply: "It does from October 8, and AE7 calls Jebel Ali on the 9th, so the cover names it. Don’t pay the surcharge twice." },
+      { kind: "link", title: "See the war-risk cover", note: "Treasury’s cover is one of the brief’s three decisions this morning.", href: "briefing.html#waiting", from: "workflows", go: "Open the brief" }],
+    "offspec": [
+      { kind: "research", need: true, agent: "QA agent", title: "Check how a lot like this ran before", q: "How did the last resin lot with a high melt index run on Line 3?",
+        result: "A lot at the same melt index ran on Line 3 in May with scrap at 1.1%, inside the dryer drum limit of 2%." },
+      { kind: "link", title: "See the second resin source", note: "AP-340 from Izmir is on trial on Cell 4 this morning, live on Agents at Work.", href: "agents.html#work", from: "workflows", go: "Open Agents at Work" }],
+    "saturday": [
+      { kind: "check", need: true, title: "Check Line 2 can be staffed", to: "Zeynep Kaya, Line 2 supervisor", first: "Zeynep",
+        msg: "Zeynep, could you staff Line 2 on Saturday to build dishwasher stock ahead of the October 20 union vote?", reply: "Yes. Eleven of my fourteen operators have said yes to Saturday overtime." },
+      { kind: "check", label: "Labor relations", need: false, title: "Check how the union would read it", to: "Burak Aydın, labor relations", first: "Burak",
+        msg: "Burak, would Saturday overtime on Line 2 this close to the vote look like strike-breaking to the union?", reply: "Not if it’s voluntary and framed as the Gulf supply problem, which it is. I’ll tell the shop stewards first." },
+      { kind: "link", title: "Ask what a strike would cost", note: "The Totality engine can price a strike at Gebze against the stock you’d bank.", href: "ask.html?q=" + encodeURIComponent("What would a two-week strike at Gebze cost us?"), from: "workflows", go: "Ask the Totality engine" }],
+    "maint": [
+      { kind: "check", need: true, title: "Check the crew can move", to: "Derya Polat, maintenance planner", first: "Derya",
+        msg: "Derya, can Line 1’s maintenance crew move from Friday to Thursday, October 15?", reply: "Yes. The crew is free on the 15th, and the parts are already on site." }],
+    "warn": [
+      { kind: "email", need: true, agent: "Customer letters", title: "Draft the call’s talking points", to: "Omar Farouk, key account manager, Al Noor", subject: "Al Noor call: delivery plan",
+        body: "Omar,\n\nTalking points for the Al Noor call:\n1. Two carriers have cancelled Thursday calls at Jebel Ali; we’re diverting four sailings through Khor Fakkan.\n2. That adds about a day and a half to Middle East deliveries, well inside their 7-day penalty window.\n3. We’ll hold their promotion stock at the Dubai DC and confirm dates every Monday.\n\nLayla",
+        variants: { Shorter: "Omar, for Al Noor: four sailings move through Khor Fakkan, adding about a day and a half, inside their 7-day window. Promotion stock held at the Dubai DC; dates every Monday. Layla" } },
+      { kind: "link", title: "See where the delay comes from", note: "The diversion is the brief’s second decision this morning.", href: "briefing.html#waiting", from: "workflows", go: "Open the brief" }],
+    "discount": [
+      { kind: "research", need: true, agent: "Order desk agent", title: "Check who would take the stock", q: "Which accounts are likely to take the slow fridge SKUs at 3% off?",
+        result: "Al Noor and Gulf Home ordered the same SKUs at 4% off in March; together they’d take about 230 of the 260 pallets." }],
+    "ramadan": [
+      { kind: "check", need: true, title: "Check trade marketing can move", to: "Dana Khoury, trade marketing", first: "Dana",
+        msg: "Dana, could the Ramadan promotion plan be ready two weeks earlier, so retailers can commit volumes this month?", reply: "Yes, if I can have Yusuf’s channel forecast by Friday." }]
+  };
+  var WTK = {};
+  function workFor(st, d, dd) {
+    var key = pid + ":" + d.id;
+    var t = WTK[key] || (WTK[key] = Work.state({ id: "team-" + key, title: d.q, steps: (DW[d.id] || []).map(function (s) { return Object.assign({}, s); }) }));
+    var sel = st.choice[d.id] != null ? st.choice[d.id] : d.pick, o = d.opts[sel], over = o.cost >= LIMIT;
+    t.kicker = "For " + dd.short + ", decide by " + dayLow(d.due[0], d.due[1]);
+    t.text = d.context; t.from = "workflows";
+    t.figs = [["Option", o.t], ["Cost", o.cost ? kmoney(o.cost) : "$0"]];
+    t.steps = t.steps.filter(function (s) { return !s.boss; });
+    if (over) t.steps.push({ kind: "email", boss: true, need: true, agent: "Totality", title: "Ask " + P.boss.first + " to approve it", to: P.boss.name + ", " + P.boss.role,
+      subject: "Approval: " + o.t.toLowerCase(), text: P.boss.first + ",\n\n" + d.q + " I’d like to go with “" + o.t + "” at " + kmoney(o.cost) + ", over my " + kmoney(LIMIT) + " limit. " + d.why + "\n\n" + P.first,
+      body: "" });
+    t.opts = [{ label: over ? "Send for approval" : "Commit", verb: over ? "send it" : "commit" }, { label: "Not now", free: true }];
+    t.onDecide = function (k) {
+      if (k !== 0) return;
+      var s2 = st.choice[d.id] != null ? st.choice[d.id] : d.pick;
+      if (d.opts[s2].cost >= LIMIT) { st.pending[d.id] = s2; DB.toast("Sent to " + P.boss.name + " for approval."); }
+      else { applyOpt(st, d, s2); DB.toast("Committed. The plan has been updated."); }
+      changed();
+    };
+    t.onChange = function () { var pr = document.querySelector(".dp__top .wprog"); if (pr) pr.textContent = progText(t); };
+    return t;
+  }
+  function progText(t) { return Work.label(t); }
   var REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // people: [id, name, role, shift, place, routine hours, cap, certified for, off (days and why), backup]
@@ -742,11 +808,12 @@
       tw.appendChild(res);
     }
     top.appendChild(tw);
-    if (s === "open") top.appendChild(button(o.cost >= LIMIT ? "Send to " + P.boss.first + " for approval" : "Commit: " + o.t, "btn btn--primary btn--sm", function () {
-      if (o.cost >= LIMIT) { st.pending[d.id] = sel; DB.toast("Sent to " + P.boss.name + " for approval."); }
-      else { applyOpt(st, d, sel); DB.toast("Committed. The plan has been updated."); }
-      changed();
-    }));
+    if (s === "open") {
+      var wt = workFor(st, d, dd), wg = el("div", "dp__go");
+      wg.appendChild(button("Work on it", "btn btn--primary btn--sm", function () { Work.open(workFor(st, d, dd)); }));
+      wg.appendChild(el("span", "wprog", progText(wt)));
+      top.appendChild(wg);
+    }
     else top.appendChild(button(s === "made" ? "Reopen" : "Withdraw", "btn-q", function () { if (s === "made") undoOpt(st, d); else delete st.pending[d.id]; changed(); }));
     box.appendChild(top); parts.push(top);
 
@@ -1595,5 +1662,14 @@
   // figures count in and bars grow the first time each section scrolls into view; later redraws stay put
   CountIn(".rides__v, .odds__p");
   Reveal("#bottom-line, #plan, #team, #watch", 0.15);
-  if (dir) setTimeout(function () { flash("dir-" + dir[1]); DB.toast("From this morning’s brief: " + P.first + "’s part of the plan."); }, 350);
+  var came = window.Work && Work.arrive({
+    "agents:a17": "Order A17 is moving from Cell 4 to Cell 6 so Cell 4 can trial AP-340, a second resin source. Here is Elif’s plan for the week.",
+    "agents:deal": "A second resin source, AP-340 from Izmir, is being signed next to the Singapore bridge-buy in Elif’s plan.",
+    "brief:bridge": "The bridge-buy you’re assigning to Aylin sets Elif’s line plan for the next three weeks.",
+    "brief:divert": "The diversion you’re assigning to Tomas lands on Farah’s team: the bookings, the customs filings, and the trucks.",
+    "agents-queue:divert": "Booking the four Khor Fakkan slots lands on Farah’s team: the customs filings, the night gate shift, and the trucks.",
+    "memo:resin": "Option 1 in the memo builds on this bridge-buy in Elif’s plan.",
+    "memo:vet": "Swapping the two exposed feeders lands on Farah’s port team."
+  });
+  if (dir) setTimeout(function () { flash("dir-" + dir[1]); if (!came) DB.toast("From this morning’s brief: " + P.first + "’s part of the plan."); }, 350);
 })();
