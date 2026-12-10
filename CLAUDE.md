@@ -534,6 +534,15 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   off, Decline), and Agents at Work's asks. Link steps add `?from=` (a step's `from` beginning ":" is appended to the
   page's), and `Work.arrive(notes)` on the page you land on shows a cream strip under the top bar: "From [page]", a line
   on why you're here, and "Back to [page]" (the system map: brief, memo, workflows, agents, and ask link to one another).
+- Fewer pills (2026-12-10, an experiment at the user's request; pills read as vibe-coded): `assets/css/plain.css`, linked
+  last on the brief, memo, workflows, agents, ask, the report, and the tracker, turns pills that repeat down a list, wrap a
+  figure, or sit over a title as a label into plain small bold type in the pill's ink (the brief's due dates, losses-table
+  money, "Today's lead", gray swans; confidence labels; the memo's stakeholder leans, Watch For, first signs, What's
+  Changed, signposts, assumptions, rivals; workflows' on-time figures, decision due dates, "Totality suggests", effect
+  chips, handoffs; the agents page's statuses, feed kinds, and report effects; the tracker's stages, tags, stances, and
+  newsroom kinds; the work panel's effects). The one-off pills the user asked for (the brief's outlined "+3% overnight",
+  the memo's solid "+3% this week") and every sliding selection pill stay. `?pills=1` on any page brings the old pills
+  back for the session (nav.js sets `html.pills`), `?pills=0` clears it.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`
