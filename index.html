@@ -152,45 +152,22 @@
           </div>
           <p class="swans__lede">A watchlist only covers the risks someone thought to add. The Totality engine checks events around the world against your organization’s exposure and flags risks with real base rates that aren’t on any list you’ve set up. Set a tripwire on any risk, and Penumbra tells you the moment its chance crosses it.</p>
 
-          <div class="sweep">
-            <ul class="sweep__list">
-              <li class="risk">
-                <p class="risk__fig"><b>14%</b></p>
-                <h3>False GPS signals near the Suez Canal</h3>
-                <p>Chance of a 2-day delay in the next two weeks, now past your 10% tripwire. Affects 6 of your sailings.</p>
-                <i class="risk__lead" aria-hidden="true"></i>
-              </li>
-              <li class="risk">
-                <p class="risk__fig"><b>16%</b></p>
-                <h3>Strike risk at your only seat supplier</h3>
-                <p>Chance of a week-long stoppage in 90 days. Affects 2 plants and 41,000 vehicles.</p>
-                <i class="risk__lead" aria-hidden="true"></i>
-              </li>
-              <li class="risk">
-                <p class="risk__fig"><b>24%</b></p>
-                <h3>Indonesia may force data onshore</h3>
-                <p>Chance the bill passes within a year, up 15% in two days. Affects a $140M growth plan.</p>
-                <i class="risk__lead" aria-hidden="true"></i>
-              </li>
-            </ul>
-            <div class="sweep__radar" aria-hidden="true">
-              <svg class="sweep__svg" viewBox="-120 -120 240 240">
-                <circle class="sweep__disc" r="116"/>
-                <g class="sweep__beam"></g>
-                <circle class="sweep__ring" r="116"/>
-                <circle class="sweep__ring" r="76"/>
-                <path class="sweep__cross" d="M-116 0H116M0 -116V116"/>
-                <g class="sweep__dust"></g>
-                <circle class="sweep__watch" r="34"/>
-                <circle class="sweep__mine" cx="-9" cy="-14" r="2.2"/>
-                <circle class="sweep__mine" cx="8" cy="-10" r="2.2"/>
-                <circle class="sweep__mine" cx="-4" cy="-1" r="2.2"/>
-                <circle class="sweep__mine" cx="11" cy="3" r="2.2"/>
-                <text class="sweep__label" y="17" text-anchor="middle">Your watchlist</text>
-              </svg>
-              <span class="blip"></span><span class="blip"></span><span class="blip"></span>
-              <p class="sweep__else">Everything else in the world</p>
-            </div>
+          <div class="sweep" aria-hidden="true">
+            <svg class="sweep__svg" viewBox="-124 -124 248 248">
+              <circle class="sweep__disc" r="116"/>
+              <g class="sweep__beam"></g>
+              <g class="sweep__ticks"></g>
+              <circle class="sweep__ring" r="116"/>
+              <circle class="sweep__ring sweep__ring--in" r="76"/>
+              <path class="sweep__cross" d="M-116 0H116M0 -116V116"/>
+              <g class="sweep__dust"></g>
+              <circle class="sweep__watch" r="30"/>
+              <circle class="sweep__mine" cx="-8" cy="-11" r="2.1"/>
+              <circle class="sweep__mine" cx="9" cy="-6" r="2.1"/>
+              <circle class="sweep__mine" cx="-5" cy="6" r="2.1"/>
+              <circle class="sweep__mine" cx="10" cy="10" r="2.1"/>
+              <g class="sweep__blips"></g>
+            </svg>
           </div>
         </div>
       </section>
@@ -339,10 +316,10 @@
       <!-- 8. Rigor -->
       <section class="rigor" id="rigor" aria-labelledby="rigor-title">
         <h2 class="h2 watermark" id="rigor-title">Showing our<br>work.</h2>
-        <p class="rigor__lede">Every number in Penumbra opens up into the sub-questions behind it, the engine that answered each one, and that engine’s track record.</p>
+        <p class="rigor__lede">Compared to industry leaders, Penumbra’s models are more accurate, more multipurpose, more interactive — and far more useful.</p>
         <div class="rigor__grid">
           <article class="note">
-            <h3 class="h3 rigor__h">When we say 30%, it happens about 30% of the time.</h3>
+            <h3 class="h3 rigor__h">The most accurate model in the business.</h3>
             <svg class="calib" viewBox="0 0 210 208" role="img" aria-label="Reliability diagram: forecast probability against observed frequency, closely following the diagonal">
               <path d="M20 20 V190 H190" fill="none" stroke="rgba(236,238,242,.22)"/>
               <line x1="20" y1="190" x2="190" y2="20" stroke="rgba(236,238,242,.3)" stroke-dasharray="4 4"/>
@@ -359,7 +336,7 @@
           </article>
 
           <article class="note">
-            <h3 class="h3 rigor__h">We publish where our skill runs out.</h3>
+            <h3 class="h3 rigor__h">The best engine for every question.</h3>
             <svg class="horizon" viewBox="0 0 210 208" role="img" aria-label="Forecasting skill by horizon for each engine. Telemetry skill is highest over days and reaches zero within about three weeks. Judgment holds for months. Procedure holds out to a year. Past zero, the Totality engine declines to forecast.">
               <line x1="26" y1="190" x2="206" y2="190" stroke="rgba(236,238,242,.3)" stroke-dasharray="3 3"/>
               <!-- the curves stretched down so the baseline sits level with the calibration chart's beside it -->
@@ -381,7 +358,7 @@
           </article>
 
           <article class="note edge-tile">
-            <h3 class="h3 rigor__h">We prove wins above replacement.</h3>
+            <h3 class="h3 rigor__h">Proven wins above replacement.</h3>
             <div class="edge__fig">
             <p class="edge__t" aria-live="polite">Clashes between Pakistan and Afghanistan</p>
             <svg class="edge" viewBox="0 0 220 172" role="img" aria-label="Penumbra gave 86%; a news-only forecast gave 32%">

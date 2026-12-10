@@ -539,46 +539,36 @@ main, .footer { position: relative; z-index: 2; }
 .swans__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; }
 .swans__lede { max-width: 36rem; margin: 2rem 0 3rem 0.15rem; font-size: 1.1rem; color: var(--moon-2); }
 .swans__lede .w.on { color: var(--moon-2); }
-/* the seed deck's slide 6: the risks on the left, each figure running a dotted leader to its blip on a radar of
-   everything outside your watchlist. landing.js places the blips level with their figures, turns the beam, and lights
-   each blip and speck of dust as it passes (still under reduced motion). */
-.sweep { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); gap: 3rem clamp(2rem, 4vw, 4rem); align-items: center; }
-.sweep__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; max-width: 24rem; }
-.risk { position: relative; display: grid; gap: 0.3rem; }
-.risk__fig { margin: 0; }
-.risk__fig b { display: inline-block; font-size: clamp(2.2rem, 3.4vw, 2.8rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--a-pink); font-variant-numeric: tabular-nums; }
-.risk h3 { margin: 0.2rem 0 0; font-size: 1.2rem; line-height: 1.2; letter-spacing: -0.02em; }
-.risk p:last-of-type { margin: 0; font-size: 0.92rem; color: var(--moon-2); }
-.risk .w.on { color: inherit; }
-.risk__lead { /* a dotted rule from the figure to its blip; landing.js sets where it starts and how far it runs */
-  position: absolute; left: 0; top: 0; width: 0; height: 2px; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 122, 170, 0.6) 0.9px, transparent 1.3px) 0 50% / 6px 2px repeat-x;
-}
-.sweep__radar { position: relative; width: calc(100% - 7.5rem); }
+/* the radar, from the seed deck's slide 6 but with no text: the heading and lede on the left, a radar of everything
+   outside your watchlist on the right, over the nebula's brightest part (landing.js gathers the cloud behind it). An
+   amber beam turns once every 9 s; three pink blips, risks off your watchlist, flare and ripple as it passes, and the
+   specks of dust brighten. Still under reduced motion. */
+.swans__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(2rem, 6vw, 6rem); } /* the text block centred against the radar */
+.swans__head { grid-column: 1; grid-row: 2; }
+.swans__inner .swans__lede { grid-column: 1; grid-row: 3; margin-bottom: 0; }
+.sweep { grid-column: 2; grid-row: 1 / -1; align-self: center; width: 100%; }
 .sweep__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.sweep__disc { fill: rgba(7, 8, 11, 0.8); }
-.sweep__ring { fill: none; stroke: rgba(236, 238, 242, 0.14); stroke-width: 0.6; }
+.sweep__disc { fill: rgba(5, 6, 9, 0.42); } /* tinted glass: the nebula shows through */
+.sweep__ring { fill: none; stroke: rgba(236, 238, 242, 0.22); stroke-width: 0.7; }
+.sweep__ring--in { stroke: rgba(236, 238, 242, 0.12); stroke-width: 0.5; }
 .sweep__cross { stroke: rgba(236, 238, 242, 0.08); stroke-width: 0.5; }
+.sweep__ticks line { stroke: rgba(236, 238, 242, 0.28); stroke-width: 0.6; }
+.sweep__ticks line.is-major { stroke: rgba(236, 238, 242, 0.5); stroke-width: 0.8; }
 .sweep__beam path { fill: var(--a-amber); }
-.sweep__dust circle { fill: #c9ccd3; }
-.sweep__watch { fill: rgba(255, 170, 64, 0.1); stroke: var(--a-amber); stroke-width: 0.8; }
+.sweep__beam line { stroke: #ffd9a0; stroke-width: 0.9; stroke-linecap: round; opacity: 0.75; }
+.sweep__dust circle { fill: #d4d6dc; }
+.sweep__watch { fill: rgba(255, 170, 64, 0.12); stroke: var(--a-amber); stroke-width: 0.8; }
 .sweep__mine { fill: var(--a-amber); }
-.sweep__label { font-size: 6.2px; font-weight: 700; fill: var(--a-amber); }
-.blip { /* a pink return: a bright core in a soft halo that flares as the beam passes (--f, 0 to 1) */
-  --f: 0; position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
-  background: #ffd1e1; box-shadow: 0 0 0 calc(5px + var(--f) * 4px) rgba(255, 122, 170, calc(0.22 + var(--f) * 0.25)), 0 0 calc(10px + var(--f) * 18px) rgba(255, 122, 170, calc(0.45 + var(--f) * 0.4));
-  scale: calc(1 + var(--f) * 0.25);
-}
-.sweep__else { position: absolute; left: calc(100% + 1.25rem); top: 50%; translate: 0 -50%; width: 6.5rem; margin: 0; font-size: 0.8rem; line-height: 1.35; color: var(--moon-3); }
+/* a blip: a bright core in a soft halo that flares as the beam passes (--f, 1 just after it, fading to 0), and a
+   ring that spreads out from it as it fades */
+.blip { --f: 0; }
+.blip__halo { fill: rgba(255, 122, 170, 0.28); transform-box: fill-box; transform-origin: center; scale: calc(1 + var(--f) * 0.6); opacity: calc(0.55 + var(--f) * 0.45); }
+.blip__core { fill: #ffd1e1; filter: drop-shadow(0 0 3px rgba(255, 122, 170, 0.9)); }
+.blip__ring { fill: none; stroke: var(--a-pink); stroke-width: 0.7; transform-box: fill-box; transform-origin: center; scale: calc(1 + (1 - var(--f)) * 4.5); opacity: calc(var(--f) * var(--f) * 0.8); }
 @media (max-width: 860px) {
-  .sweep { grid-template-columns: minmax(0, 1fr); }
-  .sweep__radar { order: -1; width: min(100% - 7.5rem, 22rem); }
-  .sweep__list { max-width: 34rem; }
-  .risk__lead { display: none; }
-}
-@media (max-width: 480px) {
-  .sweep__radar { width: 100%; }
-  .sweep__else { position: static; translate: none; width: auto; margin-top: 0.75rem; text-align: center; }
+  .swans__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .swans__head, .swans__inner .swans__lede { grid-row: auto; }
+  .sweep { grid-column: 1; grid-row: auto; width: min(100%, 22rem); margin: 3rem auto 0; }
 }
 
 /* ---------- Assets: node-link model ---------- */

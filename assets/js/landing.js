@@ -146,7 +146,7 @@
   var day = document.querySelector(".day");
   var BLOCKS = "p, h2, h3, li, dt, dd, label";
   var UNITS = ".chip";                       // inline widgets revealed whole, like a word
-  var TILES = ".spk, .note, .lune, .swan, .risk, .contact__form, .split__q, .part, .split__fused"; // revealed whole, text included
+  var TILES = ".spk, .note, .lune, .swan, .sweep, .contact__form, .split__q, .part, .split__fused"; // revealed whole, text included
   var reads = [], tiles = [];
 
   function splitWords(root, units) {
@@ -464,77 +464,63 @@
       requestAnimationFrame(frame);
     }
   }
-  /* ---------- Gray swans radar (the seed deck's slide 6) ----------
-     Each risk's blip sits level with its figure, on a ring outside the watchlist, and a dotted leader runs from the
-     figure to it. A beam turns once every 9 s; the blips and the specks of dust flare as it passes and fade behind it. */
+  /* ---------- Gray swans radar (after the seed deck's slide 6, with no text) ----------
+     Rim ticks, a beam that turns once every 9 s with a fading tail, specks of dust, and three blips, risks off your
+     watchlist, that flare and send out a ring as the beam passes. Runs only while in view; still under reduced motion. */
   var sweep = document.querySelector(".sweep");
   if (sweep) {
     var NS = "http://www.w3.org/2000/svg", RAD = Math.PI / 180;
-    var svg = sweep.querySelector(".sweep__svg"), radar = sweep.querySelector(".sweep__radar");
-    var risks = Array.prototype.slice.call(sweep.querySelectorAll(".risk"));
-    var blips = Array.prototype.slice.call(sweep.querySelectorAll(".blip")).map(function (el) { return { el: el, a: 0 }; });
+    var svg = sweep.querySelector(".sweep__svg");
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var beam = svg.querySelector(".sweep__beam"), TRAIL = 48, SLICES = 12;
-    for (var k = 0; k < SLICES; k++) { // the beam's fading tail, behind its leading edge at 0°
+    var mk = function (tag, attrs, parent) {
+      var e = document.createElementNS(NS, tag);
+      for (var key in attrs) e.setAttribute(key, attrs[key]);
+      parent.appendChild(e); return e;
+    };
+    var ticks = svg.querySelector(".sweep__ticks");
+    for (var td = 0; td < 360; td += 5) { // every 5°, longer every 30°
+      var major = td % 30 === 0, r0 = major ? 109 : 112.5, ca = Math.cos(td * RAD), sa = Math.sin(td * RAD);
+      mk("line", { x1: (r0 * ca).toFixed(2), y1: (r0 * sa).toFixed(2), x2: (116 * ca).toFixed(2), y2: (116 * sa).toFixed(2), "class": major ? "is-major" : "" }, ticks);
+    }
+    var beam = svg.querySelector(".sweep__beam"), TRAIL = 56, SLICES = 14;
+    for (var k = 0; k < SLICES; k++) { // the tail, behind the leading edge at 0°
       var a0 = -TRAIL * (k + 1) / SLICES * RAD, a1 = -TRAIL * k / SLICES * RAD + 0.002;
-      var w = document.createElementNS(NS, "path");
-      w.setAttribute("d", "M0 0L" + (116 * Math.cos(a0)).toFixed(2) + " " + (116 * Math.sin(a0)).toFixed(2) + "A116 116 0 0 1 " + (116 * Math.cos(a1)).toFixed(2) + " " + (116 * Math.sin(a1)).toFixed(2) + "Z");
-      w.style.opacity = (0.3 * Math.pow(1 - k / SLICES, 1.6)).toFixed(3);
-      beam.appendChild(w);
+      mk("path", { d: "M0 0L" + (116 * Math.cos(a0)).toFixed(2) + " " + (116 * Math.sin(a0)).toFixed(2) + "A116 116 0 0 1 " + (116 * Math.cos(a1)).toFixed(2) + " " + (116 * Math.sin(a1)).toFixed(2) + "Z" }, beam)
+        .style.opacity = (0.32 * Math.pow(1 - k / SLICES, 1.7)).toFixed(3);
     }
+    mk("line", { x1: 0, y1: 0, x2: 116, y2: 0 }, beam); // the leading edge
     var dustG = svg.querySelector(".sweep__dust"), dust = [], drnd = DB_rng(41);
-    for (var d = 0; d < 54; d++) { // faint specks between the watchlist and the rim
-      var r = 40 + Math.sqrt(drnd()) * 74, th = drnd() * 360;
-      var c = document.createElementNS(NS, "circle");
-      c.setAttribute("cx", (r * Math.cos(th * RAD)).toFixed(1)); c.setAttribute("cy", (r * Math.sin(th * RAD)).toFixed(1));
-      c.setAttribute("r", (0.7 + drnd() * 0.7).toFixed(2));
-      dustG.appendChild(c);
-      dust.push({ el: c, a: th, base: 0.18 + drnd() * 0.22 });
+    for (var d = 0; d < 64; d++) { // specks between the watchlist and the rim
+      var r = 36 + Math.sqrt(drnd()) * 76, th = drnd() * 360;
+      var c = mk("circle", { cx: (r * Math.cos(th * RAD)).toFixed(1), cy: (r * Math.sin(th * RAD)).toFixed(1), r: (0.6 + drnd() * 0.7).toFixed(2) }, dustG);
+      dust.push({ el: c, a: th, base: 0.16 + drnd() * 0.22 });
     }
-    var RINGS = [104, 90, 104], FIXED = [212, 180, 148]; // each blip's radius; its angle when the list sits under the radar
-    var place = function () {
-      var S = radar.offsetWidth; if (!S) return;
-      var k = S / 240, side = getComputedStyle(risks[0].querySelector(".risk__lead")).display !== "none";
-      risks.forEach(function (li, i) {
-        var R = RINGS[i] * k, ang = FIXED[i];
-        if (side) { // level with the figure: where that height meets the blip's ring on the radar's left
-          var b = li.querySelector(".risk__fig b");
-          var y = li.offsetTop + b.offsetTop + b.offsetHeight / 2 - (radar.offsetTop + S / 2);
-          var dy = Math.max(-R * 0.94, Math.min(R * 0.94, y));
-          ang = 180 - Math.asin(dy / R) / RAD;
-        }
-        var bx = S / 2 + R * Math.cos(ang * RAD), by = S / 2 + R * Math.sin(ang * RAD);
-        blips[i].a = ((ang % 360) + 360) % 360;
-        blips[i].el.style.left = bx + "px"; blips[i].el.style.top = by + "px";
-        if (side) {
-          var lead = li.querySelector(".risk__lead"), fb = li.querySelector(".risk__fig b");
-          var x0 = fb.offsetLeft + fb.offsetWidth + 12, yy = fb.offsetTop + fb.offsetHeight / 2;
-          lead.style.left = x0 + "px"; lead.style.top = (yy - 1) + "px";
-          lead.style.width = Math.max(0, radar.offsetLeft + bx - 14 - (li.offsetLeft + x0)) + "px";
-        }
-      });
+    var blipG = svg.querySelector(".sweep__blips"), blips = [];
+    [[208, 98], [158, 84], [312, 92]].forEach(function (p) { // [angle, radius]: off the watchlist, out toward the rim
+      var x = (p[1] * Math.cos(p[0] * RAD)).toFixed(1), y = (p[1] * Math.sin(p[0] * RAD)).toFixed(1);
+      var g = mk("g", { "class": "blip" }, blipG);
+      mk("circle", { "class": "blip__ring", cx: x, cy: y, r: 4 }, g);
+      mk("circle", { "class": "blip__halo", cx: x, cy: y, r: 6.5 }, g);
+      mk("circle", { "class": "blip__core", cx: x, cy: y, r: 2.8 }, g);
+      blips.push({ el: g, a: p[0] });
+    });
+    var beamLit = function (beamA) { // how lit something at angle a is: 1 as the beam's edge passes, fading behind it
+      return function (a) { var gap = ((beamA - a) % 360 + 360) % 360; return Math.exp(-gap / 75); };
     };
-    place();
-    if (window.ResizeObserver) new ResizeObserver(place).observe(sweep); else window.addEventListener("resize", place);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-    var beamLit = function (beamA) { // how lit something at angle a is, just after the beam's edge passes it
-      return function (a) { var g = ((beamA - a) % 360 + 360) % 360; return Math.exp(-g / 70); };
-    };
-    var paint = function (beamA) {
+    var paintSweep = function (beamA) {
       beam.setAttribute("transform", "rotate(" + beamA.toFixed(2) + ")");
       var lit = beamLit(beamA);
       blips.forEach(function (b) { b.el.style.setProperty("--f", lit(b.a).toFixed(3)); });
       dust.forEach(function (s) { s.el.style.opacity = (s.base + 0.5 * lit(s.a)).toFixed(3); });
     };
-    if (still) paint(-30); // the beam resting up and to the right, as on the slide
-    else {
+    paintSweep(-25);
+    if (!still) {
       var seen = false, lastS = 0;
       var spin = function (t) {
-        if (seen && !document.hidden && t - lastS > 33) { lastS = t; paint((t / 9000 * 360) % 360); }
+        if (seen && !document.hidden && t - lastS > 33) { lastS = t; paintSweep((t / 9000 * 360) % 360); }
         requestAnimationFrame(spin);
       };
-      paint(-30);
-      if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(radar);
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(sweep);
       else seen = true;
       requestAnimationFrame(spin);
     }
@@ -672,7 +658,7 @@
     // DEPTH px), so its fade is redrawn against its current offset to stay put on the box, as the mask did.
     var FADE = box.classList.contains("nebula--close")
       ? [[0, 0], [0.07, 0.05], [0.15, 0.2], [0.23, 0.48], [0.31, 0.76], [0.38, 0.93], [0.44, 1], [0.54, 1], [0.76, 0.3], [0.92, 0], [1, 0]]
-      : [[0, 0], [0.06, 0.06], [0.13, 0.22], [0.2, 0.5], [0.27, 0.78], [0.33, 0.94], [0.38, 1], [0.7, 1], [0.84, 0.6], [1, 0]];
+      : [[0, 0], [0.04, 0.08], [0.09, 0.3], [0.14, 0.62], [0.19, 0.88], [0.24, 1], [0.8, 1], [0.9, 0.5], [1, 0]]; // full from a quarter of the way down, so the cloud backs the whole radar
     var nb = 0; // the band's scroll depth, as --nb
     gasA._k = 40; gasB._k = 60; dust._k = 80; specks._k = 120; // px of slide per unit of --nb, as in landing.css
     function fadeAt(f) { // f: 0 at the box's top, 1 at its bottom
@@ -727,10 +713,22 @@
       var nA = makeNoise(11 + seed), nB = makeNoise(23 + seed), nC = makeNoise(37 + seed), nD = makeNoise(53 + seed);
       var W = 300, H = Math.max(60, Math.round(W * aspect));
       var steps = [];
+      // the gray swans' cloud gathers behind the radar, so it never sits on bare black: near() is 1 under the radar
+      // and falls to 0 a little past its rim, in the noise's units (the canvas spans -10% to 110% of the box)
+      var near = function () { return 0; }, focus = box.parentElement.querySelector(".sweep");
+      if (focus) {
+        var fb = focus.getBoundingClientRect();
+        var FX = (fb.left + fb.width / 2 - b.left + 0.1 * b.width) / (1.2 * b.width) * 3.4;
+        var FY = (fb.top + fb.height / 2 - b.top + 0.1 * b.height) / (1.2 * b.width) * 3.4;
+        var FR = fb.width / 2 / (1.2 * b.width) * 3.4;
+        near = function (x, y) { var dx = x - FX, dy = y - FY; return 1 - band(Math.sqrt(dx * dx + dy * dy), FR * 0.7, FR * 2); };
+      }
       var gasAt = function (t) { return function (x, y) {
-        var open = band(fbm(nB, x * 0.35, y * 0.35, 2), 0.3, 0.6);         // where the cloud is at all
+        var nr = near(x, y);
+        var open = Math.max(band(fbm(nB, x * 0.35, y * 0.35, 2), 0.3, 0.6), nr); // where the cloud is at all
         var w = warped(nA, x, y, t);
         var dens = band(w, 0.4, 0.76); dens = dens * dens * open + band(w, 0.3, 0.7) * 0.22 * (0.4 + 0.6 * open); // body + faint haze
+        dens = Math.max(dens, nr * 0.42 * (0.45 + 0.55 * band(w, 0.22, 0.62)));     // no bare holes behind the radar
         var col = ramp(WARM, (fbm(nC, x * 0.6, y * 0.6, 3) - 0.3) / 0.4);
         var hot = clamp((dens - 0.6) / 0.4, 0, 1) * 0.55;                  // hot cores go toward white
         return [lerp(col[0], 255, hot), lerp(col[1], 245, hot), lerp(col[2], 250, hot), 255 * Math.min(1, dens * 1.1)];
@@ -744,7 +742,7 @@
       var DW = 440, DH = Math.max(80, Math.round(DW * aspect));
       var dustT = function (t) { return function (x, y) {
         var lanes = band(warped(nD, x * 1.1, y * 1.1, t), 0.56, 0.7);        // dark filaments across the glow
-        return [4, 5, 8, 225 * lanes];
+        return [4, 5, 8, 225 * lanes * (1 - 0.45 * near(x, y))];
       }; };
       steps.push(function () { paint(gasA, W, H, gasAt(0)); });
       steps.push(function () { paint(gasB, W, H, gasBt(0)); });
