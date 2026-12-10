@@ -443,18 +443,41 @@
       '<span class="vid__cap"><b>' + s.who + "</b><small>" + s.where + ", " + longDate(s.d) + "</small></span></button>" +
       '<div class="vid__tr" hidden><div class="vid__prog"><i></i></div><ol>' + s.clip.map(function (c) { return '<li><span>' + c[0] + "</span><p>" + c[1] + "</p></li>"; }).join("") + "</ol></div></div>";
   }
-  document.addEventListener("click", function (e) { // a clip plays its transcript: each line lights in turn as the bar fills
+  // open or fold a block with its height easing, as panels do elsewhere on the platform
+  function slide(el, open) {
+    if (el._sl) { clearTimeout(el._sl); el._sl = null; }
+    if (REDUCE) { el.hidden = !open; el.style.height = ""; return; }
+    var from = el.hidden ? 0 : el.offsetHeight;
+    el.hidden = false;
+    el.style.height = "auto"; var to = open ? el.offsetHeight : 0;
+    el.style.overflow = "hidden"; el.style.height = from + "px"; el.style.opacity = open ? (from ? "" : "0") : "1";
+    el.offsetHeight;
+    el.style.transition = "height 0.38s cubic-bezier(.3,.7,.3,1), opacity 0.3s ease";
+    el.style.height = to + "px"; el.style.opacity = open ? "1" : "0";
+    el._sl = setTimeout(function () {
+      el._sl = null; el.style.transition = el.style.height = el.style.overflow = el.style.opacity = "";
+      if (!open) el.hidden = true;
+    }, 400);
+  }
+  function stopClip(box) {
+    if (box._t) { clearInterval(box._t); box._t = null; }
+    box.classList.remove("is-playing");
+  }
+  document.addEventListener("click", function (e) { // a clip plays its transcript: each line lights in turn as the bar fills; selecting it again folds it away
     var b = e.target.closest(".vid__poster"); if (!b) return;
     var box = b.parentNode, tr = box.querySelector(".vid__tr"), lis = tr.querySelectorAll("li"), bar = tr.querySelector(".vid__prog i");
-    if (box._t) { clearInterval(box._t); box._t = null; box.classList.remove("is-playing"); return; }
-    tr.hidden = false; box.classList.add("is-playing");
+    if (box.classList.contains("is-open")) { stopClip(box); box.classList.remove("is-open"); slide(tr, false); return; }
+    box.classList.add("is-open", "is-playing");
+    lis.forEach(function (l) { l.classList.remove("is-on", "is-past"); });
+    bar.style.transition = "none"; bar.style.width = "0"; bar.offsetWidth; bar.style.transition = "";
+    slide(tr, true);
     var i = 0, n = lis.length, step = REDUCE ? 0 : 1800;
     var go = function () {
       lis.forEach(function (l, k) { l.classList.toggle("is-on", k === i); l.classList.toggle("is-past", k < i); });
       bar.style.width = ((i + 1) / n * 100) + "%";
-      i++; if (i >= n) { clearInterval(box._t); box._t = null; box.classList.remove("is-playing"); }
+      i++; if (i >= n) stopClip(box);
     };
-    go(); if (step) box._t = setInterval(go, step); else lis.forEach(function (l) { l.classList.add("is-past"); });
+    if (step) { go(); box._t = setInterval(go, step); } else { lis.forEach(function (l) { l.classList.add("is-past"); }); bar.style.width = "100%"; stopClip(box); }
   });
 
   function barChart(host, data, fmt) {
@@ -549,6 +572,7 @@
       if (S.recKind === "oped") return s.kind === "oped" || s.kind === "floor";
       return s.kind === S.recKind;
     };
+    recCols = 0;
     $("#rec").innerHTML = P.STATEMENTS.filter(match).map(function (s) {
       var m = byId[s.m], bad = m.kind === "threat" ? s.eff > 0 : s.eff < 0;
       var eff = s.eff ? '<span class="pill ' + (bad ? "pill--red" : "pill--green") + '">' + (s.eff > 0 ? "+" : "−") + Math.abs(s.eff) + "% to the " + m.short.charAt(0).toLowerCase() + m.short.slice(1) + "</span>" : '<span class="pill">No change to the odds</span>';
@@ -557,7 +581,25 @@
         '<blockquote class="rc__q">“' + s.q + '”</blockquote><p class="rc__who"><b>' + s.who + "</b>, " + s.where.charAt(0).toLowerCase() + s.where.slice(1) + "</p>" +
         '<p class="rc__why">' + s.why + '</p><p class="rc__foot">' + eff + '<button type="button" class="btn-q" data-m="' + s.m + '">Open the measure</button></p></li>';
     }).join("");
+    masonry();
   }
+  // the newsroom's cards in columns, each card going to the shortest column in reading order, so long and short
+  // cards pack without the gaps a grid's rows leave
+  var recCols = 0;
+  function masonry(force) {
+    var host = $("#rec"), w = host.clientWidth, n = Math.max(1, Math.floor((w + 16) / (22 * 16 + 16)));
+    var items = [].slice.call(host.querySelectorAll(".rc"));
+    if (!force && n === recCols && host.querySelector(".rec__col") && !host.querySelector(":scope > .rc")) return;
+    recCols = n;
+    var cols = [];
+    host.innerHTML = "";
+    for (var k = 0; k < n; k++) { var c = document.createElement("ul"); c.className = "rec__col"; host.appendChild(c); cols.push(c); }
+    items.forEach(function (it) {
+      var short = cols.reduce(function (a, c) { return c.offsetHeight < a.offsetHeight ? c : a; });
+      short.appendChild(it);
+    });
+  }
+  window.addEventListener("resize", function () { masonry(); });
 
   // ---------- 7. incoming ----------
   function drawIncoming() {

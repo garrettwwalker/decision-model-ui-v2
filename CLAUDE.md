@@ -425,7 +425,8 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   North Calder (the town fight over the compute hall: a timeline, a site plan, a clip whose transcript plays line by line,
   turnout bars and a petition line as two charts, never one dual axis), 5 Who Matters (relationship coverage bar, a
   filterable stakeholder list and a sticky panel: stance, tie meter, owner, last contact, history, ask, next step), 6
-  Newsroom ("On the Record" until the user renamed it; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
+  Newsroom ("On the Record" until the user renamed it; cards packed in masonry columns, each to the shortest column in
+  reading order, since a grid's rows left gaps under short cards; a clip's transcript eases open and folds shut, `slide()`; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
   Coming In (incoming officials and how each moves the odds), 8 The 2027 Calendar (sessions, deadlines, and each chain
   step as a dot on one Gantt), 9 You Might Also Ask (a "What We Watch" section of source types was removed at the user's request).
   Its segmented controls are `.sg` (a cream track and sliding white pill), not `.seg`: app.css's older `.seg` rules gave

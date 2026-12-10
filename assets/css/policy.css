@@ -372,7 +372,9 @@ td.is-sel .mx__c { box-shadow: 0 0 0 2px #fff, var(--shadow-up); }
 @media (max-width: 900px) { .pp { grid-template-columns: minmax(0, 1fr); } .pp__panel { position: static; } }
 
 /* ---------- 6. on the record ---------- */
-.rec { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; align-items: start; }
+.rec { display: flex; gap: 1rem; align-items: flex-start; }
+.rec__col { flex: 1; min-width: 0; display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.rc { animation: swap-in 0.35s ease both; }
 .rc { display: grid; gap: 0.6rem; padding: 1.2rem; }
 .rc__meta { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 0.76rem; font-weight: 600; color: var(--ink-3); }
 .rc__q { margin: 0; font-family: var(--display); font-size: 1.25rem; line-height: 1.32; }
@@ -398,7 +400,7 @@ td.is-sel .mx__c { box-shadow: 0 0 0 2px #fff, var(--shadow-up); }
 
 /* ---------- 8. calendar ---------- */
 .cal { padding: 1rem 1.2rem 1.1rem; }
-.cal__scroll { overflow-x: auto; }
+.cal__scroll { overflow-x: auto; overflow-y: hidden; }
 .cal__grid { min-width: 52rem; }
 .cal__row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; min-height: 2.3rem; }
 .cal__row + .cal__row { box-shadow: 0 -1px 0 var(--line); }
@@ -441,7 +443,7 @@ td.is-sel .mx__c { box-shadow: 0 0 0 2px #fff, var(--shadow-up); }
 
 @media (prefers-reduced-motion: reduce) {
   .sg__thumb, .rank__bar i, .trend__line, .bar__m, .ch__line, .cover__bar, .mx .mx__c, .vid__prog i { transition: none; }
-  .mp.is-swap > *, .mp__body.is-swap, .pp__panel.is-swap > *, .gr__view.is-swap { animation: none; }
+  .mp.is-swap > *, .mp__body.is-swap, .pp__panel.is-swap > *, .gr__view.is-swap, .rc { animation: none; }
 }
 .filters.sg { display: flex; width: fit-content; gap: 0; }
 @media (max-width: 600px) { .chain { flex-direction: column; gap: 0.4rem; } .step { padding-right: 0; } .step::after { display: none; } .step__b { width: 100%; } .chain__end { margin-top: 0.3rem; } }
