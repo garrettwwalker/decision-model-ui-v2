@@ -485,7 +485,7 @@
       dust.push({ el: c, a: th, base: 0.16 + drnd() * 0.22 });
     }
     var blipG = svg.querySelector(".sweep__blips"), blips = [];
-    [[208, 98], [158, 84], [312, 92]].forEach(function (p) { // [angle, radius]: off the watchlist, out toward the rim
+    [[212, 98], [100, 86], [332, 94]].forEach(function (p) { // [angle, radius]: off the watchlist, out toward the rim
       var x = (p[1] * Math.cos(p[0] * RAD)).toFixed(1), y = (p[1] * Math.sin(p[0] * RAD)).toFixed(1);
       var g = mk("g", { "class": "blip" }, blipG);
       mk("circle", { "class": "blip__ring", cx: x, cy: y, r: 4 }, g);
