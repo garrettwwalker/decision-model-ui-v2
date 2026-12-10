@@ -666,11 +666,12 @@
       }
       return 0;
     }
+    var span = 3.4; // noise units across the canvas; render() sets it from the box's width
     function paint(cv, w, h, pixel) {
       cv.width = w; cv.height = h;
       var c = cv.getContext("2d"), img = c.createImageData(w, h), d = img.data;
       for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-        var px = pixel(x / w * 3.4, y / w * 3.4), o = (y * w + x) * 4;
+        var px = pixel(x / w * span, y / w * span), o = (y * w + x) * 4;
         d[o] = px[0]; d[o + 1] = px[1]; d[o + 2] = px[2]; d[o + 3] = px[3];
       }
       cv._base = new Uint8ClampedArray(d); // the painting; the visible canvas is a slowly warped, faded copy of it
@@ -710,21 +711,26 @@
       var b = box.getBoundingClientRect(), aspect = (b.height * 1.2) / Math.max(1, b.width * 1.2);
       var nA = makeNoise(11 + seed), nB = makeNoise(23 + seed), nC = makeNoise(37 + seed), nD = makeNoise(53 + seed);
       var W = 300, H = Math.max(60, Math.round(W * aspect));
+      // the cloud's detail keeps one size on screen: a narrower box spans fewer noise units (at half screen the same span
+      // packed twice the detail in and read as blotchy)
+      span = 3.4 * clamp(b.width / 1440, 0.4, 1.25);
       var steps = [];
       // the gray swans' cloud gathers behind the radar, so it never sits on bare black: near() is 1 under the radar
       // and falls to 0 a little past its rim, in the noise's units (the canvas spans -10% to 110% of the box)
       var near = function () { return 0; }, body = null, focus = box.parentElement.querySelector(".sweep");
       if (focus) {
         var fb = focus.getBoundingClientRect();
-        var FX = (fb.left + fb.width / 2 - b.left + 0.1 * b.width) / (1.2 * b.width) * 3.4;
-        var FY = (fb.top + fb.height / 2 - b.top + 0.1 * b.height) / (1.2 * b.width) * 3.4;
-        var FR = fb.width / 2 / (1.2 * b.width) * 3.4;
-        near = function (x, y) { var dx = x - FX, dy = y - FY; return 1 - band(Math.sqrt(dx * dx + dy * dy), FR * 0.7, FR * 2); };
+        var FX = (fb.left + fb.width / 2 - b.left + 0.1 * b.width) / (1.2 * b.width) * span;
+        var FY = (fb.top + fb.height / 2 - b.top + 0.1 * b.height) / (1.2 * b.width) * span;
+        var FR = fb.width / 2 / (1.2 * b.width) * span;
+        var PX = span / (1.2 * b.width); // noise units per pixel: the cloud reaches a set distance past the rim, not one scaled by the radar
+        var nearOut = FR + Math.min(FR, 210 * PX), bodyOut = FR + Math.min(FR * 1.4, 290 * PX);
+        near = function (x, y) { var dx = x - FX, dy = y - FY; return 1 - band(Math.sqrt(dx * dx + dy * dy), FR * 0.7, nearOut); };
         // the cloud's body: a ragged bloom centred on the radar (its edge pushed in and out by noise), trailing wisps
         // outward, in place of the noise mask that left a bright column off to one side
         body = function (x, y) {
           var dx = (x - FX) * 0.8, dy = y - FY, dist = Math.sqrt(dx * dx + dy * dy);
-          return 1 - band(dist * (0.7 + 0.6 * fbm(nC, x * 0.9 + 4, y * 0.9, 3)), FR * 0.6, FR * 2.4);
+          return 1 - band(dist * (0.7 + 0.6 * fbm(nC, x * 0.9 + 4, y * 0.9, 3)), FR * 0.6, bodyOut);
         };
       }
       var gasAt = function (t) { return function (x, y) {
