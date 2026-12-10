@@ -420,7 +420,7 @@ main, .footer { position: relative; z-index: 2; }
 .modes__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; margin-left: clamp(0rem, 6vw, 6rem); }
 .modes__grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem; margin-top: 3.5rem; max-width: 86rem; align-items: stretch; /* squared up: equal heights, no stagger */
+  gap: 1.5rem; margin: 3.5rem auto 0; max-width: 86rem; align-items: stretch; /* centred when its cap narrows it, as the rigor tiles are */ /* squared up: equal heights, no stagger */
 }
 .mode { display: flex; flex-direction: column; gap: 0.85rem; }
 .mode__for { margin: 0; color: var(--moon-3); } /* quiet: on this page only the answer is lit (the fused forecast, the best moon, the money a card protects) */
