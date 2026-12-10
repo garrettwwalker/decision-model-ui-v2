@@ -317,14 +317,14 @@
       var key = m.id + ":" + i, as = !!S.assumed[key]; if (as) any = true;
       var cls = s.done ? "is-done" : as ? "is-as" : "";
       var tag = s.done ? '<span class="pill">Done</span>' : as ? '<span class="pill pill--red">Assumed</span>' : '<span class="pill' + (s.p >= 0.7 ? " pill--amber" : "") + '">' + pct(s.p) + "</span>";
-      return '<li class="step ' + cls + '"><button type="button" class="step__b" data-step="' + i + '"' + (s.done ? " disabled" : "") + ' aria-pressed="' + as + '">' +
+      return '<li class="step ' + cls + '"><button type="button" class="step__b" data-step="' + i + '"' + (s.done ? "" : ' title="' + (as ? "Undo this assumption" : "Treat this step as certain") + '"') + '' + (s.done ? " disabled" : "") + ' aria-pressed="' + as + '">' +
         '<span class="step__d">' + (days(s.d) < 0 ? md(s.d) + ", " + D(s.d).getFullYear() : md(s.d)) + "</span><span class=\"step__t\">" + s.t + "</span>" + tag + "</button></li>";
     }).join("");
     var tot = m.then.reduce(function (s, t) { return s + t.c; }, 0), mx = Math.max.apply(null, m.then.map(function (t) { return Math.abs(t.c); }));
     var then = m.then.map(function (t) {
       return '<li><span>' + t.t + '</span><span class="then__bar ' + (t.c < 0 ? "is-up" : "") + '"><i style="--w:' + (Math.abs(t.c) / mx * 100).toFixed(0) + '%"></i></span><b>' + (t.c < 0 ? "+" : "") + money(t.c) + "</b></li>";
     }).join("");
-    return '<p class="mp__p">The measure’s overall chance is the chances of its remaining steps multiplied together. Select a step to treat it as certain, and every figure on the page updates to match.</p>' +
+    return '<p class="mp__p">The measure’s overall chance is the chances of its remaining steps multiplied together. Setting a step to certain updates every figure on the page.</p>' +
       '<ol class="chain">' + steps + '<li class="chain__end"><span class="chain__res"><small>' + (m.kind === "up" ? "Chance of success" : "Chance of passing") + "</small><b>" + pct(c) + "</b></span></li></ol>" +
       (any ? '<p class="chain__reset"><button type="button" class="btn-q" id="chain-reset">Clear assumptions</button></p>' : "") +
       '<p class="lbl">' + (m.kind === "up" ? "Value to Corvane if approved" : "Cost to Corvane if passed") + '</p><ul class="then">' + then + '<li class="then__tot"><span>Total for 2027</span><span></span><b>' + (tot < 0 ? "+" : "") + money(tot) + "</b></li></ul>";
@@ -548,7 +548,7 @@
       return '<li class="col"><span class="col__h"><span>' + name + '<small>' + c.kind + '</small></span><span class="col__team">' + c.team.map(function (id) { return av(teamById[id], true); }).join("") + "</span></span>" +
         '<p class="col__what">' + c.what + '</p><p class="col__recent">Latest: ' + c.recent + "</p></li>";
     }).join("");
-    $("#net").innerHTML = '<div class="net__team"><p class="net__k">Our Team’s Relationships</p><p class="net__note">Filled names are relationships each person owns. Outlined names are people they also know. Select a name to see that stakeholder below.</p><ul class="tms">' + team + "</ul></div>" +
+    $("#net").innerHTML = '<div class="net__team"><p class="net__k">Our Team’s Relationships</p><p class="net__note">Filled names are relationships each person owns. Outlined names are people they also know.</p><ul class="tms">' + team + "</ul></div>" +
       '<div class="net__collab"><p class="net__k">Usual Collaborators</p><p class="net__note">The coalitions, firms, and partners we work with most, and who on our team works with them.</p><ul class="cols">' + collab + "</ul></div>";
   }
   document.addEventListener("click", function (e) {
