@@ -449,8 +449,9 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   jurisdiction, the measure's dots marked (neither is collapsed, the user's call); incoming officials keep that jurisdiction's;
   You Might Also Ask puts its questions (`ASKS[].k`) first; hidden sections drop out and the rest renumber. Choosing a state
   tile or Federal opens its largest measure. Each shortened list has one "Show all" button (stakeholders, earlier history,
-  and earlier North Calder events). Once the list scrolls away, a white pill under
-  the top bar names the measure ("Viewing ... Change", `#ctx`) and scrolls back to the list. The team network card was too
+  and earlier North Calder events). Once the list scrolls away, a cream strip under
+  the top bar (`#ctx`, built like the report's `#kbar`; a floating "Viewing ... Change" pill was disliked) carries the
+  measure's name in a white pill that scrolls back to the list, then its jurisdiction, chance, expected cost, and next step. The team network card was too
   busy: it's now one row, "Our team on this measure", an avatar button per teammate covering these stakeholders (selecting
   one drops open whom they own and know) and a "Usual collaborators" button that drops the collaborators open.
   Transitions (audit 2026-12-09, the user's call: every click between items should ease): `swap(el, render)` fades the old

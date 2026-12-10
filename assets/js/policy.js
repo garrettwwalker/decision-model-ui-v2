@@ -262,6 +262,7 @@
     if (!tabsFor(m).some(function (t) { return t[0] === S.tab; })) S.tab = "stand";
     seg($("#mp-tabs"), tabsFor(m), S.tab, function (v) { S.tab = v; drawTab(true); }, "Measure details");
     drawTab(false);
+    drawCtx();
     if (window.CountFrom && old.length) host.querySelectorAll(".mp__fv").forEach(function (e, i) { CountFrom(e, old[i]); });
     };
     if (animate) swap(host, paint); else paint();
@@ -430,7 +431,6 @@
     drawGroundScope(anim);
     go($("#net"), drawNet); go($("#people .pp"), drawPeople); go($("#rec"), drawRecord); go($("#inc"), drawIncoming); go($("#asks"), drawAsks);
     renumber();
-    $("#ctx-n").innerHTML = cur().short + "<small>" + where(cur()) + "</small>";
   }
   // the selected measure's highlight moves on the elements already drawn, so it eases across rather than snapping
   function markSel() {
@@ -442,6 +442,15 @@
       });
     };
     tog("#rows .row", "data-id"); tog("#rank .rank__row, #rank-up .rank__row", "data-m"); tog("#mx [data-col]", "data-col"); tog("#cal .cal__dot", "data-m", true);
+  }
+  // the strip under the top bar: the measure the page follows, and its figures
+  function drawCtx() {
+    var m = cur(), c = chance(m), n = nextStep(m), f = function (k, v, cls) { return '<span class="ctx__i"><span class="ctx__k">' + k + '</span><b class="ctx__v' + (cls ? " " + cls : "") + '">' + v + "</b></span>"; };
+    $("#ctx-b").textContent = m.short;
+    $("#ctx-figs").innerHTML = f("Jurisdiction", m.level === "federal" ? "Federal" : where(m), "ctx__v--s") +
+      (m.law ? f("Status", "In force") : f(m.kind === "up" ? "Chance in 2027" : "Chance of passing", pct(c), m.kind === "up" ? "" : "red")) +
+      f(m.cost < 0 ? "Expected value" : m.law ? "Cost each year" : "Expected cost", money(exp(m))) +
+      (m.law && m.ops ? f("Next deadline", md(m.ops.coming[0][0])) : f("Next step", n ? md(n.s.d) : "None scheduled"));
   }
   function renumber() { // sections that don't apply to this measure hide, and the rest count on
     var n = 0;
