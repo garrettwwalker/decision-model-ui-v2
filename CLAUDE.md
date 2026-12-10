@@ -421,7 +421,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   passage, Impact, Stakeholders), no "it" or "they" without a clear subject, state names spelled out in measure names, no
   lowercasing a name to fit a sentence (the matrix hover once read "from the north Calder moratorium"), relationships as No
   contact, Met, Regular contact, Close (not None, Light, Warm, Strong), positions as Supportive, Opposed, Neutral, Undecided.
-  Sections: head figures (count on change),
+  Sections: head figures (count on change; the fifth is the week's biggest move in a measure's odds, red when it hurts us and green when it helps, replacing "Stakeholders we know well", which the user disliked),
   1 Bottom Line (key judgments with confidence pills; ranked threats in red and openings in green), 2 Every Measure We
   Track (level and kind filters, search, a tile-grid US map shaded on one red ramp by expected cost or in warm grays by
   count, a Federal button, the list with stage pills and 13-week sparklines, and a measure panel with tabs: where it

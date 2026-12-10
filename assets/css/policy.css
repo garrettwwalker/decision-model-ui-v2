@@ -6,6 +6,7 @@
 .policy-page .page { max-width: 82rem; }
 .policy-page svg [hidden] { display: none; }
 .policy-page .red { color: var(--accent-ink); }
+.policy-page .green-ink { color: var(--green-ink); }
 .policy-page .lbl { margin: 1.1rem 0 0.45rem; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
 .policy-page .lbl:first-child { margin-top: 0; }
 

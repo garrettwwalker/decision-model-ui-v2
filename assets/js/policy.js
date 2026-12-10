@@ -108,7 +108,8 @@
     M.forEach(function (m) { var e = exp(m); if (e > 0) risk += e; else gain -= e; });
     var nxt = null;
     M.forEach(function (m) { var n = nextStep(m); if (n && days(n.s.d) >= 0 && (!nxt || D(n.s.d) < D(nxt.s.d))) nxt = { s: n.s, m: m }; });
-    var close = PEOPLE.filter(function (p) { return p.tie >= 2; }).length;
+    var mv = M.filter(function (m) { return m.wk; }).sort(function (a, b) { return Math.abs(b.wk) - Math.abs(a.wk); })[0];
+    var hurts = (mv.kind === "threat") === (mv.wk > 0);
     var host = $("#figs"), prev = host.querySelectorAll(".fig__v");
     var old = [].map.call(prev, function (e) { return e.textContent; });
     host.innerHTML = [
@@ -116,8 +117,8 @@
       ["Expected cost at risk in 2027", money(risk), "Each threat’s cost, weighted by its chance of passing"],
       ["Expected value of openings", money(gain), "Grants, tax breaks, and rules that would help us"],
       ["Next decision", md(nxt.s.d), nxt.m.short + ": " + nxt.s.t],
-      ["Stakeholders we know well", close + " of " + PEOPLE.length, "In regular contact or close"]
-    ].map(function (f) { return '<div class="fig"><p class="fig__k">' + f[0] + '</p><p class="fig__v">' + f[1] + '</p><p class="fig__n">' + f[2] + "</p></div>"; }).join("");
+      ["Biggest move this week", (mv.wk > 0 ? "+" : "−") + Math.abs(mv.wk) + "%", mv.short + ", chance of " + (mv.kind === "up" ? "coming through" : "passing"), hurts ? "red" : "green-ink"]
+    ].map(function (f) { return '<div class="fig"><p class="fig__k">' + f[0] + '</p><p class="fig__v' + (f[3] ? " " + f[3] : "") + '">' + f[1] + '</p><p class="fig__n">' + f[2] + "</p></div>"; }).join("");
     if (!first) host.querySelectorAll(".fig__v").forEach(function (e, i) { window.CountFrom && CountFrom(e, old[i]); });
   }
 
