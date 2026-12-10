@@ -9,12 +9,6 @@
   var KEY = "daybreak.slide", MOON = "daybreak.moon", ECLIPSE = ["redsea.html", "redsea-report.html", "redsea-tree.html"].map(function (p) { return ORDER.indexOf(p); });
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
-  // the pill experiment (plain.css): ?pills=1 brings the old pills back for this session, ?pills=0 clears it
-  try {
-    var pq = new URLSearchParams(location.search).get("pills");
-    if (pq != null) sessionStorage.setItem("daybreak.pills", pq === "1" ? "1" : "");
-    if (sessionStorage.getItem("daybreak.pills")) root.classList.add("pills");
-  } catch (e) {}
   function moon(cls) {
     var m = document.createElement("div");
     m.className = "moon " + cls; m.setAttribute("aria-hidden", "true");
