@@ -108,6 +108,7 @@
 .from .btn-q:hover { background: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
+  .ws__seg.is-ready .ws__pill { transition: none; }
   .ws__bar i { animation: none; width: 100%; }
   .wp__panel, .wp.is-open .wp__panel, body > main { transition: none; }
 }
@@ -152,9 +153,15 @@
 .ws__fn { font-size: 0.72rem; line-height: 1.4; color: var(--ink-3); }
 .ws__seg { display: inline-flex; gap: 2px; justify-self: start; padding: 3px; border-radius: 999px; background: var(--mist-2); }
 .ws__seg--wrap { flex-wrap: wrap; border-radius: 14px; }
-.ws__seg button { padding: 0.28rem 0.7rem; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
-.ws__seg button:hover { color: var(--ink); }
-.ws__seg button.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(22, 20, 18, 0.14); }
+.ws__seg { position: relative; }
+.ws__seg button { position: relative; z-index: 1; padding: 0.28rem 0.7rem; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); cursor: pointer; transition: color 0.2s ease; }
+.ws__seg button:hover, .ws__seg button.is-on { color: var(--ink); }
+/* the white pill slides to the chosen option (work.js pills()); it snaps into place when first drawn */
+.ws__pill { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(22, 20, 18, 0.14); pointer-events: none; }
+.ws__seg.is-ready .ws__pill { transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.32s ease, opacity 0.2s ease; }
+/* who's kept in the loop: several at once, so toggles rather than a slider */
+.ws__tog { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ws__tog .ws__chip.is-on { background: var(--ink); color: #fff; }
 .ws__nd { display: inline-flex; align-items: center; gap: 0.2rem; justify-self: start; padding: 3px; border-radius: 999px; background: var(--mist-2); }
 .ws__nd button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; font: inherit; font-size: 1rem; font-weight: 700; color: var(--ink); cursor: pointer; }
 .ws__nd button:hover { background: var(--mist); }

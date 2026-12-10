@@ -76,6 +76,29 @@
       (function hold() { var dy = a.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) window.scrollBy(0, dy); if (performance.now() - t0 < 450) requestAnimationFrame(hold); })();
     };
   }
+  // each segmented choice has a white pill that slides to the chosen option
+  function pills(scope) {
+    if (!scope) return;
+    scope.querySelectorAll(".ws__seg").forEach(function (seg) {
+      var pill = seg.querySelector(":scope > .ws__pill");
+      if (!pill) { pill = document.createElement("i"); pill.className = "ws__pill"; pill.setAttribute("aria-hidden", "true"); seg.insertBefore(pill, seg.firstChild); }
+      slideTo(seg);
+      if (!seg.classList.contains("is-ready")) requestAnimationFrame(function () { requestAnimationFrame(function () { seg.classList.add("is-ready"); }); });
+    });
+  }
+  function slideTo(seg) {
+    var pill = seg.querySelector(":scope > .ws__pill"), on = seg.querySelector(":scope > .is-on");
+    if (!pill) return;
+    if (!on || !on.offsetWidth) { pill.style.opacity = "0"; return; }
+    pill.style.opacity = "1"; pill.style.width = on.offsetWidth + "px"; pill.style.height = on.offsetHeight + "px";
+    pill.style.transform = "translate(" + on.offsetLeft + "px, " + on.offsetTop + "px)";
+  }
+  function choose(btn) {
+    var seg = btn.parentNode;
+    seg.querySelectorAll(":scope > button").forEach(function (x) { var on = x === btn; x.classList.toggle("is-on", on); x.setAttribute("aria-checked", on); });
+    slideTo(seg);
+  }
+  window.addEventListener("resize", function () { if (cur) pills(host().side); });
   function host() { return H || ownPanel(); }
   function close() { var h = host(), t = cur; cur = null; h.shut(); if (t && t.onClose) t.onClose(t); }
 
@@ -87,7 +110,7 @@
     if (h.isOpen() && was !== t) swap(h.side, function () { h.side.innerHTML = html(t); });
     else h.side.innerHTML = html(t);
     if (!h.isOpen()) h.open();
-    fit(h.side);
+    fit(h.side); pills(h.side);
     if (t.onOpen) t.onOpen(t);
   }
   function prep(s) {
@@ -102,7 +125,7 @@
     var h0 = el.offsetHeight;
     el.style.transition = "opacity .14s ease"; el.style.opacity = "0";
     setTimeout(function () {
-      render(); fit(el);
+      render(); fit(el); pills(el);
       var h1 = el.offsetHeight; el.style.height = h0 + "px"; el.style.overflow = "hidden"; void el.offsetHeight;
       el.style.transition = "height .3s cubic-bezier(.3,.7,.3,1), opacity .22s ease"; el.style.height = h1 + "px"; el.style.opacity = "1";
       setTimeout(function () { el.style.height = el.style.overflow = el.style.transition = ""; }, 320);
@@ -223,7 +246,7 @@
     }
     return '<div class="ws__call"><p class="ws__l">Your call</p>' +
       (t.intel && c.at != null ? '<div class="ws__fld"><span class="ws__fl">Revisit if the chance passes</span><span class="ws__nd"><button type="button" data-nd="-1" aria-label="Lower">−</button><b>' + c.at + '%</b><button type="button" data-nd="1" aria-label="Higher">+</button></span><small class="ws__fn">Totality has it at ' + t.intel.now + "% now.</small></div>" : "") +
-      (ppl.length ? '<div class="ws__fld"><span class="ws__fl">Keep in the loop</span><span class="ws__seg ws__seg--wrap">' + ppl.map(function (p) { var on = c.loop && c.loop[p]; return '<button type="button" aria-pressed="' + !!on + '" class="' + (on ? "is-on" : "") + '" data-loop="' + esc(p) + '">' + p.split(",")[0] + "</button>"; }).join("") + "</span></div>" : "") +
+      (ppl.length ? '<div class="ws__fld"><span class="ws__fl">Keep in the loop</span><span class="ws__tog">' + ppl.map(function (p) { var on = c.loop && c.loop[p]; return '<button type="button" aria-pressed="' + !!on + '" class="ws__chip' + (on ? " is-on" : "") + '" data-loop="' + esc(p) + '">' + p.split(",")[0] + "</button>"; }).join("") + "</span></div>" : "") +
       '<textarea class="ws__ta ws__note" data-note rows="2" placeholder="Note for the record" aria-label="Note for the record">' + esc(c.note || "") + "</textarea>" +
       (gate ? '<p class="ws__gate">' + gate + (gate > 1 ? " steps" : " step") + " left before you can " + (t.opts[0].verb || t.opts[0].label.toLowerCase()) + ".</p>" : "") +
       '<div class="ws__btns">' + t.opts.map(function (o, i) {
@@ -239,7 +262,7 @@
   function redraw(side, t, i) {
     var li = side.querySelector('.ws__s[data-step="' + i + '"]'); if (!li) return;
     var h0 = li.offsetHeight, tmp = document.createElement("div"); tmp.innerHTML = step(t, t.steps[i], i);
-    var nu = tmp.firstChild; li.replaceWith(nu); fit(nu);
+    var nu = tmp.firstChild; li.replaceWith(nu); fit(nu); pills(nu);
     if (!REDUCE) {
       var h1 = nu.offsetHeight; nu.style.height = h0 + "px"; nu.style.overflow = "hidden"; void nu.offsetHeight;
       nu.style.transition = "height .35s cubic-bezier(.3,.7,.3,1)"; nu.style.height = h1 + "px";
@@ -250,9 +273,9 @@
   }
   function recall(side, t) {
     var c = side.querySelector(".ws__call");
-    if (c && !c.contains(document.activeElement)) { var tmp = document.createElement("div"); tmp.innerHTML = call(t); c.replaceWith(tmp.firstChild); fit(side); }
+    if (c && !c.contains(document.activeElement)) { var tmp = document.createElement("div"); tmp.innerHTML = call(t); var nc = tmp.firstChild; c.replaceWith(nc); fit(side); pills(nc); }
     var ad = side.querySelector(".ws__add");
-    if (ad && !ad.contains(document.activeElement)) { var tmp2 = document.createElement("div"); tmp2.innerHTML = adder(t); if (tmp2.firstChild) ad.replaceWith(tmp2.firstChild); }
+    if (ad && !ad.contains(document.activeElement)) { var tmp2 = document.createElement("div"); tmp2.innerHTML = adder(t); if (tmp2.firstChild) { var na = tmp2.firstChild; ad.replaceWith(na); pills(na); } }
     persist(t);
     if (t.onChange) t.onChange(t);
   }
@@ -288,7 +311,7 @@
       var lp = e.target.closest("[data-loop]");
       if (lp) { var k = lp.dataset.loop; t.cond.loop = t.cond.loop || {}; if (t.cond.loop[k]) delete t.cond.loop[k]; else t.cond.loop[k] = 1; lp.classList.toggle("is-on", !!t.cond.loop[k]); lp.setAttribute("aria-pressed", !!t.cond.loop[k]); persist(t); return; }
       var aw = e.target.closest("[data-addw]");
-      if (aw) { aw.parentNode.querySelectorAll("button").forEach(function (x) { var on = x === aw; x.classList.toggle("is-on", on); x.setAttribute("aria-checked", on); }); return; }
+      if (aw) { choose(aw); return; }
       if (e.target.closest("[data-add]")) { addStep(side, t); return; }
       var dc = e.target.closest("[data-decide]");
       if (dc) { decide(t, +dc.dataset.decide); return; }
@@ -297,12 +320,12 @@
       var vv = e.target.closest("[data-val]");
       if (vv) {
         t.vals[vv.dataset.val] = vv.dataset.o;
-        vv.parentNode.querySelectorAll("button").forEach(function (x) { var on = x === vv; x.classList.toggle("is-on", on); x.setAttribute("aria-checked", on); });
+        choose(vv);
         var fn = vv.closest(".ws__fld").querySelector(".ws__fn"), f = s.fields.filter(function (x) { return x.k === vv.dataset.val; })[0];
         if (fn && f.note) fn.textContent = fill(f.note, t);
         reflow(side, t); if (t.onChange) t.onChange(t); return;
       }
-      var lc = e.target.closest("[data-lc]"); if (lc) { s.lc[+lc.dataset.lc] = +lc.dataset.c; redraw(side, t, i); return; }
+      var lc = e.target.closest("[data-lc]"); if (lc) { s.lc[+lc.dataset.lc] = +lc.dataset.c; choose(lc); persist(t); return; }
       var pk = e.target.closest("[data-pick]"); if (pk) { s.pick = +pk.dataset.pick; redraw(side, t, i); return; }
       var fq = e.target.closest("[data-fq]");
       if (fq) { var f2 = s.follow.filter(function (x) { return x[0] === fq.dataset.fq; })[0]; ask(side, t, i, f2[0], f2[1]); return; }
@@ -350,7 +373,7 @@
       : { kind: "research", label: "Your step", mine: true, need: true, agent: w, title: txt, q: txt, result: "Done. Nothing in it changes this decision; the details are in my log." };
     prep(s); t.steps.push(s); t.extra = (t.extra || []).concat([s]);
     var ol = side.querySelector(".ws"), tmp = document.createElement("div"); tmp.innerHTML = step(t, s, t.steps.length - 1);
-    var li = tmp.firstChild; ol.appendChild(li); fit(li);
+    var li = tmp.firstChild; ol.appendChild(li); fit(li); pills(li);
     if (!REDUCE) li.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
     inp.value = ""; inp.blur();
     recall(side, t);

@@ -520,7 +520,9 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   you haven't edited and into the figures; follow-up chips and your own question under each research answer; each
   flagged clause in a document is Accept or the fix, then "Send the markup"; "Add a step" (your own, given to one of
   the task's agents or people); and the call carries a revisit level (a −/+ stepper on the chance), who's kept in the
-  loop, and a note for the record. "Open in" Gmail, Outlook, Google Docs, Word, Slack, or Teams on each draft, and "Keep
+  loop (toggle chips, since several can be on), and a note for the record. Every segmented choice in the panel (terms,
+  Accept or the fix, who does an added step) has a white pill that slides to the chosen option (`pills()`, `choose()`;
+  the user asked that all of them slide); choosing never redraws the step, which would snap it. "Open in" Gmail, Outlook, Google Docs, Word, Slack, or Teams on each draft, and "Keep
   a record in" Google Docs, Google Calendar, or Asana under the call: not connected yet (no integration agreements), so
   each says so in a toast. `assets/js/work-tasks.js` (`WorkTasks(id)`)
   holds tasks shared across pages under one id: the brief's three decisions (`resin-bridge`, `kf-book`, `war-cover`; the
