@@ -285,8 +285,10 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   Vision measures live on a warpage chart against the 1.2 mm spec and the twin's band, you pick each next run's settings
   until one passes, and the negotiator closes on a price line between the $1,060 contract price and brief v2's $1,240
   ceiling (counter once, the Contract Checker strikes a force majeure exclusion), then you sign (or walk away); after
-  signing, cover rises to 61 days. Each message shows on both tiles for a few seconds ("To Resin Stock" on the sender, "From
-  Totality" on the receiver, each washing briefly; lines drawn between tiles crossed the content and the user hated them)
+  signing, cover rises to 61 days. Each message draws a trace in the sender's color (Totality's red) from its tile to the receiver's,
+  routed only through the gutters between rows and columns like a circuit board (`route()`), so it never crosses text;
+  the newest draws in and the last five stay faint, showing who has been working with whom (a straight black line over the
+  content was hated, and "To/From" tags with gray flashes on the tiles were confusing; the traces clear on a resize)
   and adds a row to "Between Agents"; asks are cards under "Waiting for You" (a count on the tab), and in automatic mode the small ones under the
   "Who acts" limit go ahead on their own (signing never does). Selecting a tile opens the page's side drawer (`#run-side`, beside agents.js's
   `#d-side`; `body.run-drawer` picks which shows; agents-views.js exposes `window.AgDrawer`), which on wide screens makes

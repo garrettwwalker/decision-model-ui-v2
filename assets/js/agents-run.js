@@ -43,17 +43,17 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   var ST = { work: ["Working", "st--ok"], wait: ["Waiting for you", "st--wait"], bad: ["Problem", "st--bad"], idle: ["Idle", "st--off"], paused: ["Paused", "st--off"] };
   function drawStack() {
-    $("run-stack").innerHTML = '<div class="rs__hub" id="rs-hub" data-a="hub"><span class="rs__hk">Totality</span><b class="rs__hp" id="rs-hp">' + S.p + '%</b><span class="rs__hq">chance Hormuz closes for 7+ days</span><span class="wk__msg rs__msg" id="rs-msg"></span><span class="rs__hn" id="rs-hn">' + esc(S.hub) + "</span></div>" +
+    $("run-stack").innerHTML = '<div class="rs__hub" id="rs-hub" data-a="hub"><span class="rs__hk">Totality</span><b class="rs__hp" id="rs-hp">' + S.p + '%</b><span class="rs__hq">chance Hormuz closes for 7+ days</span><span class="rs__hn" id="rs-hn">' + esc(S.hub) + "</span></div>" +
       LAYERS.map(function (L) {
         return '<div class="rs__lane"><div class="rs__lk"><b>' + L[1] + "</b><small>" + L[2] + '</small></div><div class="rs__ags">' +
           LIST.filter(function (r) { return r[1] === L[0]; }).map(function (r) { return tile(A[r[0]]); }).join("") + "</div></div>";
-      }).join("");
+      }).join("") + '<svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
   }
   function tile(a) {
     var st = ST[a.paused ? "paused" : a.st];
     return '<button type="button" class="wk' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
       '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
-      '<span class="wk__msg"></span><span class="wk__now">' + esc(a.now) + '</span><span class="wk__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
+      '<span class="wk__now">' + esc(a.now) + '</span><span class="wk__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
   }
   // change one agent's tile in place, so its text fades across and its bar slides rather than the tile being replaced
   function set(id, st, now, prog) {
@@ -77,19 +77,70 @@
     if (p != null && p !== S.p) { S.p = p; var v = $("rs-hp"); v.textContent = p + "%"; v.classList.remove("is-bump"); void v.offsetWidth; v.classList.add("is-bump"); }
   }
 
-  /* ---------- a message: the sender's tile says whom it wrote to and the receiver's whom it heard from, both wash
-     briefly, and the thread gets a row (lines drawn between tiles crossed the content and were disliked) ---------- */
-  function tag(id, text, kind) {
-    var t = id === "hub" ? $("rs-hub") : root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
-    var m = t.querySelector(".wk__msg"); clearTimeout(m._t);
-    m.textContent = text; m.className = "wk__msg is-on" + (kind ? " wk__msg--" + kind : "");
-    if (!REDUCE) { t.classList.remove("is-ping"); void t.offsetWidth; t.classList.add("is-ping"); }
-    m._t = setTimeout(function () { m.classList.remove("is-on"); }, 3400);
+  /* ---------- a message: a line in the sender's color runs from its tile to the receiver's through the gutters
+     between rows and columns, like a trace on a circuit board, so it never crosses a tile's text (a straight line over
+     the content was disliked, as were gray flashes on the tiles). The newest draws in; the last few stay faint, so the
+     stack shows who has been working with whom. ---------- */
+  var TRACES = [];
+  function geo() {
+    var box = $("run-stack").getBoundingClientRect(), rel = function (r) { return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top }; };
+    var tiles = {}, rows = [];
+    root.querySelectorAll(".wk").forEach(function (el) {
+      var r = rel(el.getBoundingClientRect()), av = rel(el.querySelector(".wk__av").getBoundingClientRect());
+      r.x = (av.l + av.r) / 2; tiles[el.dataset.a] = r;
+      var row = rows.filter(function (w) { return Math.abs(w.t - r.t) < 4; })[0];
+      if (!row) { row = { t: r.t, b: r.b, ls: [] }; rows.push(row); }
+      row.b = Math.max(row.b, r.b); row.ls.push(r); r.row = row;
+    });
+    rows.sort(function (a, b) { return a.t - b.t; });
+    rows.forEach(function (w, i) { w.i = i; });
+    var hb = rel($("rs-hub").getBoundingClientRect()), hk = rel($("rs-hub").querySelector(".rs__hk").getBoundingClientRect());
+    var hub = { x: (hk.l + hk.r) / 2, t: hk.t, b: hb.b - 1, row: { i: -1, t: hb.t, b: hb.b - 1 } };
+    var wide = rows.reduce(function (a, w) { return w.ls.length > a.ls.length ? w : a; }, rows[0]).ls.slice().sort(function (a, b) { return a.l - b.l; });
+    var xs = [wide[0].l - 8];
+    for (var k = 1; k < wide.length; k++) xs.push((wide[k - 1].r + wide[k].l) / 2);
+    xs.push(wide[wide.length - 1].r + 8);
+    return { tiles: tiles, rows: rows, hub: hub, xs: xs };
+  }
+  function route(from, to) {
+    var g = geo(), S = from === "hub" ? g.hub : g.tiles[from], T = to === "hub" ? g.hub : g.tiles[to];
+    if (!S || !T) return null;
+    var below = function (row) { var n = g.rows[row.i + 1]; return n ? (row.b + n.t) / 2 : row.b + 8; };
+    var above = function (row) { var p = row.i > 0 ? g.rows[row.i - 1] : g.hub.row; return (p.b + row.t) / 2; };
+    var iS = S.row.i, iT = T.row.i, pts;
+    if (iS === iT) { var y = iS < 0 ? S.b + 8 : above(S.row); pts = [[S.x, S.t], [S.x, y], [T.x, y], [T.x, T.t]]; if (iS < 0) pts = [[S.x, S.b], [S.x, y], [T.x, y], [T.x, T.b]]; }
+    else {
+      var down = iT > iS, y1 = down ? below(S.row) : above(S.row), y2 = down ? above(T.row) : below(T.row);
+      var a = [S.x, down ? S.b : S.t], z = [T.x, down ? T.t : T.b];
+      if (Math.abs(y1 - y2) < 2) pts = [a, [S.x, y1], [T.x, y1], z];
+      else {
+        var xc = g.xs.reduce(function (best, x) { return Math.abs(x - (S.x + T.x) / 2) < Math.abs(best - (S.x + T.x) / 2) ? x : best; }, g.xs[0]);
+        pts = [a, [S.x, y1], [xc, y1], [xc, y2], [T.x, y2], z];
+      }
+    }
+    // drop zero-length legs, then round each corner
+    pts = pts.filter(function (p, i) { return i === 0 || Math.abs(p[0] - pts[i - 1][0]) > 0.5 || Math.abs(p[1] - pts[i - 1][1]) > 0.5; });
+    var d = "M" + pts[0][0].toFixed(1) + "," + pts[0][1].toFixed(1);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+      var r1 = Math.min(9, Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2), r2 = Math.min(9, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2);
+      var u1 = [(p1[0] - p0[0]) / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1), (p1[1] - p0[1]) / (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1)];
+      var u2 = [(p2[0] - p1[0]) / (Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1), (p2[1] - p1[1]) / (Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1)];
+      d += " L" + (p1[0] - u1[0] * r1).toFixed(1) + "," + (p1[1] - u1[1] * r1).toFixed(1) + " Q" + p1[0].toFixed(1) + "," + p1[1].toFixed(1) + " " + (p1[0] + u2[0] * r2).toFixed(1) + "," + (p1[1] + u2[1] * r2).toFixed(1);
+    }
+    var e = pts[pts.length - 1]; d += " L" + e[0].toFixed(1) + "," + e[1].toFixed(1);
+    return d;
   }
   function link(from, to, hot) {
-    if (from === to) return;
-    if (from !== "ext" && from !== "you") tag(from, "To " + NAME(to), "out");
-    if (to && to !== "ext") tag(to, "From " + NAME(from), hot ? "hot" : "in");
+    if (from === to || from === "ext" || to === "ext" || from === "you" || !to || $("run").offsetParent === null) return;
+    var d = route(from, to); if (!d) return;
+    var NS = "http://www.w3.org/2000/svg", svg = $("rs-links"), g = document.createElementNS(NS, "g");
+    var col = from === "hub" ? "#db3324" : A[from].color;
+    g.setAttribute("class", "tr is-live");
+    g.innerHTML = '<path class="tr__run" pathLength="1" d="' + d + '" style="stroke:' + col + '"/>';
+    svg.appendChild(g); TRACES.push(g);
+    setTimeout(function () { g.classList.remove("is-live"); }, REDUCE ? 0 : 2600);
+    while (TRACES.length > 5) TRACES.shift().remove();
   }
   function clock() { var c = $("d-clock"); return c ? c.textContent : ""; }
   function note(from, to, text, kind) {
@@ -482,6 +533,9 @@
     set(a.id, null, opts[Math.floor(rnd() * opts.length)]);
   }, 3300);
 
+  // a new width moves the tiles: the faint traces would point at old places, so they go
+  window.addEventListener("resize", function () { TRACES.forEach(function (g) { g.remove(); }); TRACES = []; });
+  new MutationObserver(function () { setTimeout(function () { TRACES.forEach(function (g) { g.remove(); }); TRACES = []; }, 400); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   drawStack(); drawTrialFrame(); readout({ label: "—", set: "—", shots: [], cycle: "—" }); drawDeal(); count();
   story();
   $("run-again").addEventListener("click", function () { location.hash = "work"; location.reload(); });
