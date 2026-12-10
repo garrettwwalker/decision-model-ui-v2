@@ -108,7 +108,9 @@
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest(SELECTS)) { picking = true; setTimeout(function () { picking = false; }); }
   }, true);
-  new MutationObserver(function () { if (picking) open(); }).observe($("d-side"), { childList: true });
+  new MutationObserver(function () { if (picking) { document.body.classList.remove("run-drawer"); open(); } }).observe($("d-side"), { childList: true });
+  // Agents at Work (agents-run.js) puts its own agent panel in the drawer
+  window.AgDrawer = { open: open, shut: shut };
 
   /* ---------- agents.js scrolls to things; here that means going to their view ---------- */
   var native = Element.prototype.scrollIntoView;

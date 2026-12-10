@@ -43,32 +43,32 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
   var ST = { work: ["Working", "st--ok"], wait: ["Waiting for you", "st--wait"], bad: ["Problem", "st--bad"], idle: ["Idle", "st--off"], paused: ["Paused", "st--off"] };
   function drawStack() {
-    $("run-stack").innerHTML = '<div class="rs__hub" id="rs-hub" data-a="hub"><span class="rs__hk">Totality</span><b class="rs__hp" id="rs-hp">' + S.p + '%</b><span class="rs__hq">chance Hormuz closes for 7+ days</span><span class="rs__hn" id="rs-hn">' + esc(S.hub) + "</span></div>" +
+    $("run-stack").innerHTML = '<div class="rs__hub" id="rs-hub" data-a="hub"><span class="rs__hk">Totality</span><b class="rs__hp" id="rs-hp">' + S.p + '%</b><span class="rs__hq">chance Hormuz closes for 7+ days</span><span class="wk__msg rs__msg" id="rs-msg"></span><span class="rs__hn" id="rs-hn">' + esc(S.hub) + "</span></div>" +
       LAYERS.map(function (L) {
         return '<div class="rs__lane"><div class="rs__lk"><b>' + L[1] + "</b><small>" + L[2] + '</small></div><div class="rs__ags">' +
           LIST.filter(function (r) { return r[1] === L[0]; }).map(function (r) { return tile(A[r[0]]); }).join("") + "</div></div>";
-      }).join("") + '<svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
+      }).join("");
   }
   function tile(a) {
     var st = ST[a.paused ? "paused" : a.st];
-    return '<button type="button" class="rt' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
-      '<span class="rt__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="rt__b"><span class="rt__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
-      '<span class="rt__now">' + esc(a.now) + '</span><span class="rt__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
+    return '<button type="button" class="wk' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
+      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
+      '<span class="wk__msg"></span><span class="wk__now">' + esc(a.now) + '</span><span class="wk__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
   }
   // change one agent's tile in place, so its text fades across and its bar slides rather than the tile being replaced
   function set(id, st, now, prog) {
     var a = A[id];
     if (st) a.st = st;
     if (prog !== undefined) a.prog = prog;
-    var t = root.querySelector('.rt[data-a="' + id + '"]'); if (!t) return;
+    var t = root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
     var pill = t.querySelector(".st"), s = ST[a.paused ? "paused" : a.st];
     pill.className = "st " + s[1]; pill.textContent = s[0];
     if (now != null && now !== a.now) {
-      a.now = now; var n = t.querySelector(".rt__now");
+      a.now = now; var n = t.querySelector(".wk__now");
       if (REDUCE) n.textContent = now;
       else { n.classList.add("is-out"); setTimeout(function () { n.textContent = now; n.classList.remove("is-out"); }, 180); }
     }
-    var bar = t.querySelector(".rt__bar"); bar.hidden = a.prog == null;
+    var bar = t.querySelector(".wk__bar"); bar.hidden = a.prog == null;
     if (a.prog != null) bar.firstChild.style.width = Math.round(a.prog * 100) + "%";
     if (S.sel === id) drawDetail(false);
   }
@@ -77,26 +77,19 @@
     if (p != null && p !== S.p) { S.p = p; var v = $("rs-hp"); v.textContent = p + "%"; v.classList.remove("is-bump"); void v.offsetWidth; v.classList.add("is-bump"); }
   }
 
-  /* ---------- a message: a line draws from sender to receiver, and the thread gets a row ---------- */
-  function center(id, side) {
-    var box = $("run-stack").getBoundingClientRect(), el = root.querySelector('[data-a="' + id + '"]');
-    if (id === "hub") el = $("rs-hub").querySelector(".rs__hk");
-    var r = el.getBoundingClientRect();
-    return { x: r.left - box.left + (id === "hub" ? r.width / 2 : 26), y: r.top - box.top + r.height / 2 };
+  /* ---------- a message: the sender's tile says whom it wrote to and the receiver's whom it heard from, both wash
+     briefly, and the thread gets a row (lines drawn between tiles crossed the content and were disliked) ---------- */
+  function tag(id, text, kind) {
+    var t = id === "hub" ? $("rs-hub") : root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
+    var m = t.querySelector(".wk__msg"); clearTimeout(m._t);
+    m.textContent = text; m.className = "wk__msg is-on" + (kind ? " wk__msg--" + kind : "");
+    if (!REDUCE) { t.classList.remove("is-ping"); void t.offsetWidth; t.classList.add("is-ping"); }
+    m._t = setTimeout(function () { m.classList.remove("is-on"); }, 3400);
   }
   function link(from, to, hot) {
-    if (REDUCE || from === "ext" || to === "ext" || from === to || $("run").offsetParent === null) return;
-    var a = center(from), b = center(to), svg = $("rs-links");
-    var dy = b.y - a.y, d;
-    if (Math.abs(dy) < 20) d = "M" + a.x + "," + a.y + " C" + a.x + "," + (a.y - 46) + " " + b.x + "," + (b.y - 46) + " " + b.x + "," + b.y;
-    else d = "M" + a.x + "," + a.y + " C" + (a.x + 60) + "," + (a.y + dy * 0.5) + " " + (b.x - 60) + "," + (b.y - dy * 0.5) + " " + b.x + "," + b.y;
-    var NS = "http://www.w3.org/2000/svg", g = document.createElementNS(NS, "g");
-    g.setAttribute("class", "lk" + (hot ? " lk--hot" : ""));
-    g.innerHTML = '<path class="lk__base" d="' + d + '"/><path class="lk__run" pathLength="1" d="' + d + '"/>';
-    svg.appendChild(g);
-    var t = root.querySelector('[data-a="' + to + '"]'); if (t) { t.classList.remove("is-ping"); void t.offsetWidth; t.classList.add("is-ping"); }
-    setTimeout(function () { g.classList.add("is-gone"); }, 1900);
-    setTimeout(function () { g.remove(); }, 2500);
+    if (from === to) return;
+    if (from !== "ext" && from !== "you") tag(from, "To " + NAME(to), "out");
+    if (to && to !== "ext") tag(to, "From " + NAME(from), hot ? "hot" : "in");
   }
   function clock() { var c = $("d-clock"); return c ? c.textContent : ""; }
   function note(from, to, text, kind) {
@@ -141,7 +134,7 @@
       var prev = c.who.map(function (id) { return A[id].st; });
       c.who.forEach(function (id) { set(id, "wait"); });
       var el = document.createElement("article");
-      el.className = "ak"; el.id = c.id;
+      el.className = "ak"; el.id = c.id; el.dataset.who = c.who.join(" ");
       el.innerHTML = '<p class="ak__k">' + c.who.map(NAME).join(" and ") + "</p><h4 class=\"ak__t\">" + c.title + '</h4><p class="ak__p">' + c.text + "</p>" +
         (c.figs ? '<dl class="ak__f">' + c.figs.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>" : "") +
         (c.radio ? '<div class="ak__o" role="radiogroup" aria-label="' + esc(c.title) + '">' + c.opts.map(function (o, i) {
@@ -255,32 +248,82 @@
   }
   function term(i, v, st) { if (v) DL.terms[i][1] = v; DL.terms[i][2] = st; drawDeal(); }
 
-  /* ---------- selecting an agent: its role, what it's doing, its last messages, and a pause switch ---------- */
-  function drawDetail(anim) {
-    var box = $("run-detail");
-    if (!S.sel) { if (!box.hidden) slide(box, false); return; }
+  /* ---------- selecting an agent opens the page's side drawer (agents-views.js), which on wide screens makes room
+     rather than covering "Waiting for You": what the agent is doing, what it needs from you, whom it works with, and
+     its messages, with a switch to pause it ---------- */
+  var BRIEF = {
+    strait: "Count transits and turned-back tankers at Hormuz; report any change to Totality at once.",
+    scout: "Find polypropylene for drum moulding from outside the Gulf, deliverable within two weeks.",
+    market: "Track polypropylene, Brent, and freight; flag a move of 3% or more.",
+    buyer: "Buy data the other agents ask for, under $10,000 a feed without asking.",
+    nego: "Brief v2: up to $1,240 a tonne, split the order, and get regional conflict covered.",
+    freight: "Book trucks and sailings for Gebze; hold space where Totality expects a squeeze.",
+    contract: "Read every draft before it reaches you; flag clauses that leave the risk with us.",
+    cell4: "Mould drum tubs to plan; run trials when the Line Planner frees a slot.",
+    qa: "Measure every part; stop a cell after three parts out of spec in a row.",
+    agv: "Keep the cells fed and assembly supplied; reroute around anything blocking an aisle.",
+    planner: "Keep every order on time; make room for trials with the least delay.",
+    power: "Keep the plant under its contracted load and out of the peak tariff.",
+    stock: "Track resin in every silo against the moulding plan; warn below 21 days.",
+    twin: "Simulate any change on a cell before a robot runs it."
+  };
+  var LAYER = { sense: "Information", deal: "Deals", floor: "Factory Floor", infra: "Infrastructure" };
+  var side = $("run-side");
+  function sideHTML() {
     var a = A[S.sel], st = ST[a.paused ? "paused" : a.st];
-    var html = '<div class="rd__head"><span class="rt__av rt__av--lg" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><div><h4 class="rd__n">' + a.name + '</h4><p class="rd__r">' + a.role + '</p></div><span class="st ' + st[1] + '">' + st[0] + "</span>" +
-      '<label class="switch rd__sw"><input type="checkbox" id="rd-run"' + (a.paused ? "" : " checked") + '><span class="switch__ui" aria-hidden="true"></span><span class="switch__text">' + (a.paused ? "Paused" : "Running") + "</span></label></div>" +
-      '<div class="rd__cols"><div><p class="rd__k">Now</p><p class="rd__now">' + esc(a.now) + "</p></div><div><p class=\"rd__k\">Latest messages</p>" +
-      (a.log.length ? '<ul class="rd__log">' + a.log.slice(0, 5).map(function (r) { return "<li><span>" + r.t + "</span><span><b>" + NAME(r.from) + (r.to ? " to " + NAME(r.to) : "") + "</b> " + esc(r.text) + "</span></li>"; }).join("") + "</ul>" : '<p class="rd__now">No messages yet this morning.</p>') + "</div></div>";
-    if (box.hidden) { box.innerHTML = html; slide(box, true); }
-    else if (anim) swap(box, function () { box.innerHTML = html; });
-    else box.innerHTML = html;
+    var mine = S.asks.filter(function (c) { return c.who.indexOf(a.id) >= 0; })[0];
+    var sent = a.log.filter(function (r) { return r.from === a.id; }).length, got = a.log.length - sent;
+    var peers = []; S.thread.forEach(function (r) { [r.from, r.to].forEach(function (x) { if ((r.from === a.id || r.to === a.id) && x !== a.id && (A[x] || x === "hub") && peers.indexOf(x) < 0) peers.push(x); }); });
+    return '<p class="rsd__k">' + LAYER[a.layer] + '</p><div class="rsd__head"><span class="wk__av wk__av--lg" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><div><h3 class="rsd__n">' + a.name + '</h3><p class="rsd__r">' + a.role + "</p></div></div>" +
+      '<div class="rsd__ctl"><span class="st ' + st[1] + '">' + st[0] + '</span><label class="switch"><input type="checkbox" id="rd-run"' + (a.paused ? "" : " checked") + '><span class="switch__ui" aria-hidden="true"></span><span class="switch__text">' + (a.paused ? "Paused" : "Running") + "</span></label></div>" +
+      (mine ? '<div class="rsd__wait"><p class="rsd__l">Waiting for you</p><b>' + mine.title + '</b><button type="button" class="btn-q btn-q--sm" data-ask="' + mine.id + '">See the request</button></div>' : "") +
+      '<p class="rsd__l">Now</p><p class="rsd__p">' + esc(a.now) + "</p>" +
+      '<p class="rsd__l">Brief</p><p class="rsd__p">' + BRIEF[a.id] + "</p>" +
+      '<dl class="rsd__stats"><div><dt>Sent</dt><dd>' + sent + "</dd></div><div><dt>Received</dt><dd>" + got + "</dd></div><div><dt>Works with</dt><dd>" + peers.length + "</dd></div></dl>" +
+      (peers.length ? '<p class="rsd__l">Works with</p><p class="rsd__peers">' + peers.map(function (x) { return x === "hub" ? '<span class="rsd__peer rsd__peer--hub"><span class="wk__av" style="background:#161412" aria-hidden="true">T</span>Totality</span>' : '<button type="button" class="rsd__peer" data-peer="' + x + '"><span class="wk__av" style="background:' + A[x].color + '" aria-hidden="true">' + A[x].name.charAt(0) + "</span>" + A[x].name + "</button>"; }).join("") + "</p>" : "") +
+      '<p class="rsd__l">Latest messages</p>' + (a.log.length ? '<ul class="rd__log">' + a.log.map(function (r) { return "<li><span>" + r.t + "</span><span><b>" + NAME(r.from) + (r.to ? " to " + NAME(r.to) : "") + "</b> " + esc(r.text) + "</span></li>"; }).join("") + "</ul>" : '<p class="rsd__p">No messages yet this morning.</p>');
+  }
+  function drawDetail(anim) {
+    if (!S.sel || !document.body.classList.contains("run-drawer")) return;
+    if (anim) swap(side, function () { side.innerHTML = sideHTML(); });
+    else if (!side._busy) side.innerHTML = sideHTML();
+  }
+  function pick(id) {
+    var was = S.sel; S.sel = id;
+    root.querySelectorAll(".wk").forEach(function (x) { var on = x.dataset.a === S.sel; x.classList.toggle("is-sel", on); x.setAttribute("aria-pressed", on); });
+    if (!id) { window.AgDrawer && AgDrawer.shut(); return; }
+    var open = document.body.classList.contains("run-drawer") && $("drawer").classList.contains("is-open");
+    document.body.classList.add("run-drawer");
+    if (open && was) drawDetail(true); else { side.innerHTML = sideHTML(); window.AgDrawer && AgDrawer.open(); }
   }
   root.addEventListener("click", function (e) {
-    var t = e.target.closest(".rt"); if (!t) return;
-    var was = S.sel; S.sel = S.sel === t.dataset.a ? null : t.dataset.a;
-    root.querySelectorAll(".rt").forEach(function (x) { var on = x.dataset.a === S.sel; x.classList.toggle("is-sel", on); x.setAttribute("aria-pressed", on); });
-    drawDetail(!!was && !!S.sel);
+    var t = e.target.closest(".wk"); if (!t) return;
+    pick(S.sel === t.dataset.a ? null : t.dataset.a);
   });
-  root.addEventListener("change", function (e) {
+  side.addEventListener("click", function (e) {
+    var p = e.target.closest("[data-peer]"); if (p) { pick(p.dataset.peer); return; }
+    var k = e.target.closest("[data-ask]");
+    if (k) {
+      var card = $(k.dataset.ask); if (!card) return;
+      if (matchMedia("(max-width: 1000px)").matches) window.AgDrawer && AgDrawer.shut();
+      card.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+      card.classList.remove("is-flag"); void card.offsetWidth; card.classList.add("is-flag");
+    }
+  });
+  side.addEventListener("change", function (e) {
     if (e.target.id !== "rd-run") return;
     var a = A[S.sel]; a.paused = !e.target.checked;
-    root.querySelector('.rt[data-a="' + a.id + '"]').classList.toggle("is-paused", a.paused);
+    root.querySelector('.wk[data-a="' + a.id + '"]').classList.toggle("is-paused", a.paused);
     set(a.id); note("you", a.id, a.paused ? "Paused. Steps that need this agent will wait." : "Resumed.", "you");
-    setTimeout(function () { drawDetail(false); }, 260);
   });
+  // the drawer shut (its close button, Escape, or another agent's panel): nothing stays selected here
+  new MutationObserver(function () {
+    if (!$("drawer").classList.contains("is-open") || !document.body.classList.contains("run-drawer")) {
+      if (S.sel) { S.sel = null; root.querySelectorAll(".wk.is-sel").forEach(function (x) { x.classList.remove("is-sel"); x.setAttribute("aria-pressed", "false"); }); }
+    }
+  }).observe($("drawer"), { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(function () { if (S.sel) drawDetail(false); }).observe($("run-asks"), { childList: true });
+
   function slide(el, open) {
     if (REDUCE) { el.hidden = !open; return; }
     var from = el.hidden ? 0 : el.offsetHeight; el.hidden = false; el.style.height = "auto"; var to = open ? el.offsetHeight : 0;
@@ -290,8 +333,8 @@
   }
   function swap(el, render) {
     if (REDUCE) { render(); return; }
-    var h0 = el.offsetHeight; el.style.transition = "opacity .14s ease"; el.style.opacity = "0";
-    setTimeout(function () {
+    var h0 = el.offsetHeight; el.style.transition = "opacity .14s ease"; el.style.opacity = "0"; el._busy = true;
+    setTimeout(function () { el._busy = false;
       render(); el.style.height = ""; var h1 = el.offsetHeight; el.style.height = h0 + "px"; el.style.overflow = "hidden"; void el.offsetHeight;
       el.style.transition = "height .36s cubic-bezier(.3,.7,.3,1), opacity .28s ease"; el.style.height = h1 + "px"; el.style.opacity = "1";
       setTimeout(function () { el.style.transition = el.style.height = el.style.overflow = el.style.opacity = ""; }, 380);
@@ -440,7 +483,6 @@
   }, 3300);
 
   drawStack(); drawTrialFrame(); readout({ label: "—", set: "—", shots: [], cycle: "—" }); drawDeal(); count();
-  window.addEventListener("resize", function () { var s = $("rs-links"); if (s) s.innerHTML = ""; });
   story();
   $("run-again").addEventListener("click", function () { location.hash = "work"; location.reload(); });
 })();

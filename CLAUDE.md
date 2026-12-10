@@ -285,10 +285,16 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   Vision measures live on a warpage chart against the 1.2 mm spec and the twin's band, you pick each next run's settings
   until one passes, and the negotiator closes on a price line between the $1,060 contract price and brief v2's $1,240
   ceiling (counter once, the Contract Checker strikes a force majeure exclusion), then you sign (or walk away); after
-  signing, cover rises to 61 days. Each message draws a line between the two agents' tiles and adds a row to "Between
-  Agents"; asks are cards under "Waiting for You" (a count on the tab), and in automatic mode the small ones under the
-  "Who acts" limit go ahead on their own (signing never does). Selecting a tile opens its details with a Running switch;
-  pausing an agent holds steps that need it. Background lines keep the rest of the stack moving. "Start over" reloads.
+  signing, cover rises to 61 days. Each message shows on both tiles for a few seconds ("To Resin Stock" on the sender, "From
+  Totality" on the receiver, each washing briefly; lines drawn between tiles crossed the content and the user hated them)
+  and adds a row to "Between Agents"; asks are cards under "Waiting for You" (a count on the tab), and in automatic mode the small ones under the
+  "Who acts" limit go ahead on their own (signing never does). Selecting a tile opens the page's side drawer (`#run-side`, beside agents.js's
+  `#d-side`; `body.run-drawer` picks which shows; agents-views.js exposes `window.AgDrawer`), which on wide screens makes
+  room so "Waiting for You" stays uncovered (the user's condition): layer, name, role, status and a Running switch, what
+  it's waiting on you for with "See the request", now, its brief, sent, received, and works-with counts, the agents it
+  works with (each opens its panel), and its messages. Pausing an agent holds steps that need it. Tiles are `.wk` (the
+  roster owns `.rt`, the live map `.lk`); lanes reflow by the card's width (a container query). On phones "Waiting for
+  You" comes first and "Between Agents" last. The Live map stays as an alternative view (the user's call). Background lines keep the rest of the stack moving. "Start over" reloads.
 - agents 2 (the agents page in sans, reached from a dropdown on "agents") was removed with its dropdown on 2026-11-06 (in
   git history).
 - **House style (2026-11-05): the agents page's look is the default for new pages.** The user likes it and asked for
