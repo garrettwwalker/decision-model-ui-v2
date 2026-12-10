@@ -116,3 +116,73 @@
 .ws__facts dl > div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0.6rem; }
 .ws__facts dt { font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
 .ws__facts dd { margin: 0; font-size: 0.8rem; line-height: 1.45; color: var(--ink-2); }
+
+/* what the agents see: the chance behind the decision, its trend, and what the information agents surfaced */
+.wi { display: grid; gap: 0.55rem; padding: 0.85rem 0.95rem 0.7rem; border-radius: var(--r-sm); background: var(--mist); }
+.wi .ws__l { margin: 0; }
+.wi__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.wi__q { margin: 0; font-size: 0.76rem; line-height: 1.35; color: var(--ink-2); }
+.wi__p { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.15rem 0 0; }
+.wi__p b { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--accent); }
+.wi__d { padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 0.7rem; font-weight: 800; }
+.wi__sp { flex: none; width: 8rem; height: 2.4rem; overflow: visible; }
+.wi__sp polyline { fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.wi__sp circle { fill: var(--accent); }
+.wi__sig { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.wi__sig li { display: grid; gap: 0.15rem; padding: 0.5rem 0; border-top: 1px solid var(--mist-3); }
+.wi__w { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; font-size: 0.72rem; }
+.wi__w b { font-weight: 800; }
+.wi__at { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wi__e { margin-left: auto; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 800; }
+.wi__e--up { background: var(--accent-soft); color: var(--accent-ink); }
+.wi__e--down { background: var(--green-soft); color: var(--green-ink); }
+.wi__e--flat { background: var(--mist-2); color: var(--ink-3); }
+.wi__x { font-size: 0.8rem; line-height: 1.45; color: var(--ink); }
+.wi__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.wi__more > div { min-height: 0; overflow: hidden; }
+.wi.is-open .wi__more { grid-template-rows: 1fr; }
+.wi__flip { margin: 0.2rem 0 0.3rem; padding-top: 0.5rem; border-top: 1px solid var(--mist-3); font-size: 0.8rem; line-height: 1.45; color: var(--ink-2); }
+.wi__flip b { display: block; margin-bottom: 0.1rem; font-size: 0.72rem; color: var(--ink); }
+.ws__more { justify-self: start; padding: 0.2rem 0; border: 0; background: none; font: inherit; font-size: 0.76rem; font-weight: 700; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--mist-3); text-underline-offset: 3px; }
+.ws__more:hover { text-decoration-color: var(--ink); }
+
+/* terms you set, as small segmented choices; a stepper for the revisit level */
+.ws__fld { display: grid; gap: 0.3rem; }
+.ws__fl { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); }
+.ws__fn { font-size: 0.72rem; line-height: 1.4; color: var(--ink-3); }
+.ws__seg { display: inline-flex; gap: 2px; justify-self: start; padding: 3px; border-radius: 999px; background: var(--mist-2); }
+.ws__seg--wrap { flex-wrap: wrap; border-radius: 14px; }
+.ws__seg button { padding: 0.28rem 0.7rem; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
+.ws__seg button:hover { color: var(--ink); }
+.ws__seg button.is-on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(22, 20, 18, 0.14); }
+.ws__nd { display: inline-flex; align-items: center; gap: 0.2rem; justify-self: start; padding: 3px; border-radius: 999px; background: var(--mist-2); }
+.ws__nd button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; font: inherit; font-size: 1rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.ws__nd button:hover { background: var(--mist); }
+.ws__nd b { min-width: 3.2rem; text-align: center; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+
+/* a document's flagged clauses: accept, or ask for the fix */
+.ws__ln { display: grid; gap: 0.3rem; }
+.ws__lc { margin-bottom: 0.2rem; }
+.ws__lc button { font-size: 0.68rem; padding: 0.2rem 0.6rem; }
+
+/* follow-up questions, and your own */
+.ws__fq { margin: 0.2rem 0 0; font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+.ws__fq::before { content: "You: "; color: var(--ink-3); }
+.ws__ask { display: grid; gap: 0.45rem; }
+.ws__in { display: flex; gap: 0.4rem; }
+.ws__inp { flex: 1; min-width: 0; padding: 0.45rem 0.75rem; border: 0; border-radius: 999px; background: var(--mist); font: inherit; font-size: 0.8rem; color: var(--ink); transition: background-color 0.2s ease, box-shadow 0.2s ease; }
+.ws__inp:focus { outline: none; background: #fff; box-shadow: var(--shadow-sm); }
+
+/* opening a draft elsewhere; not connected yet */
+.ws__act { flex-wrap: wrap; align-items: center; }
+.ws__out { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; margin: 0 0 0 auto; font-size: 0.7rem; color: var(--ink-3); }
+.ws__out > span { font-weight: 600; }
+.ws__ext { padding: 0.1rem 0; border: 0; background: none; font: inherit; font-size: 0.7rem; font-weight: 700; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--mist-3); text-underline-offset: 3px; }
+.ws__ext:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.ws__out--rec { margin: 0.1rem 0 0; }
+
+/* your own step; the call's note */
+.ws__add { display: grid; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.ws__add .ws__inp { border-radius: var(--r-sm); }
+.ws__note { min-height: 2.6rem; }
+.ws__done small { display: block; margin-top: 0.3rem; font-size: 0.76rem; font-weight: 500; color: var(--ink-2); }

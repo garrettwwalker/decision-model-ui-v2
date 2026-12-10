@@ -257,6 +257,10 @@
         if (ev === "link") note("you", null, "Opened " + s.go.replace(/^Open /, "") + " in a new tab.");
       };
     }
+    // what the information agents have surfaced this morning, straight from the stack
+    var sense = LIST.filter(function (r) { return r[1] === "sense"; }).map(function (r) { return r[0]; });
+    c.intel = Object.assign({}, WorkIntel.hormuz, { now: S.p, delta: "+" + (S.p - 27) + "% since 06:00",
+      signals: S.thread.filter(function (r) { return sense.indexOf(r.from) >= 0 || r.from === "stock"; }).slice(0, 6).map(function (r) { return [NAME(r.from), r.text, r.t, ""]; }) });
     Work.open(c);
   }
   function markCards() { S.asks.forEach(function (c) { c.el && c.el.classList.toggle("is-open", S.work === c.id); }); }

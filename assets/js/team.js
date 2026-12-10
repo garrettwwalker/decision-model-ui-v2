@@ -62,6 +62,7 @@
     var sel = st.choice[d.id] != null ? st.choice[d.id] : d.pick, o = d.opts[sel], over = o.cost >= LIMIT;
     t.kicker = "For " + dd.short + ", decide by " + dayLow(d.due[0], d.due[1]);
     t.text = d.context; t.from = "workflows";
+    t.intel = Object.assign({}, WorkIntel[d.dir === "strike" ? "gebze" : "hormuz"]); t.flip = d.flip;
     t.figs = [["Option", o.t], ["Cost", o.cost ? kmoney(o.cost) : "$0"]];
     t.steps = t.steps.filter(function (s) { return !s.boss; });
     if (over) t.steps.push({ kind: "email", boss: true, need: true, agent: "Totality", title: "Ask " + P.boss.first + " to approve it", to: P.boss.name + ", " + P.boss.role,

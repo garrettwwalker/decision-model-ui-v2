@@ -753,6 +753,8 @@
       lines: x.diff.map(function (r) { return ["ok", r[0] + ": " + r[1] + " becomes " + r[2]]; }) }]).map(function (s) { return Object.assign({}, s); }) };
     t = Work.state(t);
     t.title = x.title; t.text = x.why; t.figs = [["Cost", x.costText]];
+    var ik = { hormuz: "hormuz", redsea: "redsea", strike: "gebze", feeders: "feeders" }[x.q.id];
+    if (ik) { t.intel = Object.assign({}, WorkIntel[ik]); if (x.q.p != null) t.intel.now = Math.round(x.q.p); }
     t.kicker = (x.kind === "Strategy" ? "Strategy change" : x.kind) + ", from " + a.name;
     t.from = "agents-queue";
     t.opts = [{ label: x.rev ? "Approve" : "Sign off", verb: x.rev ? "approve it" : "sign it off" }, { label: "Decline", free: true }];

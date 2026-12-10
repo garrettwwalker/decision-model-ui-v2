@@ -511,7 +511,18 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   drawer through `Work.host()`), with numbered steps of kinds research, doc (markup: struck, added, flagged, and a fix),
   check and approval (an editable message to a named person, who replies), email (an agent's draft, editable, with
   rewrite chips), choose, and link (elsewhere on Penumbra), then "Your call", whose go-ahead stays disabled until the needed
-  steps are done. Step states persist in localStorage (`daybreak.work`). `assets/js/work-tasks.js` (`WorkTasks(id)`)
+  steps are done. Step states persist in localStorage (`daybreak.work`). Made more reliant on the user's input the same
+  day (the user wanted less of a quick sign-off, more of what the agents surface, and outside tools): "What the agents see"
+  at the top (Totality's chance for the question behind the decision, a sparkline, the information agents' findings each
+  with a red or green effect pill, two shown and the rest with "What would change the call" behind "Show N more";
+  `WorkIntel` topics in work-tasks.js, hormuz, sanctions, gebze, redsea, feeders; Agents at Work fills it from the live
+  stack); a "set" step of terms as small segmented choices whose values (`{vol}`, `{slots}` ...) flow into every draft
+  you haven't edited and into the figures; follow-up chips and your own question under each research answer; each
+  flagged clause in a document is Accept or the fix, then "Send the markup"; "Add a step" (your own, given to one of
+  the task's agents or people); and the call carries a revisit level (a −/+ stepper on the chance), who's kept in the
+  loop, and a note for the record. "Open in" Gmail, Outlook, Google Docs, Word, Slack, or Teams on each draft, and "Keep
+  a record in" Google Docs, Google Calendar, or Asana under the call: not connected yet (no integration agreements), so
+  each says so in a toast. `assets/js/work-tasks.js` (`WorkTasks(id)`)
   holds tasks shared across pages under one id: the brief's three decisions (`resin-bridge`, `kf-book`, `war-cover`; the
   last two are also the agents queue's q-booking and q-cover, so a decision made in the brief leaves that queue) and the
   memo's four options (`memo-*`). Where they live: the brief's decisions ("Work on it" with a step count; the old Details
