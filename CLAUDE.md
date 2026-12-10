@@ -309,7 +309,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   `#d-side`; `body.run-drawer` picks which shows; agents-views.js exposes `window.AgDrawer`), which on wide screens makes
   room so "Waiting for You" stays uncovered (the user's condition): layer, name, role, status and a Running switch, what
   it's waiting on you for with "See the request", now, its brief, sent, received, and works-with counts, the agents it
-  works with (each opens its panel), and its messages. Pausing an agent holds steps that need it. Tiles are `.wk` (the
+  works with (each opens its panel), and its messages. Pausing an agent holds steps that need it. Its Running switch, and the agent panel's "Acts on its own", redraw the panel only once the switch has slid (a redraw mid-slide replaced it unmoved). Tiles are `.wk` (the
   roster owns `.rt`, the live map `.lk`); lanes reflow by the card's width (a container query). On phones "Waiting for
   You" comes first and "Between Agents" last. The Live map stays as an alternative view (the user's call). Background lines keep the rest of the stack moving. "Start over" reloads.
 - agents 2 (the agents page in sans, reached from a dropdown on "agents") was removed with its dropdown on 2026-11-06 (in

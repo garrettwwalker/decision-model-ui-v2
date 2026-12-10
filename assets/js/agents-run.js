@@ -423,7 +423,9 @@
     if (e.target.id !== "rd-run") return;
     var a = A[S.sel]; a.paused = !e.target.checked;
     root.querySelector('.wk[data-a="' + a.id + '"]').classList.toggle("is-paused", a.paused);
-    set(a.id); note("you", a.id, a.paused ? "Paused. Steps that need this agent will wait." : "Resumed.", "you");
+    // the panel redraws only after the switch has slid: a redraw mid-slide replaced it unmoved
+    side._busy = true;
+    setTimeout(function () { side._busy = false; set(a.id); note("you", a.id, a.paused ? "Paused. Steps that need this agent will wait." : "Resumed.", "you"); }, 260);
   });
   // the drawer shut (its close button, Escape, or another agent's panel): nothing stays selected here
   new MutationObserver(function () {

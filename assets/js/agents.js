@@ -538,7 +538,7 @@
     var sw = el("label", { class: "switch side__auto" });
     var tx = el("span", { class: "switch__text" }, "Acts on its own"); tx.appendChild(el("small", null, autoNote(a))); sw.appendChild(tx);
     var cb = el("input", { type: "checkbox" }); cb.checked = S.mode === "auto" && a.auto; cb.disabled = S.mode === "manual";
-    cb.addEventListener("change", function () { a.auto = cb.checked; drawAll(); });
+    cb.addEventListener("change", function () { a.auto = cb.checked; setTimeout(drawAll, 260); });  // redraw after the switch has slid, or it is replaced unmoved
     sw.appendChild(cb); sw.appendChild(el("span", { class: "switch__ui", "aria-hidden": "true" }));
     ctl.appendChild(sw);
     }
