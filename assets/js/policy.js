@@ -604,14 +604,13 @@
   $("#cal").addEventListener("focusin", function (e) { var t = e.target.closest("[data-tip]"); if (t) showPop(t, "<span>" + t.dataset.tip + "</span>"); });
   $("#cal").addEventListener("focusout", hidePop);
 
-  // ---------- 9 and 10 ----------
-  function drawSources() {
-    $("#src").innerHTML = P.SOURCES.map(function (s) { return '<li class="h-card"><b>' + s.t + "</b><p>" + s.s + "</p><small>" + s.fresh + "</small></li>"; }).join("");
+  // ---------- 9 ----------
+  function drawAsks() {
     $("#asks").innerHTML = P.ASKS.map(function (q) { return '<li><a class="ask" href="ask.html?q=' + encodeURIComponent(q) + '">' + q + "</a></li>"; }).join("");
   }
 
   // ---------- start ----------
-  drawFigs(true); drawRank(); drawFilters(); drawLand(); drawPanel(false); drawMatrix(); drawGround(); drawCover(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawSources();
+  drawFigs(true); drawRank(); drawFilters(); drawLand(); drawPanel(false); drawMatrix(); drawGround(); drawCover(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawAsks();
   if (window.Reveal) Reveal(".rank, .ch, .cover, .mx");
   if (window.CountIn) CountIn(".fig__v");
 })();

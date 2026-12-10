@@ -458,17 +458,6 @@ window.POLICY = (function () {
   var CALROW = { preempt: "us", doj: "agency", biosafe: "us", bis: "agency", fda: "agency", casb271: "ca", traiga: "tx", sb6: "tx",
     txwater: "tx", maload: "ma", malabs: "ma", mlsc: "ma", ilgipa: "il", moratorium: "calder", wetlands: "calder", cambridge: "cam", abatement: "pell" };
 
-  var SOURCES = [
-    { t: "Congress", s: "Bill text, cosponsors, committee schedules, and floor statements", fresh: "Checked 12 minutes ago" },
-    { t: "Federal Register and agency dockets", s: "Notices, proposed and final rules, and public comments", fresh: "Checked 40 minutes ago" },
-    { t: "State legislatures", s: "California, Massachusetts, Texas, New York, and Illinois: bills, hearings, and votes", fresh: "Checked an hour ago" },
-    { t: "Town and county records", s: "North Calder warrants, minutes, and conservation filings; Cambridge and Pell County agendas", fresh: "Checked this morning" },
-    { t: "Meeting video", s: "Community access TV and hearing archives, transcribed and searched", fresh: "New footage from November 18" },
-    { t: "Lobbying and campaign disclosures", s: "Federal and state lobbying reports and campaign finance filings", fresh: "Updated quarterly; last on October 20" },
-    { t: "News and opinion", s: "National, trade, and local outlets, including the regional daily and town papers", fresh: "Checked 8 minutes ago" },
-    { t: "Social and community posts", s: "Public posts from officials, groups, and community pages we follow", fresh: "Checked 20 minutes ago" }
-  ];
-
   var ASKS = [
     "What happens to our 2028 capacity if the North Calder moratorium passes?",
     "Which offices should we meet before the Planning Board vote on January 12?",
@@ -479,5 +468,5 @@ window.POLICY = (function () {
   ];
 
   return { ASSETS: ASSETS, M: M, PEOPLE: PEOPLE, STATEMENTS: STATEMENTS, INCOMING: INCOMING, GROUND: GROUND,
-    TURNOUT: TURNOUT, PETITION: PETITION, CAL: CAL, CALROW: CALROW, SOURCES: SOURCES, ASKS: ASKS, history: history };
+    TURNOUT: TURNOUT, PETITION: PETITION, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history };
 })();

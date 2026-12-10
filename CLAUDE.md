@@ -427,7 +427,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   filterable stakeholder list and a sticky panel: stance, tie meter, owner, last contact, history, ask, next step), 6
   Newsroom ("On the Record" until the user renamed it; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
   Coming In (incoming officials and how each moves the odds), 8 The 2027 Calendar (sessions, deadlines, and each chain
-  step as a dot on one Gantt), 9 What We Watch (source types and freshness), 10 You Might Also Ask.
+  step as a dot on one Gantt), 9 You Might Also Ask (a "What We Watch" section of source types was removed at the user's request).
   Its segmented controls are `.sg` (a cream track and sliding white pill), not `.seg`: app.css's older `.seg` rules gave
   the track a border and styled the pill's span, unseating it. The ranking bars are rounded at both ends (a square start
   read as cut off), and the openings' dollar figures stay black.
