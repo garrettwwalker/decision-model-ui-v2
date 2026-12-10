@@ -452,19 +452,16 @@ main, .footer { position: relative; z-index: 2; }
 .pv-st--done { background: rgba(94, 214, 138, 0.15); color: #6fdc96; box-shadow: none; } /* green by the user's request: the page's one exception to keeping off greens */
 .pv-st--doing { background: rgba(255, 210, 90, 0.14); color: var(--a-gold); box-shadow: none; }
 /* the agents card, from the seed deck's slide 9: Totality a dark disc ringed in amber inside its glow, the team's agents
-   circling it on one faint orbit; now and then a link lights between the hub and one agent (the feedback loop), each in
-   turn. The glow breathes. Still under reduced motion. */
-.pv-orb { padding: 0; height: clamp(7.5rem, 10vw, 9.5rem); overflow: hidden; }
-.pv-orb__svg { display: block; width: 100%; height: 100%; }
-.pv-orb__path { fill: none; stroke-width: 1; }
+   circling it, each trailing a fading arc of its orbit. The glow breathes. Still under reduced motion. */
+.pv-orb { padding: 0.5rem; flex: 1; min-height: 7.5rem; display: flex; } /* fills the card's foot, the system growing with it */
+.pv-orb__svg { display: block; flex: 1; width: 100%; min-height: 0; overflow: visible; }
+.pv-orb__trail { fill: none; stroke-width: 1; stroke-linecap: round; } /* each agent trails a fading arc of its orbit */
 .pv-orb__hub { fill: #07080b; stroke: var(--a-amber); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(255, 170, 64, 0.7)); }
 .pv-orb__glow { transform-box: fill-box; transform-origin: center; animation: ecl-breathe 5s ease-in-out infinite; }
 @keyframes ecl-breathe { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
-.pv-orb__spin { transform-origin: 120px 59px; animation: orb-spin 60s linear infinite; }
+.pv-orb__spin { transform-origin: 0 0; animation: orb-spin 40s linear infinite; }
 @keyframes orb-spin { to { transform: rotate(360deg); } }
-.pv-orb__link { stroke: var(--c); stroke-width: 1; stroke-linecap: round; opacity: 0; animation: orb-link 10s ease-in-out infinite; animation-delay: var(--d); }
-@keyframes orb-link { 0%, 22%, 100% { opacity: 0; } 9% { opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .pv-orb__glow, .pv-orb__spin, .pv-orb__link { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pv-orb__glow, .pv-orb__spin { animation: none; } }
 .pv-av { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-weight: 800; background: rgba(236, 238, 242, 0.1); color: var(--moon); }
 /* the decision lab's grid sits out of the flow, so the card's neighbours set its height; landing.js picks its columns and rows to fit */
 .pv-mid { flex: 1; position: relative; min-height: 6rem; }
@@ -475,7 +472,7 @@ main, .footer { position: relative; z-index: 2; }
 @media (max-width: 1240px) { .modes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 60rem; } }
 @media (max-width: 760px) {
   .modes__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; gap: 2.5rem; }
-  .pv-mid { flex: none; aspect-ratio: 2 / 1; } /* one card to a row: no neighbour sets its height, so the box takes a shape of its own */
+  .pv-mid, .pv-orb { flex: none; aspect-ratio: 2 / 1; } /* one card to a row: no neighbour sets its height, so the box takes a shape of its own */
 }
 
 /* ---------- What should I do? A moon chart ----------

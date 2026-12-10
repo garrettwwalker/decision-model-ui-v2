@@ -282,32 +282,42 @@
             <h3 class="h3">Agentic orchestration</h3>
             <p class="mode__desc">A live view of every agent working on your questions, and what’s waiting for your sign-off.</p>
             <div class="pv pv-orb" aria-hidden="true">
-              <svg viewBox="0 0 240 118" class="pv-orb__svg">
+              <svg viewBox="-54 -54 108 108" class="pv-orb__svg" preserveAspectRatio="xMidYMid meet">
                 <defs>
                   <radialGradient id="daybreak-orb-glow">
                     <stop offset="0.3" stop-color="#ffaa40" stop-opacity="0.32"/>
                     <stop offset="0.65" stop-color="#ff7a3c" stop-opacity="0.1"/>
                     <stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/>
                   </radialGradient>
-                  <linearGradient id="daybreak-orb-path" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#eceef2" stop-opacity="0.38"/>
-                    <stop offset="0.55" stop-color="#eceef2" stop-opacity="0.08"/>
-                    <stop offset="1" stop-color="#eceef2" stop-opacity="0.3"/>
+                  <linearGradient id="daybreak-orb-t0" gradientUnits="userSpaceOnUse" x1="-38.1" y1="17.7" x2="-36.4" y2="-21.0">
+                    <stop offset="0" stop-color="#eceef2" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#eceef2" stop-opacity="0.55"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-t1" gradientUnits="userSpaceOnUse" x1="-14.4" y1="-39.5" x2="24.1" y2="-34.4">
+                    <stop offset="0" stop-color="#ffaa40" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#ffaa40" stop-opacity="0.55"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-t2" gradientUnits="userSpaceOnUse" x1="36.4" y1="-21.0" x2="38.1" y2="17.7">
+                    <stop offset="0" stop-color="#ffd25a" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#ffd25a" stop-opacity="0.55"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-t3" gradientUnits="userSpaceOnUse" x1="14.4" y1="39.5" x2="-24.1" y2="34.4">
+                    <stop offset="0" stop-color="#ff7aaa" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#ff7aaa" stop-opacity="0.55"/>
                   </linearGradient>
                 </defs>
-                <circle class="pv-orb__glow" cx="120" cy="59" r="34" fill="url(#daybreak-orb-glow)"/>
-                <circle class="pv-orb__path" cx="120" cy="59" r="42" stroke="url(#daybreak-orb-path)"/>
+                <circle class="pv-orb__glow" r="34" fill="url(#daybreak-orb-glow)"/>
                 <g class="pv-orb__spin">
-                  <line class="pv-orb__link" x1="105.7" y1="50.8" x2="87.1" y2="40" style="--c:#eceef2;--d:0s"/>
-                  <line class="pv-orb__link" x1="129.5" y1="45.5" x2="141.8" y2="27.9" style="--c:#ffaa40;--d:-7.5s"/>
-                  <line class="pv-orb__link" x1="135" y1="66" x2="154.4" y2="75.1" style="--c:#ffd25a;--d:-5s"/>
-                  <line class="pv-orb__link" x1="110.5" y1="72.5" x2="98.2" y2="90.1" style="--c:#ff7aaa;--d:-2.5s"/>
-                  <circle class="pv-orb__agent" cx="83.6" cy="38" r="3.6" fill="#eceef2"/>
-                  <circle class="pv-orb__agent" cx="144.1" cy="24.6" r="3.6" fill="#ffaa40"/>
-                  <circle class="pv-orb__agent" cx="158.1" cy="76.7" r="3.6" fill="#ffd25a"/>
-                  <circle class="pv-orb__agent" cx="95.9" cy="93.4" r="3.6" fill="#ff7aaa"/>
+                  <path class="pv-orb__trail" d="M-38.1 17.7A42 42 0 0 1 -36.4 -21.0" stroke="url(#daybreak-orb-t0)"/>
+                  <path class="pv-orb__trail" d="M-14.4 -39.5A42 42 0 0 1 24.1 -34.4" stroke="url(#daybreak-orb-t1)"/>
+                  <path class="pv-orb__trail" d="M36.4 -21.0A42 42 0 0 1 38.1 17.7" stroke="url(#daybreak-orb-t2)"/>
+                  <path class="pv-orb__trail" d="M14.4 39.5A42 42 0 0 1 -24.1 34.4" stroke="url(#daybreak-orb-t3)"/>
+                  <circle class="pv-orb__agent" cx="-36.4" cy="-21.0" r="3.6" fill="#eceef2"/>
+                  <circle class="pv-orb__agent" cx="24.1" cy="-34.4" r="3.6" fill="#ffaa40"/>
+                  <circle class="pv-orb__agent" cx="38.1" cy="17.7" r="3.6" fill="#ffd25a"/>
+                  <circle class="pv-orb__agent" cx="-24.1" cy="34.4" r="3.6" fill="#ff7aaa"/>
                 </g>
-                <circle class="pv-orb__hub" cx="120" cy="59" r="12.5"/>
+                <circle class="pv-orb__hub" r="12.5"/>
               </svg>
             </div>
           </article>
