@@ -478,12 +478,18 @@ window.POLICY = (function () {
     txwater: "tx", maload: "ma", malabs: "ma", mlsc: "ma", ilgipa: "il", moratorium: "calder", wetlands: "calder", cambridge: "cam", abatement: "pell" };
 
   var ASKS = [
-    "What happens to our 2028 capacity if the North Calder moratorium passes?",
-    "Which offices should we meet before the Planning Board vote on January 12?",
-    "How would the safeguards bill change if it rides on the defense authorization?",
-    "What would it take to get Sen. Whitford to back a preemption compromise?",
-    "Should we move the expansion to Texas now rather than wait for the vote?",
-    "Which customers abroad would the export rule hit first?"
+    { k: "MA", q: "What happens to our 2028 capacity if the North Calder moratorium passes?" },
+    { k: "MA", q: "Which offices should we meet before the Planning Board vote on January 12?" },
+    { k: "MA", q: "How would a 20 MW threshold in the large-load bill affect phase 2?" },
+    { k: "US", q: "How would the biodesign screening bill change if it rides on the defense authorization?" },
+    { k: "US", q: "What would it take to get Sen. Whitford to back a preemption compromise?" },
+    { k: "US", q: "Which customers abroad would the export rule hit first?" },
+    { k: "TX", q: "Should we move the expansion to Texas now rather than wait for the North Calder vote?" },
+    { k: "TX", q: "How would a groundwater cap in Pell County change our cooling plan?" },
+    { k: "CA", q: "Could Sen. Rao’s committee pass the biodesign audits bill this year?" },
+    { k: "CA", q: "What would yearly audits cost us for each California customer?" },
+    { k: "NY", q: "What will the RAISE Act change in our model provider contracts?" },
+    { k: "IL", q: "Which partner data would we lose under the Illinois genetic data bill?" }
   ];
 
   return { ASSETS: ASSETS, M: M, TEAM: TEAM, COLLAB: COLLAB, PEOPLE: PEOPLE, STATEMENTS: STATEMENTS, INCOMING: INCOMING, GROUND: GROUND,

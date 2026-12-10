@@ -11,7 +11,7 @@
   var personById = {}; PEOPLE.forEach(function (p) { personById[p.id] = p; });
 
   var S = { level: "all", kind: "all", state: null, q: "", sel: "moratorium", tab: "stand", assumed: {}, mapMode: "cost",
-    ppType: "all", ppSel: "okafor", recKind: "all", grTab: "timeline" };
+    ppSel: "selectboard", grTab: "timeline", ppAll: false, recAll: false, calAll: false, histAll: false, tlAll: false, netOpen: null, colOpen: false };
 
   // ---------- numbers and words ----------
   function chance(m) {
@@ -35,6 +35,12 @@
   }
   var JUR = { US: "Federal", CA: "California", TX: "Texas", MA: "Massachusetts", NY: "New York", IL: "Illinois" };
   function where(m) { return m.place ? m.place + ", " + JUR[m.jur] : JUR[m.jur]; }
+  // the page follows one measure: its jurisdiction ("US" for federal, else the state, with a state's towns and counties)
+  // scopes the exposure grid, stakeholders, newsroom, incoming officials, calendar, and questions
+  function keyOf(m) { return m.level === "federal" ? "US" : m.jur; }
+  function scopeName(k) { return k === "US" ? "federal" : JUR[k]; }
+  function cur() { return byId[S.sel]; }
+  var GROUND_IDS = ["moratorium", "wetlands", "maload", "mlsc"];
   function stageName(m) { return m.law ? "In force" : m.stages[m.at]; }
   function nextStep(m) {
     for (var i = 0; i < m.chain.length; i++) if (!m.chain[i].done) return { s: m.chain[i], i: i };
@@ -182,7 +188,7 @@
       var b = e.target.closest(".tile.is-on"); if (!b) return;
       S.state = S.state === b.dataset.st ? null : b.dataset.st;
       if (S.state && S.level === "federal") S.level = "all";
-      drawFilters(); drawLand();
+      drawFilters(); drawLand(); pickTop();
     };
     host.onmouseover = function (e) {
       var b = e.target.closest(".tile.is-on"); if (!b) return;
@@ -198,7 +204,7 @@
     var fed = M.filter(function (m) { return m.level === "federal"; });
     var fr = fed.reduce(function (s, m) { return s + Math.max(0, exp(m)); }, 0);
     $("#map-fed").innerHTML = '<button type="button" class="fedbtn' + (S.level === "federal" ? " is-sel" : "") + '"><b>Federal</b><span>' + fed.length + " measures, " + money(fr) + " expected cost</span></button>";
-    $("#map-fed .fedbtn").onclick = function () { S.level = S.level === "federal" ? "all" : "federal"; S.state = null; drawFilters(); drawLand(); };
+    $("#map-fed .fedbtn").onclick = function () { S.level = S.level === "federal" ? "all" : "federal"; S.state = null; drawFilters(); drawLand(); pickTop(); };
   }
 
   function spark(m) { // the chance over the last 13 weeks, as a small line ending in a dot
@@ -233,6 +239,10 @@
     if (e.key === "ArrowUp" && li.previousElementSibling) { e.preventDefault(); li.previousElementSibling.focus(); }
   });
   function drawLand() { drawMap(); drawRows(); }
+  function pickTop() { // choosing a state or level opens its largest measure, unless the open one is already in it
+    var ms = M.filter(visible).sort(function (a, b) { return Math.abs(exp(b)) - Math.abs(exp(a)); });
+    if (ms.length && !visible(cur())) select(ms[0].id, false);
+  }
 
   // ---------- the measure panel ----------
   var TABS = [["stand", "Status"], ["chain", "Path to passage"], ["us", "Impact"], ["who", "Stakeholders"]];
@@ -294,9 +304,12 @@
     });
     items.sort(function (a, b) { return D(a.d) - D(b.d); });
     if (!items.length) return "";
+    var past = items.filter(function (e) { return !e.up; }), hidden = 0;
+    if (!S.histAll && past.length > 2) { hidden = past.length - 2; items = items.slice(hidden); }
+    var more = past.length > 2 ? '<p class="more"><button type="button" class="btn-q" id="hist-all">' + (S.histAll ? "Show less" : "Show " + hidden + " earlier event" + (hidden > 1 ? "s" : "")) + "</button></p>" : "";
     return '<div class="hist"><p class="lbl">Legislative history</p><ol class="hist__list">' + items.map(function (e) {
       return '<li class="' + (e.up ? "is-up" : "") + '"><span class="hist__d">' + md(e.d) + "<small>" + D(e.d).getFullYear() + '</small></span><span class="hist__dot" aria-hidden="true"></span><span class="hist__b"><b>' + e.t + "</b>" + (e.n ? "<small>" + e.n + "</small>" : "") + "</span></li>";
-    }).join("") + "</ol></div>";
+    }).join("") + "</ol>" + more + "</div>";
   }
   // for a law in force: what it has changed for us so far, what's coming, and what it costs each year
   function tabOps(m) {
@@ -368,12 +381,13 @@
       if (S.assumed[key]) delete S.assumed[key]; else S.assumed[key] = true;
       refresh(); return;
     }
+    if (e.target.closest("#hist-all")) { S.histAll = !S.histAll; drawTab(true); return; }
     if (e.target.closest("#chain-reset")) {
       Object.keys(S.assumed).forEach(function (k) { if (k.indexOf(S.sel + ":") === 0) delete S.assumed[k]; });
       refresh(); return;
     }
     var pb = e.target.closest("[data-person]");
-    if (pb) { S.ppSel = pb.dataset.person; S.ppType = "all"; drawPeople(); $("#people").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth" }); }
+    if (pb) { S.ppSel = pb.dataset.person; if (!shownPeople().some(function (p) { return p.id === S.ppSel; })) S.ppAll = true; drawPeople(); $("#people").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth" }); }
   });
   function tabUs(m) {
     var hits = Object.keys(m.hits).sort(function (a, b) { return m.hits[b] - m.hits[a]; });
@@ -403,15 +417,30 @@
   function select(id, scroll) {
     if (!byId[id]) return;
     var changed = S.sel !== id; S.sel = id;
+    if (changed) { S.histAll = S.ppAll = S.recAll = S.calAll = S.tlAll = false; S.netOpen = null; S.colOpen = false; S.ppSel = null; }
     if (!visible(byId[id])) { S.level = "all"; S.kind = "all"; S.state = null; S.q = ""; drawFilters(); drawMap(); }
-    drawRows(); drawRank(); drawPanel(changed); drawMatrix(); drawCal();
+    drawRows(); drawRank(); drawPanel(changed);
+    if (changed) drawScoped();
     if (scroll) $("#mp").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
   }
-  function refresh() { drawFigs(false); drawRank(); drawMap(); drawRows(); drawPanel(false); drawMatrix(); }
+  function refresh() { drawFigs(false); drawRank(); drawMap(); drawRows(); drawPanel(false); drawMatrix(); drawCal(); }
+  // everything below the measure panel follows the selected measure's jurisdiction
+  function drawScoped() {
+    drawMatrix(); drawGroundScope(); drawNet(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawAsks(); renumber();
+    $("#ctx-n").innerHTML = cur().short + "<small>" + where(cur()) + "</small>";
+  }
+  function renumber() { // sections that don't apply to this measure hide, and the rest count on
+    var n = 0;
+    document.querySelectorAll("main > .sec").forEach(function (sec) { if (!sec.hidden) sec.querySelector(".sec__title > span").textContent = ++n; });
+  }
 
   // ---------- 3. the exposure matrix ----------
   function drawMatrix() {
-    var cols = M.filter(function (m) { return m.cost > 0; }).sort(function (a, b) { return exp(b) - exp(a); });
+    var k = keyOf(cur());
+    var cols = M.filter(function (m) { return m.cost > 0 && keyOf(m) === k; }).sort(function (a, b) { return exp(b) - exp(a); });
+    var rows = ASSETS.filter(function (a) { return cols.some(function (m) { return m.hits[a.id]; }); });
+    $("#hits-note").textContent = "Expected cost of each " + scopeName(k) + " threat, split across the business lines that the threat affects. Darker cells carry more money at risk.";
+    $("#mx").style.minWidth = (12 + cols.length * 6) + "rem";
     var cell = function (m, a) { // a measure's expected cost split across what it hits, by severity
       var w = m.hits[a]; if (!w) return 0;
       var tot = Object.keys(m.hits).reduce(function (s, k) { return s + m.hits[k]; }, 0);
@@ -421,7 +450,7 @@
     var head = "<thead><tr><th scope=\"col\" class=\"mx__corner\">Business line</th>" + cols.map(function (m) {
       return '<th scope="col" class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" data-m="' + m.id + '">' + m.short + "</button></th>";
     }).join("") + '<th scope="col" class="mx__tot">Total</th></tr></thead>';
-    var body = "<tbody>" + ASSETS.map(function (a) {
+    var body = "<tbody>" + rows.map(function (a) {
       var tot = 0;
       var tds = cols.map(function (m) {
         var v = cell(m, a.id); tot += v;
@@ -448,21 +477,24 @@
     barChart($("#turnout"), P.TURNOUT, function (v) { return v + " people"; });
     lineChart($("#petition"), P.PETITION, function (v) { return v.toLocaleString("en-US") + " signatures"; });
   }
+  function drawGroundScope() { $("#ground").hidden = GROUND_IDS.indexOf(S.sel) < 0; }
   var KINDS = { meeting: "Public meeting", protest: "Residents", legal: "Legal", us: "Corvane" };
   function drawGroundView(fade) {
     var v = $("#gr-view"), html = "";
     if (S.grTab === "timeline") {
-      html = '<ol class="tl">' + P.GROUND.map(function (g) {
+      var all = P.GROUND, past = all.filter(function (g) { return !g.up; }), cut = S.tlAll ? 0 : Math.max(0, past.length - 3);
+      html = '<ol class="tl">' + all.slice(cut).map(function (g) {
         return '<li class="tl__i' + (g.up ? " is-up" : "") + " tl--" + g.kind + '"><span class="tl__d">' + md(g.d) + (g.up ? "<small>" + when(g.d) + "</small>" : "") + '</span><span class="tl__dot" aria-hidden="true"></span>' +
           '<span class="tl__b"><span class="pill' + (g.kind === "protest" ? " pill--red" : g.kind === "us" ? " pill--green" : g.kind === "legal" ? " pill--amber" : "") + '">' + KINDS[g.kind] + "</span><b>" + g.t + "</b><small>" + g.n + "</small>" +
-          (g.m ? '<button type="button" class="btn-q tl__m" data-m="' + g.m + '">Open the measure</button>' : "") + "</span></li>";
-      }).join("") + "</ol>";
+          "</span></li>";
+      }).join("") + "</ol>" + (past.length > 3 ? '<p class="more"><button type="button" class="btn-q" id="tl-all">' + (S.tlAll ? "Show less" : "Show " + cut + " earlier events") + "</button></p>" : "");
     }
     if (S.grTab === "site") html = siteSvg();
     if (S.grTab === "footage") html = videoCard(P.STATEMENTS.filter(function (s) { return s.clip && s.m === "moratorium"; })[0], true);
     v.innerHTML = html;
     if (fade && !REDUCE) { v.classList.remove("is-swap"); v.offsetWidth; v.classList.add("is-swap"); }
   }
+  document.addEventListener("click", function (e) { if (e.target.closest("#tl-all")) { S.tlAll = !S.tlAll; drawGroundView(true); } });
   function siteSvg() { // a schematic of the campus: what the moratorium would stop and what the appeal touches
     return '<figure class="site"><svg viewBox="0 0 640 380" role="img" aria-label="Site plan of the North Calder campus. The wet lab and compute hall phase 1 are under construction. Compute hall phase 2 and its substation would be stopped by the moratorium. The stormwater basin sits inside the Calder Brook buffer named in the wetlands appeal.">' +
       '<rect class="site__land" x="0" y="0" width="640" height="380" rx="12"/>' +
@@ -562,45 +594,81 @@
   // ---------- 5. people ----------
   var TYPES = [["all", "Everyone"], ["office", "Members’ offices"], ["agency", "Agencies"], ["industry", "Industry groups"], ["advocate", "Advocates"], ["local", "Local"]];
   var TYPE1 = { office: "Member’s office", agency: "Agency", industry: "Industry group", advocate: "Advocacy group", local: "Local" };
-  // our network: who on the team holds which relationships, and the outside groups and firms we work with most
+  function scopedPeople() { // the measure's own stakeholders, else those on the jurisdiction's other measures
+    var m = cur(), ids = m.people.slice();
+    if (!ids.length) M.forEach(function (x) { if (keyOf(x) === keyOf(m)) x.people.forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
+    return { own: m.people.length > 0, list: ids.map(function (id) { return personById[id]; }) };
+  }
+  function shownPeople() { return S.ppAll ? PEOPLE : scopedPeople().list; }
+  // who on our team covers this measure's stakeholders: one avatar each, opening that person's relationships on request,
+  // and the usual collaborators folded away behind one button
   function drawNet() {
-    var chip = function (p, own) {
-      return '<button type="button" class="nchip' + (own ? "" : " nchip--tie") + (S.ppSel === p.id ? " is-sel" : "") + '" data-person="' + p.id + '">' + shortName(p) + "</button>";
+    var ps = scopedPeople().list;
+    var team = TEAM.filter(function (t) { return ps.some(function (p) { return p.owner === t.id || p.ties.some(function (x) { return x[0] === t.id; }); }); });
+    var none = ps.filter(function (p) { return !p.owner; }).length;
+    var btn = function (t) {
+      var n = ps.filter(function (p) { return p.owner === t.id || p.ties.some(function (x) { return x[0] === t.id; }); }).length;
+      return '<button type="button" class="tmb' + (S.netOpen === t.id ? " is-on" : "") + '" data-team="' + t.id + '" aria-expanded="' + (S.netOpen === t.id) + '">' + av(t, true) + "<span><b>" + t.name + "</b><small>" + n + (n > 1 ? " stakeholders" : " stakeholder") + "</small></span></button>";
     };
-    var team = TEAM.map(function (t) {
-      var owns = PEOPLE.filter(function (p) { return p.owner === t.id; });
-      var knows = PEOPLE.filter(function (p) { return p.owner !== t.id && p.ties.some(function (x) { return x[0] === t.id; }); });
-      return '<li class="tm">' + av(t) + '<span class="tm__n"><b>' + t.name + "</b><small>" + t.role + '</small></span>' +
-        '<span class="tm__chips">' + owns.map(function (p) { return chip(p, true); }).join("") + knows.map(function (p) { return chip(p, false); }).join("") + "</span></li>";
-    }).join("");
-    var none = PEOPLE.filter(function (p) { return !p.owner; });
-    team += '<li class="tm tm--none"><span class="av av--none" aria-hidden="true">?</span><span class="tm__n"><b>No owner yet</b><small>Officials taking office this winter</small></span><span class="tm__chips">' + none.map(function (p) { return chip(p, true); }).join("") + "</span></li>";
-    var collab = P.COLLAB.map(function (c) {
-      var name = c.person ? '<button type="button" class="col__name" data-person="' + c.person + '">' + c.name + "</button>" : '<b class="col__name">' + c.name + "</b>";
-      return '<li class="col"><span class="col__h"><span>' + name + '<small>' + c.kind + '</small></span><span class="col__team">' + c.team.map(function (id) { return av(teamById[id], true); }).join("") + "</span></span>" +
-        '<p class="col__what">' + c.what + '</p><p class="col__recent">Latest: ' + c.recent + "</p></li>";
-    }).join("");
-    $("#net").innerHTML = '<div class="net__team"><p class="net__k">Our Team’s Relationships</p><p class="net__note">Filled names are relationships each person owns. Outlined names are people they also know.</p><ul class="tms">' + team + "</ul></div>" +
-      '<div class="net__collab"><p class="net__k">Usual Collaborators</p><p class="net__note">The coalitions, firms, and partners we work with most, and who on our team works with them.</p><ul class="cols">' + collab + "</ul></div>";
+    $("#net").innerHTML = '<div class="net__bar"><p class="net__k">Our team on this measure</p><div class="net__team">' + (team.length ? team.map(btn).join("") : '<span class="net__none">No one at Corvane covers these stakeholders yet.</span>') +
+      (none ? '<span class="net__gap">' + none + " with no owner</span>" : "") + '</div><button type="button" class="btn-q" id="col-tog" aria-expanded="' + S.colOpen + '">Usual collaborators</button></div>' +
+      '<div class="net__detail" id="net-detail"' + (S.netOpen ? "" : " hidden") + ">" + netDetail() + "</div>" +
+      '<div class="net__cols" id="net-cols"' + (S.colOpen ? "" : " hidden") + '><ul class="cols">' + P.COLLAB.map(function (c) {
+        var name = c.person ? '<button type="button" class="col__name" data-person="' + c.person + '">' + c.name + "</button>" : '<b class="col__name">' + c.name + "</b>";
+        return '<li class="col"><span class="col__h"><span>' + name + "<small>" + c.kind + '</small></span><span class="col__team">' + c.team.map(function (id) { return av(teamById[id], true); }).join("") + "</span></span>" +
+          '<p class="col__what">' + c.what + '</p><p class="col__recent">Latest: ' + c.recent + "</p></li>";
+      }).join("") + "</ul></div>";
+  }
+  function netDetail() {
+    if (!S.netOpen) return "";
+    var t = teamById[S.netOpen];
+    var owns = PEOPLE.filter(function (p) { return p.owner === t.id; }), knows = PEOPLE.filter(function (p) { return p.owner !== t.id && p.ties.some(function (x) { return x[0] === t.id; }); });
+    var chip = function (p, own) { return '<button type="button" class="nchip' + (own ? "" : " nchip--tie") + (S.ppSel === p.id ? " is-sel" : "") + '" data-person="' + p.id + '">' + shortName(p) + "</button>"; };
+    return '<p class="net__who"><b>' + t.name + "</b>, " + t.role.charAt(0).toLowerCase() + t.role.slice(1) + ". " + t.note + "</p>" +
+      '<p class="lbl">Owns</p><p class="tm__chips">' + (owns.map(function (p) { return chip(p, true); }).join("") || "None") + "</p>" +
+      (knows.length ? '<p class="lbl">Also knows</p><p class="tm__chips">' + knows.map(function (p) { return chip(p, false); }).join("") + "</p>" : "");
   }
   document.addEventListener("click", function (e) {
+    var tb = e.target.closest("#net [data-team]");
+    if (tb) {
+      var was = S.netOpen; S.netOpen = was === tb.dataset.team ? null : tb.dataset.team;
+      $("#net").querySelectorAll(".tmb").forEach(function (b) { var on = b.dataset.team === S.netOpen; b.classList.toggle("is-on", on); b.setAttribute("aria-expanded", on); });
+      var d = $("#net-detail");
+      if (S.netOpen && was) { d.innerHTML = netDetail(); d.classList.remove("is-swap"); d.offsetWidth; d.classList.add("is-swap"); }
+      else if (S.netOpen) { d.innerHTML = netDetail(); slide(d, true); }
+      else slide(d, false);
+      return;
+    }
+    if (e.target.closest("#col-tog")) { S.colOpen = !S.colOpen; e.target.closest("#col-tog").setAttribute("aria-expanded", S.colOpen); slide($("#net-cols"), S.colOpen); return; }
     var b = e.target.closest("#net [data-person]"); if (!b) return;
-    S.ppSel = b.dataset.person; S.ppType = "all"; drawPeople(); drawNet();
+    S.ppSel = b.dataset.person;
+    if (!shownPeople().some(function (p) { return p.id === S.ppSel; })) S.ppAll = true;
+    drawPeople(); $("#net").querySelectorAll(".nchip").forEach(function (c) { c.classList.toggle("is-sel", c.dataset.person === S.ppSel); });
     var pan = $("#pp-panel"), r = pan.getBoundingClientRect();
     if (r.top > innerHeight - 120 || r.bottom < 80) pan.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "nearest" });
   });
   function drawPeople() {
-    seg($("#pp-filters"), TYPES, S.ppType, function (v) { S.ppType = v; drawPeopleList(); }, "Kind of stakeholder");
+    var sc = scopedPeople(), ps = shownPeople();
+    if (!ps.some(function (p) { return p.id === S.ppSel; })) S.ppSel = ps.length ? ps[0].id : PEOPLE[0].id;
+    $("#pp-note").textContent = S.ppAll ? "Every stakeholder we track, where each stands, and who at Corvane knows them." :
+      sc.own ? "The people and groups shaping this measure, where each stands, and who at Corvane knows them." :
+      "No one is working this measure directly. These are the people and groups shaping other " + scopeName(keyOf(cur())) + " measures.";
+    var empty = !ps.length;
+    if (empty) $("#pp-note").textContent = "We don’t track anyone on " + scopeName(keyOf(cur())) + " measures yet.";
+    $("#pp-all").textContent = S.ppAll ? "Show fewer" : "Show all " + PEOPLE.length + " stakeholders";
+    $("#pp-panel").hidden = empty; $("#pp-list").hidden = empty; $("#net").hidden = empty;
+    if (empty) return;
     drawPeopleList(); drawPerson(false);
   }
+  $("#pp-all").addEventListener("click", function () { S.ppAll = !S.ppAll; drawPeople(); });
   function drawPeopleList() {
-    var ps = PEOPLE.filter(function (p) { return S.ppType === "all" || p.type === S.ppType; });
+    var ps = shownPeople();
     $("#pp-list").innerHTML = ps.map(function (p) {
       var s = STANCE[p.stance];
       return '<li role="option" tabindex="0" aria-selected="' + (S.ppSel === p.id) + '" class="pr' + (S.ppSel === p.id ? " is-sel" : "") + '" data-p="' + p.id + '"><span class="pr__n"><b>' + p.name + "</b><small>" + p.role + '</small></span><span class="pr__r"><span class="pill ' + s[1] + '">' + s[0] + "</span>" + tieMeter(p.tie) + "</span></li>";
     }).join("");
   }
-  $("#pp-list").addEventListener("click", function (e) { var li = e.target.closest(".pr"); if (li) { S.ppSel = li.dataset.p; drawPeopleList(); drawPerson(true); drawNet(); } });
+  $("#pp-list").addEventListener("click", function (e) { var li = e.target.closest(".pr"); if (li) { S.ppSel = li.dataset.p; drawPeopleList(); drawPerson(true); } });
   $("#pp-list").addEventListener("keydown", function (e) {
     var li = e.target.closest(".pr"); if (!li) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); S.ppSel = li.dataset.p; drawPeopleList(); drawPerson(true); $('[data-p="' + S.ppSel + '"]').focus(); }
@@ -629,26 +697,30 @@
   // ---------- 6. on the record ----------
   var RK = { video: "Video", release: "Release", letter: "Letter", oped: "Op-ed", floor: "Floor speech", filing: "Filing", post: "Social post" };
   function drawRecord() {
-    drawRecList();
-  }
-  function drawRecList() {
-    var match = function (s) {
-      if (S.recKind === "all") return true;
-      if (S.recKind === "release") return s.kind === "release" || s.kind === "letter";
-      if (S.recKind === "oped") return s.kind === "oped" || s.kind === "floor";
-      return s.kind === S.recKind;
-    };
+    var m = cur(), k = keyOf(m), byDate = function (a, b) { return D(b.d) - D(a.d); };
+    var mine = P.STATEMENTS.filter(function (s) { return s.m === m.id; }).sort(byDate);
+    var near = P.STATEMENTS.filter(function (s) { return s.m !== m.id && keyOf(byId[s.m]) === k; }).sort(byDate);
+    var list = mine.concat(near), note;
+    if (mine.length) note = "Statements on this measure" + (near.length ? ", then on other " + scopeName(k) + " measures" : "") + ", newest first.";
+    else if (near.length) note = "Nothing on this measure yet. Statements on other " + scopeName(k) + " measures, newest first.";
+    else { list = P.STATEMENTS.slice().sort(byDate); note = "Nothing on " + scopeName(k) + " measures yet. The latest statements on every measure."; }
+    var all = S.recAll ? P.STATEMENTS.slice().sort(byDate) : list, shown = S.recAll ? all : list.slice(0, 3);
+    $("#rec-note").textContent = S.recAll ? "Every statement we track, newest first." : note;
+    var extra = P.STATEMENTS.length - shown.length;
+    $("#rec-more").textContent = S.recAll ? "Show fewer" : "Show all " + P.STATEMENTS.length + " statements";
+    $("#rec-more").parentNode.hidden = !S.recAll && extra <= 0;
     recCols = 0;
-    $("#rec").innerHTML = P.STATEMENTS.filter(match).map(function (s) {
-      var m = byId[s.m], bad = m.kind === "threat" ? s.eff > 0 : s.eff < 0;
-      var eff = s.eff ? '<span class="pill ' + moved(m, s.eff) + "</span>" : '<span class="pill">No change in odds</span>';
+    $("#rec").innerHTML = shown.map(function (s) {
+      var mm = byId[s.m];
+      var eff = s.eff ? '<span class="pill ' + moved(mm, s.eff) + "</span>" : '<span class="pill">No change in odds</span>';
       return '<li class="rc h-card' + (s.clip ? " rc--vid" : "") + '">' + (s.clip ? videoCard(s, false) : "") +
         '<p class="rc__meta"><span class="pill">' + RK[s.kind] + "</span><span>" + md(s.d) + "</span></p>" +
         '<blockquote class="rc__q">“' + s.q + '”</blockquote><p class="rc__who"><b>' + s.who + "</b>, " + s.where.charAt(0).toLowerCase() + s.where.slice(1) + "</p>" +
-        '<p class="rc__why">' + s.why + '</p><p class="rc__foot">' + eff + '<button type="button" class="btn-q" data-m="' + s.m + '">Open the measure</button></p></li>';
+        '<p class="rc__why">' + s.why + '</p><p class="rc__foot">' + eff + (s.m !== m.id ? '<button type="button" class="btn-q" data-m="' + s.m + '">Open the measure</button>' : "") + "</p></li>";
     }).join("");
     masonry();
   }
+  $("#rec-more").addEventListener("click", function () { S.recAll = !S.recAll; drawRecord(); });
   // the newsroom's cards in columns, each card going to the shortest column in reading order, so long and short
   // cards pack without the gaps a grid's rows leave
   var recCols = 0;
@@ -669,7 +741,10 @@
 
   // ---------- 7. incoming ----------
   function drawIncoming() {
-    $("#inc").innerHTML = P.INCOMING.map(function (i) {
+    var k = keyOf(cur()), list = P.INCOMING.filter(function (i) { return i.moves.some(function (mv) { return keyOf(byId[mv[0]]) === k; }); });
+    $("#incoming").hidden = !list.length;
+    $("#inc-note").textContent = "Officials taking office soon who could shift the odds on " + scopeName(k) + " measures.";
+    $("#inc").innerHTML = list.map(function (i) {
       var s = STANCE[i.stance], p = personById[i.person];
       return '<li class="ic h-card"><p class="ic__when"><span class="pill pill--amber">' + (days(i.start) <= 7 ? "Sworn in " : "Takes office ") + md(i.start) + "</span><span>" + when(i.start) + "</span></p>" +
         '<h3 class="ic__name">' + i.who + '</h3><p class="ic__seat">' + i.seat + "</p>" +
@@ -689,7 +764,10 @@
       var s = mm[0].getFullYear() + "-" + (mm[0].getMonth() + 1) + "-1";
       return '<span class="cal__m" style="left:' + cx(s) + '">' + mm[1] + "</span>";
     }).join("") + "</div></div>";
-    var rows = P.CAL.map(function (r) {
+    var k = keyOf(cur()), keep = { US: ["us", "agency"], CA: ["ca"], MA: ["ma", "calder", "cam"], TX: ["tx", "pell"], NY: ["ny"], IL: ["il"] }[k];
+    $("#cal-note").textContent = S.calAll ? "Sessions, deadlines, and key dates in every jurisdiction we track." : "Sessions, deadlines, and key dates for " + scopeName(k) + " measures.";
+    $("#cal-all").textContent = S.calAll ? "Show " + (k === "US" ? "federal" : JUR[k]) + " only" : "Show all jurisdictions";
+    var rows = P.CAL.filter(function (r) { return S.calAll || keep.indexOf(r.id) >= 0; }).map(function (r) {
       var spans = r.span.map(function (sp) { return '<span class="cal__span" style="left:' + cx(sp[0]) + ";width:calc(" + cx(sp[1]) + " - " + cx(sp[0]) + ')" data-tip="' + esc(sp[2] + ", " + md(sp[0]) + " to " + md(sp[1])) + '"></span>'; }).join("");
       var marks = r.marks.map(function (mk) { return '<span class="cal__mk" style="left:' + cx(mk[0]) + '" data-tip="' + esc(mk[1] + ", " + longDate(mk[0])) + '"></span>'; }).join("");
       var dots = "";
@@ -711,14 +789,27 @@
   $("#cal").addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) hidePop(); });
   $("#cal").addEventListener("focusin", function (e) { var t = e.target.closest("[data-tip]"); if (t) showPop(t, "<span>" + t.dataset.tip + "</span>"); });
   $("#cal").addEventListener("focusout", hidePop);
+  $("#cal-all").addEventListener("click", function () { S.calAll = !S.calAll; drawCal(); });
 
   // ---------- 9 ----------
   function drawAsks() {
-    $("#asks").innerHTML = P.ASKS.map(function (q) { return '<li><a class="ask" href="ask.html?q=' + encodeURIComponent(q) + '">' + q + "</a></li>"; }).join("");
+    var k = keyOf(cur()), mine = P.ASKS.filter(function (a) { return a.k === k; }), rest = P.ASKS.filter(function (a) { return a.k !== k; });
+    $("#asks").innerHTML = mine.concat(rest).slice(0, Math.max(4, mine.length)).map(function (a) { return a.q; }).map(function (q) { return '<li><a class="ask" href="ask.html?q=' + encodeURIComponent(q) + '">' + q + "</a></li>"; }).join("");
   }
 
   // ---------- start ----------
-  drawFigs(true); drawRank(); drawFilters(); drawLand(); drawPanel(false); drawMatrix(); drawGround(); drawNet(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawAsks();
+  drawFigs(true); drawRank(); drawFilters(); drawLand(); drawPanel(false); drawGround(); drawScoped();
+  // a slim bar under the top bar names the measure the page is following, once the picker has scrolled away
+  (function () {
+    var ctx = $("#ctx"), bar = document.querySelector(".bar"), land = $("#landscape");
+    var tick = function () {
+      var on = land.getBoundingClientRect().bottom < bar.offsetHeight + 40;
+      ctx.style.top = bar.offsetHeight + "px";
+      if (on !== ctx.classList.contains("is-on")) { ctx.classList.toggle("is-on", on); ctx.setAttribute("aria-hidden", !on); $("#ctx-b").tabIndex = on ? 0 : -1; }
+    };
+    addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+    $("#ctx-b").onclick = function () { $("#rows").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" }); };
+  })();
   if (window.Reveal) Reveal(".rank, .ch, .mx");
   if (window.CountIn) CountIn(".fig__v");
 })();

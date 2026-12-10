@@ -39,6 +39,7 @@
     </nav>
     <p class="bar__meta"><b>Corvane Sciences</b><span>Wed Dec 9, 09:00 ET</span></p>
   </header>
+  <div class="ctx" id="ctx" aria-hidden="true"><button type="button" class="ctx__b" id="ctx-b" tabindex="-1"><span class="ctx__k">Viewing</span><b id="ctx-n"></b><span class="ctx__c">Change</span></button></div>
 
   <main id="main" class="page">
     <header class="ph">
@@ -107,7 +108,7 @@
     <section class="sec" id="hits" aria-labelledby="hits-title">
       <div class="sec__head">
         <h2 class="sec__title" id="hits-title"><span aria-hidden="true">3</span>Exposure by Business Line</h2>
-        <p class="sec__note">Each threat’s expected cost, split across the parts of the business that the threat affects. Darker cells carry more money at risk.</p>
+        <p class="sec__note" id="hits-note"></p>
       </div>
       <div class="mx h-card">
         <div class="mx__scroll"><table class="mx__table" id="mx"></table></div>
@@ -119,7 +120,7 @@
     <section class="sec" id="ground" aria-labelledby="gr-title">
       <div class="sec__head">
         <h2 class="sec__title" id="gr-title"><span aria-hidden="true">4</span>The North Calder Campus</h2>
-        <p class="sec__note">Residents opposed to the compute hall have packed Select Board meetings, filed a wetlands appeal, and put a moratorium before the January 26 town meeting.</p>
+        <p class="sec__note" id="gr-note">Residents opposed to the compute hall have packed Select Board meetings, filed a wetlands appeal, and put a moratorium before the January 26 town meeting.</p>
       </div>
       <div class="gr">
         <div class="gr__main h-card">
@@ -143,12 +144,11 @@
     <section class="sec" id="people" aria-labelledby="pp-title">
       <div class="sec__head">
         <h2 class="sec__title" id="pp-title"><span aria-hidden="true">5</span>Relationships</h2>
-        <p class="sec__note">The officials, agencies, and groups that shape these measures, where each stands, and who at Corvane knows them.</p>
+        <p class="sec__note" id="pp-note"></p>
       </div>
       <div class="net h-card" id="net"></div>
-      <div class="filters" id="pp-filters" role="toolbar" aria-label="Filter people"></div>
       <div class="pp">
-        <ul class="pp__list" id="pp-list" role="listbox" aria-label="Stakeholders"></ul>
+        <div class="pp__col"><ul class="pp__list" id="pp-list" role="listbox" aria-label="Stakeholders"></ul><p class="more"><button type="button" class="btn-q" id="pp-all"></button></p></div>
         <article class="pp__panel h-card" id="pp-panel" aria-live="polite"></article>
       </div>
     </section>
@@ -157,16 +157,17 @@
     <section class="sec" id="record" aria-labelledby="rec-title">
       <div class="sec__head">
         <h2 class="sec__title" id="rec-title"><span aria-hidden="true">6</span>Newsroom</h2>
-        <p class="sec__note">Statements, filings, and footage that moved the odds, newest first.</p>
+        <p class="sec__note" id="rec-note"></p>
       </div>
       <div class="rec" id="rec"></div>
+      <p class="more"><button type="button" class="btn-q" id="rec-more"></button></p>
     </section>
 
     <!-- 7. Incoming -->
     <section class="sec" id="incoming" aria-labelledby="in-title">
       <div class="sec__head">
         <h2 class="sec__title" id="in-title"><span aria-hidden="true">7</span>Incoming Officials</h2>
-        <p class="sec__note">Officials taking office in the next five weeks, and how each could shift the odds.</p>
+        <p class="sec__note" id="inc-note"></p>
       </div>
       <ul class="inc" id="inc"></ul>
     </section>
@@ -175,11 +176,11 @@
     <section class="sec" id="calendar" aria-labelledby="cal-title">
       <div class="sec__head">
         <h2 class="sec__title" id="cal-title"><span aria-hidden="true">8</span>2027 Calendar</h2>
-        <p class="sec__note">Legislative sessions, deadlines, and the key dates for each measure.</p>
+        <p class="sec__note" id="cal-note"></p>
       </div>
       <div class="cal h-card">
         <div class="cal__scroll"><div class="cal__grid" id="cal"></div></div>
-        <div class="cal__key" id="cal-key"></div>
+        <div class="cal__foot"><div class="cal__key" id="cal-key"></div><button type="button" class="btn-q" id="cal-all"></button></div>
       </div>
     </section>
 
