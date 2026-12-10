@@ -408,6 +408,26 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   `tools/redsea-lattice.py` from `references/red-sea-lattice-v0.html`; the reference has no probabilities, so the
   script adds illustrative ones (hand-set for branches and for the nodes the summary cites, which must match
   `redsea.js`) and drops leakage flags, which stay private.
+- Policy demo (2026-12-09): `policy.html` + `assets/css/policy.css` + `assets/js/policy.js`, data in `assets/js/policy-data.js`
+  (`POLICY`), a third nav group ("Policy demo", "tracker", last in nav.js's ORDER). A US AI regulatory risk tracker for
+  Corvane Sciences, a made-up company running autonomous "science factory" labs on licensed foundation models (modelled
+  loosely on Lila Sciences, never named), as of Wednesday, December 9, 2026, in the house style (body `app house
+  policy-page`). Pending bills, rules, people, events, and every figure are fictional; laws in force (SB 53, AB 2013, the
+  RAISE Act, the Texas AI law, SB 6, the December 2025 executive order's DOJ task force) are summarized loosely. 20 measures
+  (5 federal, 11 state, 4 local). Each measure's chance is the product of the steps still ahead in its `chain`; its expected
+  cost is chance times `cost` ($M in 2027, negative for an opening); laws carry `law: true` and a certain yearly cost.
+  Selecting a chain step ("How it passes") assumes it, and every figure redraws. Sections: head figures (count on change),
+  1 Bottom Line (key judgments with confidence pills; ranked threats in red and openings in green), 2 Every Measure We
+  Track (level and kind filters, search, a tile-grid US map shaded on one red ramp by expected cost or in warm grays by
+  count, a Federal button, the list with stage pills and 13-week sparklines, and a measure panel with tabs: where it
+  stands, a stage track and trend chart; how it passes, the chain and its consequences; what it does to us, severity by
+  asset; who matters, people and quotes), 3 What It Hits (asset by threat matrix on the same red ramp), 4 On the Ground in
+  North Calder (the town fight over the compute hall: a timeline, a site plan, a clip whose transcript plays line by line,
+  turnout bars and a petition line as two charts, never one dual axis), 5 Who Matters (relationship coverage bar, a
+  filterable stakeholder list and a sticky panel: stance, tie meter, owner, last contact, history, ask, next step), 6 On
+  the Record (statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
+  Coming In (incoming officials and how each moves the odds), 8 The 2027 Calendar (sessions, deadlines, and each chain
+  step as a dot on one Gantt), 9 What We Watch (source types and freshness), 10 You Might Also Ask.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

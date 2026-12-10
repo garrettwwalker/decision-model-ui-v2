@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Policy tracker · Penumbra</title>
+  <meta name="description" content="A Penumbra policy tracker for Corvane Sciences: the US federal, state, and local AI rules that could reach the company in 2027, how each would pass, what it would hit, who matters, and when.">
+  <link rel="preload" href="assets/fonts/switzer-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap">
+  <link rel="stylesheet" href="assets/css/house.css">
+  <link rel="stylesheet" href="assets/css/policy.css">
+  <script src="assets/js/nav.js"></script>
+</head>
+<body class="app house policy-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="wordmark" href="index.html" aria-label="Penumbra home">
+      <span class="logo" aria-hidden="true"></span>
+      Penumbra
+    </a>
+    <nav class="tabs" aria-label="Product">
+      <a href="briefing.html">daily brief</a>
+      <a href="memo.html">sample memo</a>
+      <a href="team.html">workflows</a>
+      <a href="agents.html">agents</a>
+      <a href="ask.html">ask</a>
+      <span class="tabs__group">Red Sea demo</span>
+      <a href="redsea.html">at a glance</a>
+      <a href="redsea-report.html">report</a>
+      <a href="redsea-tree.html">tree</a>
+      <span class="tabs__group">Policy demo</span>
+      <a href="policy.html" aria-current="page">tracker</a>
+    </nav>
+    <p class="bar__meta"><b>Corvane Sciences</b><span>Wed Dec 9, 09:00 ET</span></p>
+  </header>
+
+  <main id="main" class="page">
+    <header class="ph">
+      <p class="h-kicker">Policy tracker for Corvane Sciences, as of Wednesday, December 9, 2026</p>
+      <h1 class="ph__title">US AI Rules That Could Reach Us in 2027</h1>
+      <p class="ph__lede">We track 20 federal, state, and local measures that touch our labs, our models, and our customers. The largest single risk isn’t in Washington: it’s the North Calder town meeting on January 26, where a two-thirds vote could pause the compute hall for 18 months.</p>
+      <div class="figs" id="figs"></div>
+    </header>
+
+    <!-- 1. Bottom line -->
+    <section class="sec" id="bottom-line" aria-labelledby="bl-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="bl-title"><span aria-hidden="true">1</span>Bottom Line</h2>
+      </div>
+      <div class="bl h-card">
+        <div class="bl__text">
+          <p class="bl__lead">Most of our 2027 exposure sits in two places: the fight over the North Calder campus, and a federal push to screen AI tools that design biological sequences. Both are moving faster than they were a month ago. A federal law overriding state AI rules would help us, but it’s unlikely to pass this Congress.</p>
+          <ol class="kj" aria-label="Key judgments">
+            <li><span class="conf conf--mod">Moderate confidence</span><p>The North Calder moratorium is a little less likely than not to pass. It turns on the Planning Board’s January 12 recommendation, and turnout at town meetings has grown fifteenfold since July.</p></li>
+            <li><span class="conf conf--high">High confidence</span><p>Biosecurity, not general AI rules, is where federal action will land first. The safeguards bill is most likely to ride on the next defense authorization rather than pass on its own.</p></li>
+            <li><span class="conf conf--low">Low confidence</span><p>The new California Appropriations chair could revive the biodesign accountability bill that died there in August. We have no relationship with her office yet.</p></li>
+          </ol>
+        </div>
+        <div class="bl__side">
+          <div class="rank">
+            <p class="rank__k">Biggest threats in 2027, by expected cost</p>
+            <p class="rank__note">Chance of passing times what it would cost us. Select one to open it below.</p>
+            <ol class="rank__list" id="rank"></ol>
+          </div>
+          <div class="rank rank--up">
+            <p class="rank__k">Biggest openings</p>
+            <ol class="rank__list" id="rank-up"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. The landscape -->
+    <section class="sec" id="landscape" aria-labelledby="ls-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="ls-title"><span aria-hidden="true">2</span>Every Measure We Track</h2>
+        <p class="sec__note">Federal bills and rules, state bills and laws in force, and local votes where we build. Select a state on the map or a measure in the list.</p>
+      </div>
+      <div class="filters" id="filters" role="toolbar" aria-label="Filter measures"></div>
+      <div class="land">
+        <div class="map h-card">
+          <div class="map__head">
+            <p class="map__k" id="map-k">Expected cost at risk by state</p>
+            <div class="seg seg--sm" id="map-mode"></div>
+          </div>
+          <div class="tiles" id="tiles" role="group" aria-label="Map of US states"></div>
+          <div class="map__legend" id="map-legend"></div>
+          <div class="map__fed" id="map-fed"></div>
+        </div>
+        <div class="list h-card">
+          <div class="list__head" aria-hidden="true">
+            <span>Measure</span><span>Status</span><span>Chance in 2027</span><span>Expected cost</span>
+          </div>
+          <ul class="list__rows" id="rows" role="listbox" aria-label="Measures"></ul>
+          <p class="list__empty" id="rows-empty" hidden>No measures match these filters.</p>
+        </div>
+      </div>
+      <article class="mp h-card" id="mp" aria-live="polite"></article>
+    </section>
+
+    <!-- 3. What it hits -->
+    <section class="sec" id="hits" aria-labelledby="hits-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="hits-title"><span aria-hidden="true">3</span>What It Hits</h2>
+        <p class="sec__note">Expected cost to each part of the business, by measure. Darker means more money at risk. Select a cell to open the measure.</p>
+      </div>
+      <div class="mx h-card">
+        <div class="mx__scroll"><table class="mx__table" id="mx"></table></div>
+        <div class="mx__legend" id="mx-legend"></div>
+      </div>
+    </section>
+
+    <!-- 4. On the ground -->
+    <section class="sec" id="ground" aria-labelledby="gr-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="gr-title"><span aria-hidden="true">4</span>On the Ground in North Calder</h2>
+        <p class="sec__note">The campus fight is local democracy at work: select board meetings, a residents’ group, a wetlands appeal, and a town meeting vote. What has happened, and what’s next.</p>
+      </div>
+      <div class="gr">
+        <div class="gr__main h-card">
+          <div class="seg" id="gr-tabs"></div>
+          <div class="gr__view" id="gr-view"></div>
+        </div>
+        <div class="gr__side">
+          <div class="h-card gr__chart">
+            <p class="chart__k">Turnout at public meetings on the campus</p>
+            <div id="turnout"></div>
+          </div>
+          <div class="h-card gr__chart">
+            <p class="chart__k">Signatures on the residents’ moratorium petition</p>
+            <div id="petition"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. People -->
+    <section class="sec" id="people" aria-labelledby="pp-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="pp-title"><span aria-hidden="true">5</span>Who Matters, and Where We Stand</h2>
+        <p class="sec__note">Members’ offices, agencies, industry groups, advocates, and local officials, with how well we know each and who at Corvane owns the relationship.</p>
+      </div>
+      <div class="cover h-card" id="cover"></div>
+      <div class="filters" id="pp-filters" role="toolbar" aria-label="Filter people"></div>
+      <div class="pp">
+        <ul class="pp__list" id="pp-list" role="listbox" aria-label="Stakeholders"></ul>
+        <article class="pp__panel h-card" id="pp-panel" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- 6. On the record -->
+    <section class="sec" id="record" aria-labelledby="rec-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="rec-title"><span aria-hidden="true">6</span>On the Record</h2>
+        <p class="sec__note">The public statements, filings, and footage that moved the odds, newest first.</p>
+      </div>
+      <div class="filters" id="rec-filters" role="toolbar" aria-label="Filter statements"></div>
+      <ul class="rec" id="rec"></ul>
+    </section>
+
+    <!-- 7. Incoming -->
+    <section class="sec" id="incoming" aria-labelledby="in-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="in-title"><span aria-hidden="true">7</span>Who’s Coming In</h2>
+        <p class="sec__note">Officials who take their seats in the next six weeks, and how each changes the calculus.</p>
+      </div>
+      <ul class="inc" id="inc"></ul>
+    </section>
+
+    <!-- 8. Calendar -->
+    <section class="sec" id="calendar" aria-labelledby="cal-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="cal-title"><span aria-hidden="true">8</span>The 2027 Calendar</h2>
+        <p class="sec__note">Each body’s session, its deadlines, and the dates our measures turn on. Point to a mark for details; select one to open its measure.</p>
+      </div>
+      <div class="cal h-card">
+        <div class="cal__scroll"><div class="cal__grid" id="cal"></div></div>
+        <div class="cal__key" id="cal-key"></div>
+      </div>
+    </section>
+
+    <!-- 9. Sources -->
+    <section class="sec" id="sources" aria-labelledby="src-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="src-title"><span aria-hidden="true">9</span>What We Watch</h2>
+        <p class="sec__note">The public sources Penumbra reads for this tracker, and how fresh each is.</p>
+      </div>
+      <ul class="src" id="src"></ul>
+    </section>
+
+    <!-- 10. Related questions -->
+    <section class="sec" id="related" aria-labelledby="rel-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="rel-title"><span aria-hidden="true">10</span>You Might Also Ask</h2>
+        <p class="sec__note">Each query opens the Totality engine.</p>
+      </div>
+      <ul class="asks" id="asks"></ul>
+    </section>
+  </main>
+
+  <div class="gpop" id="pop" role="tooltip" hidden></div>
+
+  <footer class="app-foot">
+    <span>A Penumbra mockup. Corvane Sciences, its people, the pending bills, rules, and events, and every figure are fictional; laws in force are summarized for illustration only.</span>
+    <a href="index.html">back to the home page</a>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/reveal.js"></script>
+  <script src="assets/js/policy-data.js"></script>
+  <script src="assets/js/policy.js"></script>
+</body>
+</html>
