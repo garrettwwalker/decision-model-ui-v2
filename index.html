@@ -289,13 +289,54 @@
                     <stop offset="0.65" stop-color="#ff7a3c" stop-opacity="0.1"/>
                     <stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/>
                   </radialGradient>
+                  <linearGradient id="daybreak-orb-t0" gradientUnits="userSpaceOnUse" x1="-41.4" y1="7.3" x2="-29.7" y2="-29.7">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.5"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-t1" gradientUnits="userSpaceOnUse" x1="-7.3" y1="-41.4" x2="29.7" y2="-29.7">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.5"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-t2" gradientUnits="userSpaceOnUse" x1="41.4" y1="-7.3" x2="29.7" y2="29.7">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.5"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-t3" gradientUnits="userSpaceOnUse" x1="7.3" y1="41.4" x2="-29.7" y2="29.7">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.5"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-o0" gradientUnits="userSpaceOnUse" x1="55.2" y1="-46.3" x2="72.0" y2="0.0">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.4"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-o1" gradientUnits="userSpaceOnUse" x1="46.3" y1="55.2" x2="0.0" y2="72.0">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.4"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-o2" gradientUnits="userSpaceOnUse" x1="-55.2" y1="46.3" x2="-72.0" y2="0.0">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.4"/>
+                  </linearGradient>
+                  <linearGradient id="daybreak-orb-o3" gradientUnits="userSpaceOnUse" x1="-46.3" y1="-55.2" x2="-0.0" y2="-72.0">
+                    <stop offset="0" stop-color="#c9ccd3" stop-opacity="0"/>
+                    <stop offset="1" stop-color="#c9ccd3" stop-opacity="0.4"/>
+                  </linearGradient>
                 </defs>
                 <circle class="pv-orb__glow" r="34" fill="url(#daybreak-orb-glow)"/>
                 <g class="pv-orb__spin">
+                  <!-- the outer ring: four more agents in the inner ring's gaps, running off the box -->
+                  <path class="pv-orb__trail" d="M55.2 -46.3A72 72 0 0 1 72.0 0.0" stroke="url(#daybreak-orb-o0)"/>
+                  <path class="pv-orb__trail" d="M46.3 55.2A72 72 0 0 1 0.0 72.0" stroke="url(#daybreak-orb-o1)"/>
+                  <path class="pv-orb__trail" d="M-55.2 46.3A72 72 0 0 1 -72.0 0.0" stroke="url(#daybreak-orb-o2)"/>
+                  <path class="pv-orb__trail" d="M-46.3 -55.2A72 72 0 0 1 -0.0 -72.0" stroke="url(#daybreak-orb-o3)"/>
                   <circle class="pv-orb__agent pv-orb__agent--far" cx="72.0" cy="0.0" r="3" fill="#ff5478"/>
                   <circle class="pv-orb__agent pv-orb__agent--far" cx="0.0" cy="72.0" r="3" fill="#c9ccd3"/>
                   <circle class="pv-orb__agent pv-orb__agent--far" cx="-72.0" cy="0.0" r="3" fill="#ff7a3c"/>
                   <circle class="pv-orb__agent pv-orb__agent--far" cx="-0.0" cy="-72.0" r="3" fill="#ffe07a"/>
+                  <path class="pv-orb__trail" d="M-41.4 7.3A42 42 0 0 1 -29.7 -29.7" stroke="url(#daybreak-orb-t0)"/>
+                  <path class="pv-orb__trail" d="M-7.3 -41.4A42 42 0 0 1 29.7 -29.7" stroke="url(#daybreak-orb-t1)"/>
+                  <path class="pv-orb__trail" d="M41.4 -7.3A42 42 0 0 1 29.7 29.7" stroke="url(#daybreak-orb-t2)"/>
+                  <path class="pv-orb__trail" d="M7.3 41.4A42 42 0 0 1 -29.7 29.7" stroke="url(#daybreak-orb-t3)"/>
                   <circle class="pv-orb__agent" cx="-29.7" cy="-29.7" r="3.6" fill="#eceef2"/>
                   <circle class="pv-orb__agent" cx="29.7" cy="-29.7" r="3.6" fill="#ffaa40"/>
                   <circle class="pv-orb__agent" cx="29.7" cy="29.7" r="3.6" fill="#ffd25a"/>
