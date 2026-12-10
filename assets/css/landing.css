@@ -216,6 +216,15 @@ main, .footer { position: relative; z-index: 2; }
 /* before the burst the corona and the spinning rays are invisible but still large blurred layers; keeping them unpainted
    until it starts spares the first frames, when Chrome showed the top of the page in low-resolution tiles while it rastered them */
 .hero__stage:not(.is-burst) .eclipse__corona, .hero__stage:not(.is-burst) .eclipse__rays { visibility: hidden; }
+/* grain over the burst: the dim outer rays are slow, dark gradients, and on a large screen each of their 8-bit color steps
+   is many pixels wide, so they showed as blocky bands that read as pixelation. Faint black specks dither the steps away:
+   they darken in proportion to what's under them, so black sky stays black (soft-light can't be used: the stage is its own
+   blending group, and over its clear areas soft-light showed the noise as gray), and they show only once the burst has begun */
+.hero__stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -0.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: calc(var(--burst) * 0.07);
+}
 .eclipse__rays::before { /* the masked rays sit a layer down so the blur above lands after the mask and softens
      its edges (a filter on the same element runs before the mask, which left the thin rays stair-stepped) */
   content: ""; position: absolute; inset: 0;
@@ -371,8 +380,11 @@ main, .footer { position: relative; z-index: 2; }
 }
 
 /* ---------- Engine ---------- */
-.engine { padding: 2rem var(--gutter) clamp(6rem, 14vh, 9rem); }
-.engine__title { margin-left: clamp(0rem, 6vw, 6rem); }
+/* the left-hung headings' indent: up to 6rem on laptop screens, giving way as the centred column's margin grows, so on a
+   wide screen the heading sits flush with the column like the gray swans' */
+.engine, .modes, .rigor { --hang: max(0rem, clamp(0rem, 6vw, 6rem) - max(0px, (100vw - 76rem) / 2 - var(--gutter))); }
+.engine { padding: 2rem max(var(--gutter), calc((100% - 76rem) / 2)) clamp(6rem, 14vh, 9rem); } /* the gray swans' centred column, as every section below the hero */
+.engine__title { margin-left: var(--hang); }
 .engine__grid {
   display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 3rem clamp(2rem, 5vw, 5rem); align-items: stretch; margin-top: 3rem; max-width: 82rem;
@@ -416,8 +428,8 @@ main, .footer { position: relative; z-index: 2; }
 @media (max-width: 480px) { .split__parts { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Modes ---------- */
-.modes { padding: 2rem var(--gutter) clamp(6rem, 14vh, 9rem); }
-.modes__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; margin-left: clamp(0rem, 6vw, 6rem); }
+.modes { padding: 2rem max(var(--gutter), calc((100% - 76rem) / 2)) clamp(6rem, 14vh, 9rem); }
+.modes__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; margin-left: var(--hang); }
 .modes__grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5rem; margin: 3.5rem auto 0; max-width: 86rem; align-items: stretch; /* centred when its cap narrows it, as the rigor tiles are */ /* squared up: equal heights, no stagger */
@@ -600,9 +612,9 @@ main, .footer { position: relative; z-index: 2; }
 @media (max-width: 900px) { .assets { grid-template-columns: minmax(0, 1fr); } .cst { order: 0; margin: 0 calc(var(--gutter) * -1); } }
 
 /* ---------- Rigor ---------- */
-.rigor { padding: clamp(5rem, 12vh, 8rem) var(--gutter); }
-.rigor > .h2 { margin-left: clamp(0rem, 6vw, 6rem); display: inline-block; }
-.rigor__lede { max-width: 34rem; margin: 2rem 0 3.5rem calc(clamp(0rem, 6vw, 6rem) + 0.15rem); font-size: 1.1rem; color: var(--moon-2); }
+.rigor { padding: clamp(5rem, 12vh, 8rem) max(var(--gutter), calc((100% - 76rem) / 2)); }
+.rigor > .h2 { margin-left: var(--hang); display: inline-block; }
+.rigor__lede { max-width: 34rem; margin: 2rem 0 3.5rem calc(var(--hang) + 0.15rem); font-size: 1.1rem; color: var(--moon-2); }
 .rigor__lede .w.on { color: var(--moon-2); }
 .rigor__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; max-width: 76rem; margin-inline: auto; align-items: stretch; } /* centred, as the gray swans are */
 /* the tiles share three rows (heading, chart, foot), so the charts' bottom axes and the feet's rules line up however
@@ -631,7 +643,7 @@ main, .footer { position: relative; z-index: 2; }
 /* ---------- Contact: closes in a nebula ---------- */
 /* heading left, a compact form right (2026-11-06): no labels above the fields, each field says what it's for in its own
    line (the labels stay for screen readers); underline fields on one dark glass panel, lit gold when focused */
-.contact { position: relative; overflow: hidden; padding: clamp(6rem, 14vh, 9rem) var(--gutter) clamp(10rem, 24vh, 15rem); }
+.contact { position: relative; overflow: hidden; padding: clamp(6rem, 14vh, 9rem) max(var(--gutter), calc((100% - 76rem) / 2)) clamp(10rem, 24vh, 15rem); }
 .contact__inner {
   display: grid; grid-template-columns: minmax(0, 1fr) min(100%, 24rem); gap: 3rem 4rem; align-items: center;
   position: relative; z-index: 1; max-width: 82rem;
