@@ -7,7 +7,7 @@
 (function () {
   var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (id) { return document.getElementById(id); };
-  var ORDER = ["overview", "live", "activity", "waiting", "negotiation", "agents"];
+  var ORDER = ["work", "overview", "live", "activity", "waiting", "negotiation", "agents"];
   var views = {}, tabs = {};
   document.querySelectorAll("[data-view]").forEach(function (v) { views[v.dataset.view] = v; });
   document.querySelectorAll("[data-go]").forEach(function (t) { tabs[t.dataset.go] = t; });
@@ -63,7 +63,7 @@
       requestAnimationFrame(function () { scrollTo({ top: top, behavior: REDUCE ? "auto" : "smooth" }); });
     });
   });
-  window.addEventListener("popstate", function () { show(location.hash.slice(1) || "overview"); });
+  window.addEventListener("popstate", function () { show(location.hash.slice(1) || "work"); });
   window.addEventListener("resize", function () { placeThumb(true); });
   if (document.fonts) document.fonts.ready.then(function () { placeThumb(true); });
 
@@ -132,5 +132,5 @@
   });
 
   counts();
-  show(location.hash.slice(1) || "overview");
+  show(location.hash.slice(1) || "work");
 })();

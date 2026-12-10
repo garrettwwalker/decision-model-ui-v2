@@ -60,6 +60,7 @@
       <div class="vq" id="vq"><span class="vq__k" id="vq-k">Question</span> <button type="button" class="vq__name" id="vq-name" tabindex="-1" aria-describedby="vq-k" title="Back up to your questions"></button></div>
       <div class="vtabs__track">
         <span class="vtabs__thumb" aria-hidden="true"></span>
+        <a class="vtab" href="#work" data-go="work">At work<span class="vtab__n" id="n-run" hidden></span></a>
         <a class="vtab" href="#overview" data-go="overview">Overview<span class="vtab__n vtab__n--bad" id="n-attn" hidden></span></a>
         <a class="vtab" href="#live" data-go="live">Live map</a>
         <a class="vtab" href="#activity" data-go="activity">Activity</a>
@@ -71,6 +72,49 @@
     </nav>
 
     <div class="views" id="views">
+      <section class="view run" data-view="work" id="run" aria-labelledby="run-title" hidden>
+        <div class="vhead">
+          <h2 class="vhead__title" id="run-title">Agents at Work</h2>
+          <p class="vhead__note">Halvorsen’s agents across the stack, from the information they gather to the robots on the Gebze floor. They pass work to one another as the morning unfolds, and wait for you when a step needs a person.</p>
+        </div>
+        <div class="run__grid">
+          <div class="run__main">
+            <div class="rs" id="run-stack"></div>
+            <div class="rd" id="run-detail" hidden></div>
+            <div class="run__pair">
+              <article class="tc">
+                <div class="tc__head"><h3 class="run__h">Resin Trial on Cell 4</h3><span class="st st--off" id="tc-state">Not started</span></div>
+                <p class="tc__hyp" id="tc-hyp">Waiting for a question to test.</p>
+                <dl class="tc__figs" id="tc-figs"></dl>
+                <svg class="tc__svg" id="tc-svg" viewBox="0 0 560 210" role="img" aria-label="Warpage of each drum in the trial, in millimetres, against the 1.2 mm spec limit"></svg>
+                <p class="tc__key"><span><i class="k-pass"></i>Within spec</span><span><i class="k-fail"></i>Out of spec</span><span><i class="k-band"></i>Digital twin’s forecast</span></p>
+              </article>
+              <article class="dl">
+                <div class="tc__head"><h3 class="run__h">Deal with Aegean Polymers</h3><span class="st st--off" id="dl-state">Not started</span></div>
+                <p class="tc__hyp">AP-340 polypropylene, from Izmir</p>
+                <div class="dl__scale">
+                  <div class="dl__track"></div>
+                  <span class="dl__m dl__m--them" id="dl-them" hidden><b id="dl-them-v"></b><small>Their ask</small></span>
+                  <span class="dl__m dl__m--us" id="dl-us" hidden><b id="dl-us-v"></b><small>Our offer</small></span>
+                </div>
+                <p class="dl__ends"><span>$1,060, our usual contract price</span><span>$1,240, your ceiling</span></p>
+                <ul class="dl__terms" id="dl-terms"></ul>
+              </article>
+            </div>
+          </div>
+          <aside class="run__side">
+            <div class="run__asks" id="run-asks" aria-live="polite">
+              <h3 class="run__h">Waiting for You <span class="run__n" id="run-wait-n"></span></h3>
+              <p class="run__none" id="run-none">Nothing needs you right now.</p>
+            </div>
+            <div class="run__done" id="run-done" hidden><p>The morning’s run is over. The agents keep working in the background.</p><button type="button" class="btn-q btn-q--sm" id="run-again">Start over</button></div>
+            <div class="run__thread">
+              <h3 class="run__h">Between Agents</h3>
+              <ul class="ths" id="run-thread"></ul>
+            </div>
+          </aside>
+        </div>
+      </section>
       <section class="view" data-view="overview" aria-labelledby="ov-title">
         <h2 class="sr-only" id="ov-title">Overview</h2>
         <div class="dk" id="d-kpis"></div>
@@ -245,5 +289,6 @@
   <script src="assets/js/agents.js"></script>
   <script src="assets/js/agents-views.js"></script>
   <script src="assets/js/agents-ui.js"></script>
+  <script src="assets/js/agents-run.js"></script>
 </body>
 </html>

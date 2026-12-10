@@ -272,6 +272,23 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   agents-ui.js from `#hub-p`), a larger chance and the question, no "Totality" label and no "sense"/"act" beside the
   column heads (the disc is drawn under the ring so the two thicken alike when selected). Body `ag-page`, no `.t-night`
   or sky, styles scoped to `.ag-page` so the dialog gets them.
+- Agents at Work (2026-12-10, `assets/js/agents-run.js`, its CSS at the end of agents.css): the agents page's first and
+  default view ("At work", hash `#work`), at the user's request for a more interactive process in the manner of "team of
+  scientists" startups, with agents working with one another live across the stack and relying on you for input. One
+  industry across the stack (Halvorsen's appliance manufacturing): four lanes on one white card, Information (Strait Watch,
+  Supplier Scout, Market Reader, Data Buyer, which buys data feeds), Deals (Resin Negotiator, Freight Broker, Contract
+  Checker), Factory Floor at Gebze (Moulding Cell 4, QA Vision, Mobile Robots, Line Planner), and Infrastructure (Plant
+  Power, Resin Stock, Digital Twin), under a Totality row with the Hormuz chance (33% to 35%) and what it's doing. An async
+  `story()` plays the morning: tankers turn back, stock shows 19 days of Gulf resin, the scout finds Aegean Polymers'
+  AP-340 (Izmir; fictional), the Data Buyer asks to buy a $4,800 truck feed, the planner asks to move order A17 to free
+  Cell 4, robots fetch resin (one blocked in an aisle and rerouted), the twin forecasts, Cell 4 runs 12-drum trials that QA
+  Vision measures live on a warpage chart against the 1.2 mm spec and the twin's band, you pick each next run's settings
+  until one passes, and the negotiator closes on a price line between the $1,060 contract price and brief v2's $1,240
+  ceiling (counter once, the Contract Checker strikes a force majeure exclusion), then you sign (or walk away); after
+  signing, cover rises to 61 days. Each message draws a line between the two agents' tiles and adds a row to "Between
+  Agents"; asks are cards under "Waiting for You" (a count on the tab), and in automatic mode the small ones under the
+  "Who acts" limit go ahead on their own (signing never does). Selecting a tile opens its details with a Running switch;
+  pausing an agent holds steps that need it. Background lines keep the rest of the stack moving. "Start over" reloads.
 - agents 2 (the agents page in sans, reached from a dropdown on "agents") was removed with its dropdown on 2026-11-06 (in
   git history).
 - **House style (2026-11-05): the agents page's look is the default for new pages.** The user likes it and asked for
