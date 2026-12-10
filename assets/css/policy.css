@@ -403,7 +403,9 @@ button.col__name { cursor: pointer; } button.col__name:hover { color: var(--acce
 /* ---------- 6. on the record ---------- */
 .rec { display: flex; gap: 1rem; align-items: flex-start; }
 .rec__col { flex: 1; min-width: 0; display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.rc { display: grid; gap: 0.6rem; padding: 1.2rem; }
+.rc { display: grid; gap: 0.6rem; padding: 1.2rem; cursor: pointer; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.rc:hover { box-shadow: var(--shadow-up); transform: translateY(-2px); }
+.rc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rc__meta { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 0.76rem; font-weight: 600; color: var(--ink-3); }
 .rc__q { margin: 0; font-family: var(--display); font-size: 1.25rem; line-height: 1.32; }
 .rc__who { margin: 0; font-size: 0.82rem; color: var(--ink-2); }
@@ -510,17 +512,17 @@ button.col__name { cursor: pointer; } button.col__name:hover { color: var(--acce
 .ctx__name { flex: none; max-width: 22rem; min-height: 36px; padding: 0 0.95rem; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--shadow-sm); font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: box-shadow 0.2s ease, transform 0.2s ease; }
 .ctx.is-on .ctx__name { pointer-events: auto; }
 .ctx__name:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
-.ctx__figs { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; gap: 1rem 1.5rem; flex: 1; min-width: 0; }
+.ctx__figs { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; align-items: baseline; gap: 1rem 1.5rem; flex: 1; min-width: 0; }
 .ctx__i { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
 .ctx__k { font-size: 0.78rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .ctx__v { font-family: var(--display); font-weight: 400; font-size: 1.5rem; line-height: 1.15; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx__v.red { color: var(--accent); }
-.ctx__v--s { font-size: 1.15rem; }
+.ctx__v--s { font-size: 1.2rem; }
 @media (max-width: 900px) {
   .ctx__in { flex-wrap: wrap; gap: 0.4rem 1rem; }
   .ctx__figs { flex-basis: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem 0.6rem; }
   .ctx__i { flex-direction: column; gap: 0; }
-  .ctx__k { font-size: 0.66rem; } .ctx__v { font-size: 1.15rem; } .ctx__v--s { font-size: 0.95rem; line-height: 1.4; }
+  .ctx__figs { align-items: start; } .ctx__k { font-size: 0.66rem; } .ctx__v { font-size: 1.15rem; } .ctx__v--s { font-size: 0.95rem; line-height: 1.15; padding-top: 0.15rem; }
   .ctx__name { min-height: 32px; font-size: 0.8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ctx, .ctx.is-on { transition: none; transform: none; } }

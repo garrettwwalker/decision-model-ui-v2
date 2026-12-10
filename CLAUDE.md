@@ -437,7 +437,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   Collaborators (`COLLAB`: coalitions, lobbying firms, a pharma partner, the local chamber) with who works with them; a
   filterable stakeholder list and a sticky panel: position, relationship, owner, last contact, our ties (`ties`: who on the team knows them and how), background, ask, next step), 6
   Newsroom ("On the Record" until the user renamed it; cards packed in masonry columns, each to the shortest column in
-  reading order, since a grid's rows left gaps under short cards; a clip's transcript eases open and folds shut, `slide()`; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds), 7 Who's
+  reading order, since a grid's rows left gaps under short cards; a clip's transcript eases open and folds shut, `slide()`; statements, releases, op-eds, filings, posts, and video, each with its effect on a measure's odds; each card opens its measure when selected, lifting under the pointer, since "Open the measure" buttons were disliked; its clip plays without opening it), 7 Who's
   Coming In (incoming officials and how each moves the odds), 8 The 2027 Calendar (sessions, deadlines, and each chain
   step as a dot on one Gantt), 9 You Might Also Ask (a "What We Watch" section of source types was removed at the user's request).
   Since 2026-12-09 the page follows the selected measure (the user found the sections a mishmash of unrelated bills and

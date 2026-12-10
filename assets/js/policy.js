@@ -137,7 +137,7 @@
     $("#rank-up").innerHTML = ups.map(function (m) { return row(m, true); }).join("");
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-m]"); if (!b || b.closest(".mp")) return;
+    var b = e.target.closest("[data-m]"); if (!b || b.closest(".mp") || e.target.closest(".vid")) return;
     select(b.dataset.m, true);
   });
 
@@ -750,10 +750,10 @@
     $("#rec").innerHTML = shown.map(function (s) {
       var mm = byId[s.m];
       var eff = s.eff ? '<span class="pill ' + moved(mm, s.eff) + "</span>" : '<span class="pill">No change in odds</span>';
-      return '<li class="rc h-card' + (s.clip ? " rc--vid" : "") + '">' + (s.clip ? videoCard(s, false) : "") +
+      return '<li class="rc h-card' + (s.clip ? " rc--vid" : "") + '" data-m="' + s.m + '" tabindex="0" aria-label="' + esc(s.who + ", " + mm.short) + '">' + (s.clip ? videoCard(s, false) : "") +
         '<p class="rc__meta"><span class="pill">' + RK[s.kind] + "</span><span>" + md(s.d) + "</span></p>" +
         '<blockquote class="rc__q">“' + s.q + '”</blockquote><p class="rc__who"><b>' + s.who + "</b>, " + s.where.charAt(0).toLowerCase() + s.where.slice(1) + "</p>" +
-        '<p class="rc__why">' + s.why + '</p><p class="rc__foot">' + eff + (s.m !== m.id ? '<button type="button" class="btn-q" data-m="' + s.m + '">Open the measure</button>' : "") + "</p></li>";
+        '<p class="rc__why">' + s.why + '</p><p class="rc__foot">' + eff + "</p></li>";
     }).join("");
     masonry();
   }
@@ -774,6 +774,7 @@
     });
   }
   window.addEventListener("resize", function () { masonry(); });
+  $("#rec").addEventListener("keydown", function (e) { var c = e.target.closest(".rc"); if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(c.dataset.m, true); } });
 
   // ---------- 7. incoming ----------
   function drawIncoming() {
