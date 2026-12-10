@@ -452,10 +452,9 @@ main, .footer { position: relative; z-index: 2; }
 .pv-st--done { background: rgba(94, 214, 138, 0.15); color: #6fdc96; box-shadow: none; } /* green by the user's request: the page's one exception to keeping off greens */
 .pv-st--doing { background: rgba(255, 210, 90, 0.14); color: var(--a-gold); box-shadow: none; }
 /* the agents card, from the seed deck's slide 9: Totality a dark disc ringed in amber inside its glow, the team's agents
-   circling it, each trailing a fading arc of its orbit. The glow breathes. Still under reduced motion. */
+   circling it in two rings (no trails: the user tried them and preferred none). The glow breathes. Still under reduced motion. */
 .pv-orb { position: relative; padding: 0; overflow: hidden; flex: 1; min-height: clamp(7.5rem, 10vw, 9.5rem); } /* takes up any slack under the card's line, never setting the row's height */
 .pv-orb__svg { position: absolute; inset: 0.5rem; width: calc(100% - 1rem); height: calc(100% - 1rem); overflow: visible; } /* out of the flow: a square SVG in the flow made its box square and stretched the whole row */
-.pv-orb__trail { fill: none; stroke-width: 1; stroke-linecap: round; } /* gray, as on the deck's slide */ /* each agent trails a fading arc of its orbit */
 .pv-orb__hub { fill: #07080b; stroke: var(--a-amber); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(255, 170, 64, 0.7)); }
 .pv-orb__glow { transform-box: fill-box; transform-origin: center; animation: ecl-breathe 5s ease-in-out infinite; }
 @keyframes ecl-breathe { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
