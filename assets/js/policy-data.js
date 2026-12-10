@@ -21,7 +21,7 @@ window.POLICY = (function () {
 
   var M = [
     // ---------- federal ----------
-    { id: "preempt", level: "federal", jur: "US", kind: "up", title: "American AI Framework Act", code: "S. 2290",
+    { id: "preempt", past: [["2026-06-04", "Commerce Committee chair releases a discussion draft", "The draft drew comments from 140 companies and 22 state attorneys general."], ["2026-09-16", "Introduced as S. 2290", "Nine Republican cosponsors and no Democrats."], ["2026-10-01", "House companion bill introduced", "H.R. 5481, referred to the Energy and Commerce Committee."], ["2026-11-12", "Commerce Committee hearing on AI competitiveness", "The chair signaled a markup in the spring."], ["2026-11-20", "40 state attorneys general write to oppose the bill", "The letter is bipartisan."]],  level: "federal", jur: "US", kind: "up", title: "American AI Framework Act", code: "S. 2290",
       short: "Federal preemption bill", stages: BILL, at: 1, cost: -6,
       what: "The bill would set one federal rulebook for AI developers and deployers and, for ten years, override most state AI laws that go further.",
       us: "Corvane would no longer have to track and comply with a growing patchwork of state rules, most of them from California and New York.",
@@ -37,7 +37,7 @@ window.POLICY = (function () {
         { t: "One federal disclosure standard replaces the state rules", c: -2 }
       ],
       hits: { models: 1, bio: 1 }, wk: -1, was: 9, people: ["commerce", "fsa", "newrank"], tags: ["Preemption"] },
-    { id: "doj", level: "federal", jur: "US", kind: "up", title: "Justice Department challenge to state AI laws", code: "AI Litigation Task Force",
+    { id: "doj", past: [["2025-12-11", "Executive order directs the Justice Department to challenge state AI laws", ""], ["2026-01-10", "Justice Department forms the AI Litigation Task Force", ""], ["2026-05-20", "Task force sues Colorado over the Colorado AI Act", "The case is pending in federal court in Denver."], ["2026-10-14", "Task force requests California’s enforcement records under AB 2013", "A records request often comes before a suit."]],  level: "federal", jur: "US", kind: "up", title: "Justice Department challenge to state AI laws", code: "AI Litigation Task Force",
       short: "Justice Department lawsuits", stages: ["Order", "Task force", "Suit filed", "Injunction", "Ruling"], at: 1, cost: -2,
       what: "A December 2025 executive order created a Justice Department task force to challenge state AI laws in court. The task force hasn’t yet sued over a law that applies to Corvane.",
       us: "A court order blocking California’s training data law would pause that compliance cost and the enforcement risk that comes with it.",
@@ -48,7 +48,7 @@ window.POLICY = (function () {
       ],
       then: [{ t: "California disclosure duties paused while the case runs", c: -2 }],
       hits: { models: 1 }, wk: 2, was: 15, people: ["commerce"], tags: ["Preemption"] },
-    { id: "biosafe", level: "federal", jur: "US", kind: "threat", title: "Biological AI Safeguards Act", code: "S. 1187",
+    { id: "biosafe", past: [["2025-07-15", "A similar House bill is introduced", "The House bill never got a hearing."], ["2026-09-24", "Introduced as S. 1187", "Four Democratic and three Republican cosponsors."], ["2026-10-22", "Sen. Marquette speaks for the bill on the Senate floor", ""], ["2026-11-05", "Health Committee roundtable with biosecurity experts", "Nadia attended; the Bio-AI Safety Project testified."], ["2026-12-04", "Frontier Science Alliance letter proposes tiered rules", "Signed by 31 companies, including Corvane."]],  level: "federal", jur: "US", kind: "threat", title: "Biological AI Safeguards Act", code: "S. 1187",
       short: "Biodesign screening bill", stages: BILL, at: 1, cost: 14,
       what: "The bill would require anyone offering an AI tool that can design working biological sequences to verify customers, screen every design against a federal list of sequences of concern, and report suspicious requests within 72 hours. Tools above a set capability level would also need an export license.",
       us: "Every customer would need verification and every design run would need screening. Sales abroad would slow, and our most capable tools would need licenses. The total is about $14M a year at current volume.",
@@ -64,7 +64,7 @@ window.POLICY = (function () {
         { t: "Export licenses for two customers abroad", c: 5 }
       ],
       hits: { bio: 3, intl: 2, data: 1 }, wk: 4, was: 22, people: ["marquette", "fsa", "basp", "help"], tags: ["Biosecurity"] },
-    { id: "bis", level: "federal", jur: "US", kind: "threat", title: "Export controls on biological design software", code: "Commerce rule",
+    { id: "bis", past: [["2025-01-15", "Commerce adds some AI model weights to export controls", "A broader rule, narrowed later in 2025."], ["2026-10-08", "Advance notice on biological design software published", ""], ["2026-11-06", "Priya Shah’s technical call with the export controls office", ""]],  level: "federal", jur: "US", kind: "threat", title: "Export controls on biological design software", code: "Commerce rule",
       short: "Export controls rule", stages: RULE, at: 1, cost: 9,
       what: "In October, the Commerce Department asked for comment on adding software that designs proteins or genetic sequences to the export control list. Comments close January 15.",
       us: "Sales to our six customers abroad would need licenses. Two of those customers are in countries where licenses would likely be slow or refused.",
@@ -79,7 +79,7 @@ window.POLICY = (function () {
         { t: "Two customers lost or delayed a year", c: 6 }
       ],
       hits: { intl: 3, bio: 1 }, wk: 0, was: 38, people: ["bisote", "fsa"], tags: ["Biosecurity", "Trade"] },
-    { id: "fda", level: "federal", jur: "US", kind: "up", title: "FDA final guidance on AI in drug development", code: "Guidance",
+    { id: "fda", past: [["2025-01-07", "FDA issues draft guidance on AI in regulatory decisions", ""], ["2025-04-07", "Comment period closes", "More than 800 comments filed."], ["2026-03-12", "Corvane joins the FDA model credibility pilot", ""], ["2026-09-29", "An FDA official signals final guidance at a conference keynote", ""]],  level: "federal", jur: "US", kind: "up", title: "FDA final guidance on AI in drug development", code: "Guidance",
       short: "FDA guidance on AI", stages: ["Draft", "Comment", "Final", "In use"], at: 1, cost: -5,
       what: "Guidance on how drug companies should show that an AI model is reliable enough to support a regulatory decision. The FDA released a draft in January 2025.",
       us: "Clear rules would let pharma partners use our models in their FDA filings. Without them, partners won’t sign the larger contracts we’ve proposed.",
@@ -91,17 +91,17 @@ window.POLICY = (function () {
       hits: { bio: 2 }, wk: 0, was: 55, people: ["fdaai"], tags: ["Health"] },
 
     // ---------- California ----------
-    { id: "sb53", level: "state", jur: "CA", kind: "threat", law: true, title: "Transparency in Frontier AI Act", code: "SB 53 (2025)",
+    { id: "sb53", past: [["2025-01-07", "Introduced in the California Senate", ""], ["2025-09-29", "Signed by the governor", ""], ["2026-01-01", "Takes effect", ""], ["2026-04-15", "Both of our model providers publish safety frameworks", "The frameworks restrict some biological uses."]], ops: {"owner": "priya", "risk": "Low. SB 53 applies to our model providers, not to Corvane, so our exposure comes through the providers’ terms and prices.", "changed": [["2026-04-15", "Providers restrict biological uses", "Both providers now review new sequence-design projects before release, adding about two days to each project."], ["2026-06-01", "Providers raise prices for biology customers", "Our model costs rose 6%, about $0.3M a year."]], "coming": [["2027-01-01", "Providers file their first incident reports with the state", "A reported incident involving our work could become public."], ["2027-07-01", "Providers update their safety frameworks", "The biological-use restrictions could tighten."]], "costs": [["Higher model prices", 0.3], ["Project reviews and paperwork", 0.1]]},  level: "state", jur: "CA", kind: "threat", law: true, title: "Transparency in Frontier AI Act", code: "SB 53 (2025)",
       short: "California SB 53", stages: BILL, at: 5, cost: 0.4,
       what: "In force since January 1, 2026. Large frontier model developers must publish safety frameworks and report critical incidents.",
       us: "SB 53 doesn’t apply to Corvane directly. Our model providers’ new safety frameworks restrict some biological uses of their models, and the providers pass the cost on to us.",
       chain: [], then: [], hits: { models: 1 }, wk: 0, was: 100, people: [], tags: ["Frontier AI"] },
-    { id: "ab2013", level: "state", jur: "CA", kind: "threat", law: true, title: "Training data transparency law", code: "AB 2013 (2024)",
+    { id: "ab2013", past: [["2024-02-01", "Introduced in the California Assembly", ""], ["2024-09-28", "Signed by the governor", ""], ["2026-01-01", "Takes effect", ""], ["2026-01-22", "Corvane posts its training data summaries", ""]], ops: {"owner": "priya", "risk": "Moderate. Partners worry that our summaries reveal which data sets we license, and a Justice Department suit could pause the law.", "changed": [["2026-01-22", "Training data summaries posted", "Two weeks of engineering and legal time."], ["2026-07-10", "Summaries updated after tuning on new partner data", "We now update the summaries every quarter."]], "coming": [["2027-01-15", "Next quarterly update", "Covers models tuned on data from three new partners."], ["2027-04-01", "Possible Justice Department suit", "An injunction would pause enforcement while the case runs."]], "costs": [["Quarterly summary updates", 0.2], ["Legal review", 0.1]]},  level: "state", jur: "CA", kind: "threat", law: true, title: "Training data transparency law", code: "AB 2013 (2024)",
       short: "California AB 2013", stages: BILL, at: 5, cost: 0.3,
       what: "In force since January 1, 2026. Anyone offering generative AI in California, including companies that substantially modify a model, must post a summary of the training data.",
       us: "We posted our summaries in January. The ongoing cost comes from updating them each time we tune a model on partner data.",
       chain: [], then: [], hits: { models: 1, data: 1 }, wk: 0, was: 100, people: [], tags: ["Disclosure"] },
-    { id: "casb271", level: "state", jur: "CA", kind: "threat", title: "Biological design AI accountability bill", code: "SB 271 (to be filed)",
+    { id: "casb271", past: [["2026-02-14", "Original version introduced as SB 1120", ""], ["2026-04-22", "Passes the Senate Health Committee, 9 to 3", ""], ["2026-07-08", "Nadia testifies against the audit section", ""], ["2026-08-15", "Held in the Appropriations Committee", "The bill died without a floor vote."], ["2026-11-20", "Sen. Vega announces she will reintroduce the bill", ""]],  level: "state", jur: "CA", kind: "threat", title: "Biological design AI accountability bill", code: "SB 271 (to be filed)",
       short: "California biodesign audits", stages: BILL, at: 0, cost: 6,
       what: "The bill would require yearly third-party audits of AI tools sold in California that design biological sequences, plus incident reports to the state health department within 72 hours. Last session’s version died in the Appropriations Committee in August.",
       us: "Every California customer would bring audit and reporting duties, and a reported incident could become public before we can explain what happened.",
@@ -120,7 +120,7 @@ window.POLICY = (function () {
       hits: { bio: 2, data: 1 }, wk: 5, was: 18, people: ["vega", "rao", "fsa"], tags: ["Biosecurity"] },
 
     // ---------- Texas ----------
-    { id: "traiga", level: "state", jur: "TX", kind: "up", title: "Regulatory sandbox under the Texas AI law", code: "HB 149 (2025)",
+    { id: "traiga", past: [["2025-06-22", "Texas Responsible AI Governance Act signed", ""], ["2026-01-01", "Takes effect", ""], ["2026-09-01", "Sandbox opens to applications", ""], ["2026-11-02", "Nadia’s call with the sandbox office", ""]],  level: "state", jur: "TX", kind: "up", title: "Regulatory sandbox under the Texas AI law", code: "HB 149 (2025)",
       short: "Texas AI sandbox", stages: ["Law", "Window open", "Applied", "Admitted", "Testing"], at: 1, cost: -3,
       what: "The Texas Responsible AI Governance Act, in force since January 1, 2026, lets companies test AI systems under lighter rules for up to 36 months.",
       us: "The sandbox would let us run an autonomous lab pilot next to our Pell County compute with fewer state approvals.",
@@ -131,7 +131,7 @@ window.POLICY = (function () {
       ],
       then: [{ t: "Texas lab pilot starts six months sooner", c: -3 }],
       hits: { pell: 1 }, wk: 0, was: 70, people: ["dir"], tags: ["Sandbox"] },
-    { id: "sb6", level: "state", jur: "TX", kind: "threat", title: "Large-load grid rules", code: "SB 6 (2025) rules",
+    { id: "sb6", past: [["2025-06-20", "SB 6 signed", ""], ["2026-02-10", "Utility commission opens its rulemaking", ""], ["2026-08-18", "Draft rules published", ""], ["2026-10-12", "We comment on the draft rules through our landlord", ""]],  level: "state", jur: "TX", kind: "threat", title: "Large-load grid rules", code: "SB 6 (2025) rules",
       short: "Texas grid rules", stages: RULE, at: 2, cost: 4,
       what: "A 2025 Texas law sets new grid rules for customers drawing more than 75 MW: interconnection studies, shared costs, and a duty to cut power use in emergencies. The state utility commission’s final rules are due early in 2027.",
       us: "Expanding the Pell County lease from 60 MW to 95 MW would put us over the 75 MW line. The expansion would then need a study and a deposit, and the grid operator could shut the hall down on the hottest days.",
@@ -145,7 +145,7 @@ window.POLICY = (function () {
         { t: "Curtailment on peak days", c: 2.5 }
       ],
       hits: { pell: 3 }, wk: 0, was: 64, people: ["puct", "harlan"], tags: ["Energy"] },
-    { id: "txwater", level: "state", jur: "TX", kind: "threat", title: "Data center water reporting bill", code: "HB 1630 (filed)",
+    { id: "txwater", past: [["2025-05-02", "A similar bill dies in committee during the 2025 session", ""], ["2026-08-28", "Pell County’s groundwater district declares a Stage 2 drought", ""], ["2026-11-10", "HB 1630 prefiled for the 2027 session", "Prefiled by Rep. Cole Barrett before he became committee chair."]],  level: "state", jur: "TX", kind: "threat", title: "Data center water reporting bill", code: "HB 1630 (filed)",
       short: "Texas water reporting", stages: BILL, at: 0, cost: 3,
       what: "The bill would require data centers to report water use every month and let groundwater districts cap new withdrawals during droughts.",
       us: "Pell County’s aquifer is already under drought restrictions, so a cap could rule out the cooling plan for the expansion.",
@@ -160,7 +160,7 @@ window.POLICY = (function () {
       hits: { pell: 2 }, wk: 3, was: 8, people: ["barrett", "harlan"], tags: ["Energy", "Water"] },
 
     // ---------- Massachusetts ----------
-    { id: "maload", level: "state", jur: "MA", kind: "threat", title: "Large energy load facilities bill", code: "H.4127 (to be filed)",
+    { id: "maload", past: [["2025-03-04", "Sen. Delgado’s first large-load bill filed", "The 2025–26 version set the threshold at 50 MW."], ["2026-07-31", "First version dies when formal sessions end", "The bill cleared committee but never got a floor vote."], ["2026-10-02", "Sen. Delgado announces a stronger bill for 2027", "The new threshold is 20 MW."], ["2026-11-30", "Sen. Delgado’s op-ed names North Calder", ""]],  level: "state", jur: "MA", kind: "threat", title: "Large energy load facilities bill", code: "H.4127 (to be filed)",
       short: "Massachusetts large-load bill", stages: BILL, at: 0, cost: 18,
       what: "The bill would require state utility review and public water and energy disclosures for any facility above 20 MW. Towns could also pass moratoria on those facilities by a simple majority instead of two-thirds.",
       us: "Phase 2 of the North Calder campus would need state review, and the simple-majority rule would make a future town moratorium much easier to pass.",
@@ -176,7 +176,7 @@ window.POLICY = (function () {
         { t: "Simple-majority moratoria become possible", c: 5 }
       ],
       hits: { calder: 3 }, wk: 2, was: 14, people: ["delgado", "cbc", "healey"], tags: ["Energy", "Local control"] },
-    { id: "malabs", level: "state", jur: "MA", kind: "threat", title: "Autonomous laboratory oversight bill", code: "S.2733 (to be filed)",
+    { id: "malabs", past: [["2026-06-11", "Public health committee hearing on AI in laboratories", "Helen Okoye testified."], ["2026-11-18", "The sponsor’s office circulates draft text", ""]],  level: "state", jur: "MA", kind: "threat", title: "Autonomous laboratory oversight bill", code: "S.2733 (to be filed)",
       short: "Massachusetts lab oversight", stages: BILL, at: 0, cost: 3,
       what: "The bill would require labs that run AI-chosen experiments to register with the state health department and have a local biosafety committee review their protocols every year.",
       us: "Our Cambridge and North Calder labs would need to register and pass yearly reviews. The rules would be workable if we help write them and costly if we don’t.",
@@ -188,7 +188,7 @@ window.POLICY = (function () {
       ],
       then: [{ t: "Registration and yearly biosafety reviews", c: 3 }],
       hits: { calder: 1, bio: 1 }, wk: 1, was: 9, people: ["liu", "cbc", "basp"], tags: ["Biosafety"] },
-    { id: "mlsc", level: "state", jur: "MA", kind: "up", title: "Life sciences center AI lab grant", code: "Grant decision",
+    { id: "mlsc", past: [["2026-06-01", "Life Sciences Center opens its AI lab infrastructure program", ""], ["2026-10-15", "Corvane applies for $8M", ""], ["2026-12-02", "Center staff visit the North Calder site", ""]],  level: "state", jur: "MA", kind: "up", title: "Life sciences center AI lab grant", code: "Grant decision",
       short: "Massachusetts lab grant", stages: ["Program", "Applied", "Board vote", "Award"], at: 1, cost: -8,
       what: "A Massachusetts Life Sciences Center grant for AI-driven lab infrastructure. We applied in October for the North Calder wet lab.",
       us: "The $8M grant would go toward the wet lab and show publicly that the state backs the campus.",
@@ -200,12 +200,12 @@ window.POLICY = (function () {
       hits: { calder: 2 }, wk: -3, was: 66, people: ["cbc", "healey"], tags: ["Funding"] },
 
     // ---------- New York, Illinois ----------
-    { id: "raise", level: "state", jur: "NY", kind: "threat", law: true, title: "RAISE Act", code: "Frontier AI safety law",
+    { id: "raise", past: [["2025-06-12", "Passes the New York legislature", ""], ["2025-12-19", "Signed by the governor with agreed amendments", ""], ["2027-01-01", "Takes full effect", ""]], ops: {"owner": "nadia", "risk": "Low today. The RAISE Act applies to model providers, but New York customers may ask for proof that our tools meet the providers’ protocols.", "changed": [["2026-02-01", "Providers begin New York compliance work", "No change to our model access so far."]], "coming": [["2027-01-01", "Takes full effect", "Providers must publish safety protocols, which may tighten limits on biological uses."], ["2027-03-01", "First incident reports due", "Reports go to the New York attorney general."]], "costs": [["Expected provider price increases", 0.4], ["Updating provider contracts", 0.2]]},  level: "state", jur: "NY", kind: "threat", law: true, title: "RAISE Act", code: "Frontier AI safety law",
       short: "New York RAISE Act", stages: BILL, at: 5, cost: 0.6,
       what: "New York’s frontier AI safety law takes full effect in 2027. Large developers must publish safety protocols and report serious incidents.",
       us: "Like California’s SB 53, the RAISE Act doesn’t apply to Corvane, but the law adds pressure on our model providers to restrict biological uses.",
       chain: [], then: [], hits: { models: 1 }, wk: 0, was: 100, people: [], tags: ["Frontier AI"] },
-    { id: "ilgipa", level: "state", jur: "IL", kind: "threat", title: "Genetic privacy amendment for AI training", code: "SB 2210 (filed)",
+    { id: "ilgipa", past: [["2026-04-09", "A genomics company settles a genetic privacy suit for $35M", "The case involved training data."], ["2026-12-01", "SB 2210 filed", ""]],  level: "state", jur: "IL", kind: "threat", title: "Genetic privacy amendment for AI training", code: "SB 2210 (filed)",
       short: "Illinois genetic data bill", stages: BILL, at: 0, cost: 5,
       what: "The bill would extend the Illinois genetic privacy law to AI training on genetic data, with damages per person and new consent rules.",
       us: "Genomic data from our two Illinois health-system partners would need fresh consent, or we’d have to retrain our models without that data.",
@@ -220,7 +220,7 @@ window.POLICY = (function () {
       hits: { data: 3 }, wk: 0, was: 12, people: [], tags: ["Privacy"] },
 
     // ---------- local ----------
-    { id: "moratorium", level: "local", jur: "MA", place: "North Calder", kind: "threat", title: "North Calder moratorium on high-load research facilities", code: "Article 4, Special Town Meeting",
+    { id: "moratorium", past: [["2026-10-21", "Planning Board hearing on the substation runs past midnight", ""], ["2026-11-18", "Residents call for a moratorium at the Select Board meeting", ""], ["2026-11-24", "Town counsel drafts Article 4", ""], ["2026-12-01", "Select Board votes 3 to 2 to place Article 4 on the warrant", ""]],  level: "local", jur: "MA", place: "North Calder", kind: "threat", title: "North Calder moratorium on high-load research facilities", code: "Article 4, Special Town Meeting",
       short: "North Calder moratorium", stages: LOCAL, at: 1, cost: 31,
       what: "Article 4 would pause new research facilities that draw more than 10 MW for 18 months. The pause would stop phase 2 of the compute hall and its substation but not the wet lab, which already has its permits. Article 4 needs a two-thirds vote at town meeting, then approval from the state attorney general.",
       us: "Phase 2 of the compute hall would slip at least 18 months. We’d run that work in Texas at a higher cost, and biodesign capacity would be capped through 2028.",
@@ -236,7 +236,7 @@ window.POLICY = (function () {
         { t: "Biodesign capacity capped through 2028", c: 8 }
       ],
       hits: { calder: 3, bio: 2, pell: 1 }, wk: 6, was: 12, people: ["selectboard", "scb", "okafor", "healey", "dubois"], tags: ["Local control", "Energy"] },
-    { id: "wetlands", level: "local", jur: "MA", place: "North Calder", kind: "threat", title: "Calder Brook wetlands appeal", code: "Appeal to the state",
+    { id: "wetlands", past: [["2026-09-10", "Conservation commission issues the permit", ""], ["2026-11-03", "Save Calder Brook appeals to the state", ""], ["2026-12-03", "State inspectors visit the site", ""]],  level: "local", jur: "MA", place: "North Calder", kind: "threat", title: "Calder Brook wetlands appeal", code: "Appeal to the state",
       short: "Calder Brook appeal", stages: ["Order", "Appeal", "State review", "Decision"], at: 2, cost: 6,
       what: "Save Calder Brook has asked the state environmental agency to overturn the town conservation commission’s permit for work near Calder Brook and require wider buffers.",
       us: "New permit conditions would force us to move the stormwater basin and delay site work by about four months.",
@@ -246,7 +246,7 @@ window.POLICY = (function () {
       ],
       then: [{ t: "Basin redesign and a four-month delay", c: 6 }],
       hits: { calder: 2 }, wk: 0, was: 30, people: ["scb"], tags: ["Water"] },
-    { id: "cambridge", level: "local", jur: "MA", place: "Cambridge", kind: "threat", title: "Cambridge biosafety rules for autonomous experiments", code: "Ordinance amendment",
+    { id: "cambridge", past: [["2023-05-01", "Corvane receives its Cambridge biosafety permit", ""], ["2026-09-15", "Committee first discusses AI-directed experiments", ""], ["2026-11-05", "Committee drafts the amendment", ""]],  level: "local", jur: "MA", place: "Cambridge", kind: "threat", title: "Cambridge biosafety rules for autonomous experiments", code: "Ordinance amendment",
       short: "Cambridge biosafety rules", stages: LOCAL, at: 1, cost: 2,
       what: "Cambridge’s biosafety committee has drafted an amendment that would bring AI-directed experiments under committee review, with a person signing off on each new protocol.",
       us: "Our Kendall Square lab would need a sign-off for each new protocol, which would slow the experiments our agents run overnight.",
@@ -257,7 +257,7 @@ window.POLICY = (function () {
       ],
       then: [{ t: "Human sign-off on each new protocol", c: 2 }],
       hits: { bio: 1 }, wk: 0, was: 50, people: ["cambio"], tags: ["Biosafety"] },
-    { id: "abatement", level: "local", jur: "TX", place: "Pell County", kind: "up", title: "Pell County tax abatement for the expansion", code: "County agreement",
+    { id: "abatement", past: [["2026-10-01", "Corvane requests a tax break for the expansion", ""], ["2026-11-12", "County attorney drafts the agreement", ""]],  level: "local", jur: "TX", place: "Pell County", kind: "up", title: "Pell County tax abatement for the expansion", code: "County agreement",
       short: "Pell County tax break", stages: LOCAL, at: 1, cost: -7,
       what: "A ten-year property tax break for expanding the compute lease to 95 MW. The county commissioners vote on February 8.",
       us: "The tax break is worth about $7M over ten years and would bring the county onto our side in the water fight.",

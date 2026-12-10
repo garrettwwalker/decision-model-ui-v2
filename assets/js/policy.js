@@ -149,11 +149,10 @@
   }
   function drawFilters() {
     var f = $("#filters");
-    f.innerHTML = '<div class="sg" id="f-level"></div><div class="sg" id="f-kind"></div>' +
+    f.innerHTML = '<div class="sg" id="f-level"></div>' +
       '<span class="chip" id="f-state"' + (S.state ? "" : " hidden") + '><span>' + (S.state ? JUR[S.state] : "") + '</span><button type="button" aria-label="Clear state">×</button></span>' +
       '<label class="search"><span class="sr-only">Search measures</span><input type="search" id="f-q" placeholder="Search measures" value="' + esc(S.q) + '"></label>';
     seg($("#f-level"), [["all", "All levels"], ["federal", "Federal"], ["state", "State"], ["local", "Local"]], S.level, function (v) { S.level = v; drawLand(); }, "Level");
-    seg($("#f-kind"), [["all", "All"], ["threat", "Threats"], ["up", "Openings"]], S.kind, function (v) { S.kind = v; drawLand(); }, "Kind");
     $("#f-state button").onclick = function () { S.state = null; drawFilters(); drawLand(); };
     $("#f-q").oninput = function (e) { S.q = e.target.value; drawLand(); };
   }
@@ -170,8 +169,6 @@
   var COST_BINS = [0.5, 3, 8, 20], COUNT_BINS = [1, 2, 3, 6];
   function bin(v, bins) { for (var i = 0; i < bins.length; i++) if (v < bins[i]) return i; return bins.length; }
   function drawMap() {
-    seg($("#map-mode"), [["cost", "Expected cost"], ["count", "Measures"]], S.mapMode, function (v) { S.mapMode = v; drawMap(); }, "Map shows");
-    $("#map-k").textContent = S.mapMode === "cost" ? "Expected cost at risk by state" : "Measures tracked by state";
     var host = $("#tiles");
     host.innerHTML = GRID.map(function (g) {
       var v = stateVal(g.st), on = v.n > 0, col = "";
@@ -239,6 +236,8 @@
 
   // ---------- the measure panel ----------
   var TABS = [["stand", "Status"], ["chain", "Path to passage"], ["us", "Impact"], ["who", "Stakeholders"]];
+  var LAW_TABS = [["stand", "Status"], ["ops", "Operations"], ["who", "Stakeholders"]];
+  function tabsFor(m) { return m.law ? LAW_TABS : TABS; }
   function drawPanel(animate) {
     var m = byId[S.sel], host = $("#mp"), c = chance(m), b0 = baseChance(m), n = nextStep(m);
     var oldH = host.offsetHeight;
@@ -249,7 +248,8 @@
       (m.law ? '<p class="mp__fn">In force</p>' : c !== b0 ? '<p class="mp__fn">' + pct(b0) + " without your assumptions</p>" : '<p class="mp__fn">' + (chg(m) || "No change this week") + "</p>") + "</div>" +
       '<div><p class="mp__fk">' + (m.cost < 0 ? "Expected value" : "Expected cost") + '</p><p class="mp__fv">' + money(exp(m)) + '</p><p class="mp__fn">' + (m.law ? "Each year" : pct(c) + " × " + money(m.cost) + (m.cost < 0 ? " gain" : " cost")) + "</p></div></div></div>" +
       '<div class="sg" id="mp-tabs"></div><div class="mp__body" id="mp-body"></div>';
-    seg($("#mp-tabs"), TABS, S.tab, function (v) { S.tab = v; drawTab(true); }, "Measure details");
+    if (!tabsFor(m).some(function (t) { return t[0] === S.tab; })) S.tab = "stand";
+    seg($("#mp-tabs"), tabsFor(m), S.tab, function (v) { S.tab = v; drawTab(true); }, "Measure details");
     drawTab(false);
     if (animate && !REDUCE) {
       var nh = host.offsetHeight; host.style.height = oldH + "px"; host.offsetHeight;
@@ -263,6 +263,7 @@
     if (S.tab === "stand") html = tabStand(m);
     if (S.tab === "chain") html = tabChain(m);
     if (S.tab === "us") html = tabUs(m);
+    if (S.tab === "ops") html = tabOps(m);
     if (S.tab === "who") html = tabWho(m);
     body.innerHTML = html;
     if (fade && !REDUCE) { body.classList.remove("is-swap"); body.offsetWidth; body.classList.add("is-swap"); }
@@ -281,7 +282,38 @@
     h += '<p class="lbl">Topics</p><p class="tags">' + m.tags.map(function (t) { return '<span class="pill">' + t + "</span>"; }).join(" ") + "</p></div>";
     if (!m.law) h += '<div class="trend"><p class="lbl">Chance of passing in 2027, last 13 weeks</p><div class="trend__fig" id="trend"></div></div>';
     else h += '<div class="trend"><p class="lbl">Effect on Corvane</p><p class="mp__p">' + m.us + "</p></div>";
-    return h + "</div>";
+    return h + "</div>" + history(m);
+  }
+  // the measure's legislative history, oldest first, running on into the steps still ahead
+  function history(m) {
+    var items = (m.past || []).map(function (e) { return { d: e[0], t: e[1], n: e[2], up: days(e[0]) > 0 }; });
+    m.chain.forEach(function (st, i) {
+      if (st.done || items.some(function (e) { return e.d === st.d; })) return;
+      var as = S.assumed[m.id + ":" + i];
+      items.push({ d: st.d, t: st.t, n: as ? "Assumed certain" : st.p < 1 ? "Chance this step happens: " + pct(st.p) : "Scheduled", up: true });
+    });
+    items.sort(function (a, b) { return D(a.d) - D(b.d); });
+    if (!items.length) return "";
+    return '<div class="hist"><p class="lbl">Legislative history</p><ol class="hist__list">' + items.map(function (e) {
+      return '<li class="' + (e.up ? "is-up" : "") + '"><span class="hist__d">' + md(e.d) + "<small>" + D(e.d).getFullYear() + '</small></span><span class="hist__dot" aria-hidden="true"></span><span class="hist__b"><b>' + e.t + "</b>" + (e.n ? "<small>" + e.n + "</small>" : "") + "</span></li>";
+    }).join("") + "</ol></div>";
+  }
+  // for a law in force: what it has changed for us so far, what's coming, and what it costs each year
+  function tabOps(m) {
+    var o = m.ops, own = teamById[o.owner], tot = o.costs.reduce(function (a, c) { return a + c[1]; }, 0), mx = Math.max.apply(null, o.costs.map(function (c) { return c[1]; }));
+    var list = function (rows, up) {
+      return '<ol class="hist__list hist__list--ops">' + rows.map(function (e) {
+        return '<li class="' + (up ? "is-up" : "") + '"><span class="hist__d">' + md(e[0]) + "<small>" + D(e[0]).getFullYear() + '</small></span><span class="hist__dot" aria-hidden="true"></span><span class="hist__b"><b>' + e[1] + "</b><small>" + e[2] + "</small></span></li>";
+      }).join("") + "</ol>";
+    };
+    var hits = Object.keys(m.hits).map(function (id) { return ASSETS.filter(function (a) { return a.id === id; })[0].name; });
+    return '<div class="ops"><div><p class="lbl">Changes since the law took effect</p>' + list(o.changed, false) + '<p class="lbl">Coming up</p>' + list(o.coming, true) + "</div>" +
+      '<div><p class="lbl">Yearly cost to Corvane</p><ul class="then">' + o.costs.map(function (c) {
+        return '<li><span>' + c[0] + '</span><span class="then__bar"><i style="--w:' + (c[1] / mx * 100).toFixed(0) + '%"></i></span><b>' + money(c[1]) + "</b></li>";
+      }).join("") + '<li class="then__tot"><span>Total each year</span><span></span><b>' + money(tot) + "</b></li></ul>" +
+      '<p class="lbl">Compliance risk</p><p class="mp__p">' + o.risk + "</p>" +
+      '<p class="lbl">Business lines affected</p><p class="tags">' + hits.map(function (h) { return '<span class="pill">' + h + "</span>"; }).join(" ") + "</p>" +
+      '<p class="lbl">Compliance owner</p><p class="ops__own">' + av(own, true) + "<span><b>" + own.name + "</b><small>" + own.role + "</small></span></p></div></div>";
   }
   function wireTrend(m) {
     var h = P.history(m, baseChance(m)), W = 520, H = 170, L = 36, R = 12, T = 12, B = 26;
@@ -597,7 +629,6 @@
   // ---------- 6. on the record ----------
   var RK = { video: "Video", release: "Release", letter: "Letter", oped: "Op-ed", floor: "Floor speech", filing: "Filing", post: "Social post" };
   function drawRecord() {
-    seg($("#rec-filters"), [["all", "Everything"], ["video", "Video"], ["release", "Releases and letters"], ["oped", "Op-eds and speeches"], ["filing", "Filings"], ["post", "Posts"]], S.recKind, function (v) { S.recKind = v; drawRecList(); }, "Kind of statement");
     drawRecList();
   }
   function drawRecList() {

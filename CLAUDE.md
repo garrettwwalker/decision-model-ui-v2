@@ -428,7 +428,11 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   stands, a stage track and trend chart; how it passes, the chain and its consequences; what it does to us, severity by
   asset; who matters, people and quotes), 3 What It Hits (asset by threat matrix on the same red ramp), 4 On the Ground in
   North Calder (the town fight over the compute hall: a timeline, a site plan, a clip whose transcript plays line by line,
-  turnout bars and a petition line as two charts, never one dual axis), 5 Relationships (since 2026-12-09 headed by a network card in place of a coverage bar: our team (`TEAM`, avatars in the shared
+  turnout bars and a petition line as two charts, never one dual axis), (Since 2026-12-09: the Status tab ends in a legislative history, each measure's `past` events running on into its steps still
+  ahead; laws in force have no Path to passage or Impact tab but an Operations tab, from `ops`: changes since the law took
+  effect, what's coming, the yearly cost by item, compliance risk, business lines, and the compliance owner. The threats and
+  openings filter, the map's cost or count switch, and the newsroom's filter were removed at the user's request.)
+  5 Relationships (since 2026-12-09 headed by a network card in place of a coverage bar: our team (`TEAM`, avatars in the shared
   palette) with the stakeholders each owns as filled chips and others each knows as outlined ones, those with no owner, and Usual
   Collaborators (`COLLAB`: coalitions, lobbying firms, a pharma partner, the local chamber) with who works with them; a
   filterable stakeholder list and a sticky panel: position, relationship, owner, last contact, our ties (`ties`: who on the team knows them and how), background, ask, next step), 6
