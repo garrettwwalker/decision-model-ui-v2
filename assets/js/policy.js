@@ -238,7 +238,7 @@
     if (e.key === "ArrowDown" && li.nextElementSibling) { e.preventDefault(); li.nextElementSibling.focus(); }
     if (e.key === "ArrowUp" && li.previousElementSibling) { e.preventDefault(); li.previousElementSibling.focus(); }
   });
-  function drawLand() { drawMap(); drawRows(); }
+  function drawLand() { drawMap(); swap($("#rows"), drawRows); }
   function pickTop() { // choosing a state or level opens its largest measure, unless the open one is already in it
     var ms = M.filter(visible).sort(function (a, b) { return Math.abs(exp(b)) - Math.abs(exp(a)); });
     if (ms.length && !visible(cur())) select(ms[0].id, false);
@@ -250,7 +250,8 @@
   function tabsFor(m) { return m.law ? LAW_TABS : TABS; }
   function drawPanel(animate) {
     var m = byId[S.sel], host = $("#mp"), c = chance(m), b0 = baseChance(m), n = nextStep(m);
-    var oldH = host.offsetHeight;
+    var old = [].map.call(host.querySelectorAll(".mp__fv"), function (e) { return e.textContent; });
+    var paint = function () {
     host.innerHTML =
       '<div class="mp__head"><div><p class="mp__k">' + where(m) + ", " + m.code + (m.kind === "up" ? ", an opening" : "") + "</p>" +
       '<h3 class="mp__title">' + m.title + "</h3><p class=\"mp__what\">" + m.what + "</p></div>" +
@@ -261,12 +262,9 @@
     if (!tabsFor(m).some(function (t) { return t[0] === S.tab; })) S.tab = "stand";
     seg($("#mp-tabs"), tabsFor(m), S.tab, function (v) { S.tab = v; drawTab(true); }, "Measure details");
     drawTab(false);
-    if (animate && !REDUCE) {
-      var nh = host.offsetHeight; host.style.height = oldH + "px"; host.offsetHeight;
-      host.style.transition = "height 0.35s ease"; host.style.height = nh + "px";
-      host.classList.remove("is-swap"); host.offsetWidth; host.classList.add("is-swap");
-      setTimeout(function () { host.style.height = ""; host.style.transition = ""; }, 380);
-    }
+    if (window.CountFrom && old.length) host.querySelectorAll(".mp__fv").forEach(function (e, i) { CountFrom(e, old[i]); });
+    };
+    if (animate) swap(host, paint); else paint();
   }
   function drawTab(fade) {
     var m = byId[S.sel], body = $("#mp-body"), html = "";
@@ -275,9 +273,8 @@
     if (S.tab === "us") html = tabUs(m);
     if (S.tab === "ops") html = tabOps(m);
     if (S.tab === "who") html = tabWho(m);
-    body.innerHTML = html;
-    if (fade && !REDUCE) { body.classList.remove("is-swap"); body.offsetWidth; body.classList.add("is-swap"); }
-    if (S.tab === "stand" && !m.law) wireTrend(m);
+    var paint = function () { body.innerHTML = html; if (S.tab === "stand" && !m.law) wireTrend(m); };
+    if (fade) swap(body, paint); else paint();
   }
   function stageTrack(m) {
     return '<ol class="stages" aria-label="Stages">' + m.stages.map(function (s, i) {
@@ -418,20 +415,42 @@
     if (!byId[id]) return;
     var changed = S.sel !== id; S.sel = id;
     if (changed) { S.histAll = S.ppAll = S.tlAll = false; S.netOpen = null; S.colOpen = false; S.ppSel = null; }
-    if (!visible(byId[id])) { S.level = "all"; S.kind = "all"; S.state = null; S.q = ""; drawFilters(); drawMap(); }
-    drawRows(); drawRank(); drawPanel(changed);
-    if (changed) drawScoped();
+    if (!visible(byId[id])) { S.level = "all"; S.kind = "all"; S.state = null; S.q = ""; drawFilters(); drawMap(); drawRows(); }
+    if (changed) markSel(); else { drawRows(); drawRank(); }
+    drawPanel(changed);
+    if (changed) drawScoped(true);
     if (scroll) $("#mp").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
   }
   function refresh() { drawFigs(false); drawRank(); drawMap(); drawRows(); drawPanel(false); drawMatrix(); drawCal(); }
   // everything below the measure panel follows the selected measure's jurisdiction
-  function drawScoped() {
-    drawMatrix(); drawGroundScope(); drawNet(); drawPeople(); drawRecord(); drawIncoming(); drawCal(); drawAsks(); renumber();
+  function drawScoped(anim) {
+    var go = function (el, f) { if (anim) swap(el, f); else f(); };
+    S._anim = anim;
+    if (!anim) { drawMatrix(); drawCal(); }
+    drawGroundScope(anim);
+    go($("#net"), drawNet); go($("#people .pp"), drawPeople); go($("#rec"), drawRecord); go($("#inc"), drawIncoming); go($("#asks"), drawAsks);
+    renumber();
     $("#ctx-n").innerHTML = cur().short + "<small>" + where(cur()) + "</small>";
+  }
+  // the selected measure's highlight moves on the elements already drawn, so it eases across rather than snapping
+  function markSel() {
+    var tog = function (sel, attr, extra) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        var on = el.getAttribute(attr) === S.sel; el.classList.toggle("is-sel", on);
+        if (el.hasAttribute("aria-selected")) el.setAttribute("aria-selected", on);
+        if (extra) el.classList.toggle("is-dim", !on);
+      });
+    };
+    tog("#rows .row", "data-id"); tog("#rank .rank__row, #rank-up .rank__row", "data-m"); tog("#mx [data-col]", "data-col"); tog("#cal .cal__dot", "data-m", true);
   }
   function renumber() { // sections that don't apply to this measure hide, and the rest count on
     var n = 0;
-    document.querySelectorAll("main > .sec").forEach(function (sec) { if (!sec.hidden) sec.querySelector(".sec__title > span").textContent = ++n; });
+    document.querySelectorAll("main > .sec").forEach(function (sec) { if (!sec.dataset.off) sec.querySelector(".sec__title > span").textContent = ++n; });
+  }
+  function showSec(sec, on, anim) { // a section folds away or drops open
+    if (!!sec.dataset.off === !on) return;
+    sec.dataset.off = on ? "" : "1";
+    if (anim) slide(sec, on); else sec.hidden = !on;
   }
 
   // ---------- 3. the exposure matrix ----------
@@ -444,15 +463,15 @@
     };
     var bins = [0.25, 1, 3, 6];
     var head = "<thead><tr><th scope=\"col\" class=\"mx__corner\">Business line</th>" + cols.map(function (m) {
-      return '<th scope="col" class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" data-m="' + m.id + '">' + m.short + "</button></th>";
+      return '<th scope="col" data-col="' + m.id + '" class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" data-m="' + m.id + '">' + m.short + "</button></th>";
     }).join("") + '<th scope="col" class="mx__tot">Total</th></tr></thead>';
     var body = "<tbody>" + ASSETS.map(function (a) {
       var tot = 0;
       var tds = cols.map(function (m) {
         var v = cell(m, a.id); tot += v;
-        if (!v) return '<td class="mx__nil' + (S.sel === m.id ? " is-sel" : "") + '"></td>';
+        if (!v) return '<td data-col="' + m.id + '" class="mx__nil' + (S.sel === m.id ? " is-sel" : "") + '"></td>';
         var b = bin(v, bins);
-        return '<td class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" class="mx__c' + (b >= 3 ? " is-dark" : "") + '" style="background:' + RAMP[b] + '" data-m="' + m.id + '" data-a="' + a.id + '" aria-label="' + a.name + ", " + m.short + ", " + money(v) + '">' + (v >= 0.95 ? money(v) : "") + "</button></td>";
+        return '<td data-col="' + m.id + '" class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" class="mx__c' + (b >= 3 ? " is-dark" : "") + '" style="background:' + RAMP[b] + '" data-m="' + m.id + '" data-a="' + a.id + '" aria-label="' + a.name + ", " + m.short + ", " + money(v) + '">' + (v >= 0.95 ? money(v) : "") + "</button></td>";
       }).join("");
       return '<tr><th scope="row"><b>' + a.name + "</b></th>" + tds + '<td class="mx__tot">' + money(tot) + "</td></tr>";
     }).join("") + "</tbody>";
@@ -473,7 +492,7 @@
     barChart($("#turnout"), P.TURNOUT, function (v) { return v + " people"; });
     lineChart($("#petition"), P.PETITION, function (v) { return v.toLocaleString("en-US") + " signatures"; });
   }
-  function drawGroundScope() { $("#ground").hidden = GROUND_IDS.indexOf(S.sel) < 0; }
+  function drawGroundScope(anim) { showSec($("#ground"), GROUND_IDS.indexOf(S.sel) >= 0, anim); }
   var KINDS = { meeting: "Public meeting", protest: "Residents", legal: "Legal", us: "Corvane" };
   function drawGroundView(fade) {
     var v = $("#gr-view"), html = "";
@@ -487,8 +506,7 @@
     }
     if (S.grTab === "site") html = siteSvg();
     if (S.grTab === "footage") html = videoCard(P.STATEMENTS.filter(function (s) { return s.clip && s.m === "moratorium"; })[0], true);
-    v.innerHTML = html;
-    if (fade && !REDUCE) { v.classList.remove("is-swap"); v.offsetWidth; v.classList.add("is-swap"); }
+    if (fade) swap(v, function () { v.innerHTML = html; }); else v.innerHTML = html;
   }
   document.addEventListener("click", function (e) { if (e.target.closest("#tl-all")) { S.tlAll = !S.tlAll; drawGroundView(true); } });
   function siteSvg() { // a schematic of the campus: what the moratorium would stop and what the appeal touches
@@ -515,6 +533,25 @@
       '<div class="vid__tr" hidden><div class="vid__prog"><i></i></div><ol>' + s.clip.map(function (c) { return '<li><span>' + c[0] + "</span><p>" + c[1] + "</p></li>"; }).join("") + "</ol></div></div>";
   }
   // open or fold a block with its height easing, as panels do elsewhere on the platform
+  // a block whose content changes: the old content fades out, the new is drawn, and the block eases to its new height
+  // as the new content fades in. A second change mid-way draws at once and carries on from the current height.
+  function swap(el, render) {
+    if (!el) return;
+    if (REDUCE || el.offsetParent === null) { if (el._sw) { clearTimeout(el._sw); el._sw = null; } render(); return; }
+    clearTimeout(el._gr);
+    if (el._sw) { clearTimeout(el._sw); el._sw = null; render(); grow(el, el.offsetHeight); return; }
+    var h0 = el.offsetHeight;
+    el.style.transition = "opacity 0.14s ease"; el.style.opacity = "0";
+    el._sw = setTimeout(function () { el._sw = null; render(); grow(el, h0); }, 140);
+  }
+  function grow(el, h0) {
+    el.style.transition = "none"; el.style.height = ""; var h1 = el.offsetHeight;
+    el.style.height = h0 + "px"; el.style.overflow = "clip"; el.style.overflowClipMargin = "24px"; el.offsetHeight;
+    el.style.transition = "height 0.38s cubic-bezier(.3,.7,.3,1), opacity 0.28s ease";
+    el.style.height = h1 + "px"; el.style.opacity = "1";
+    clearTimeout(el._gr);
+    el._gr = setTimeout(function () { el.style.transition = el.style.height = el.style.overflow = el.style.overflowClipMargin = el.style.opacity = ""; }, 400);
+  }
   function slide(el, open) {
     if (el._sl) { clearTimeout(el._sl); el._sl = null; }
     if (REDUCE) { el.hidden = !open; el.style.height = ""; return; }
@@ -630,7 +667,7 @@
       var was = S.netOpen; S.netOpen = was === tb.dataset.team ? null : tb.dataset.team;
       $("#net").querySelectorAll(".tmb").forEach(function (b) { var on = b.dataset.team === S.netOpen; b.classList.toggle("is-on", on); b.setAttribute("aria-expanded", on); });
       var d = $("#net-detail");
-      if (S.netOpen && was) { d.innerHTML = netDetail(); d.classList.remove("is-swap"); d.offsetWidth; d.classList.add("is-swap"); }
+      if (S.netOpen && was) swap(d, function () { d.innerHTML = netDetail(); });
       else if (S.netOpen) { d.innerHTML = netDetail(); slide(d, true); }
       else slide(d, false);
       return;
@@ -656,7 +693,7 @@
     if (empty) return;
     drawPeopleList(); drawPerson(false);
   }
-  $("#pp-all").addEventListener("click", function () { S.ppAll = !S.ppAll; drawPeople(); });
+  $("#pp-all").addEventListener("click", function () { S.ppAll = !S.ppAll; swap($("#people .pp"), drawPeople); });
   function drawPeopleList() {
     var ps = shownPeople();
     $("#pp-list").innerHTML = ps.map(function (p) {
@@ -680,14 +717,14 @@
       var t = teamById[id], how = p.ties.filter(function (x) { return x[0] === id; })[0];
       return '<li>' + av(t, true) + '<span><b>' + t.name + "</b>" + (id === p.owner ? ' <span class="pill">Owner</span>' : "") + "<small>" + t.role + (how ? ". " + how[1] : "") + "</small></span></li>";
     }).join("");
-    host.innerHTML = '<p class="pp__k">' + TYPE1[p.type] + "</p>" +
+    var html = '<p class="pp__k">' + TYPE1[p.type] + "</p>" +
       '<h3 class="pp__name">' + p.name + '</h3><p class="pp__role">' + p.role + "</p>" +
       '<div class="pp__facts"><div><p class="lbl">Position</p><span class="pill ' + s[1] + '">' + s[0] + '</span></div><div><p class="lbl">Relationship</p>' + tieMeter(p.tie) + '</div><div><p class="lbl">Owner at Corvane</p><p class="pp__v' + (p.owner ? "" : " red") + '">' + (p.owner ? teamById[p.owner].name : "No one assigned") + '</p></div><div><p class="lbl">Last contact</p><p class="pp__v">' + (p.last ? md(p.last) + ", " + when(p.last) : "None yet") + "</p></div></div>" +
       (inc ? '<p class="pp__inc"><span class="pill pill--amber">Takes office ' + md(inc.start) + "</span></p>" : "") +
       (ties ? '<p class="lbl">Our ties</p><ul class="pp__ties">' + ties + "</ul>" : "") +
       '<p class="lbl">Background</p><p class="pp__p">' + p.history + '</p><p class="lbl">Our ask</p><p class="pp__p">' + p.ask + '</p><p class="lbl">Next step</p><p class="pp__p"><b>' + p.next + "</b></p>" +
       (ms.length ? '<p class="lbl">Related measures</p><p class="pp__ms">' + ms.map(function (m) { return '<button type="button" class="btn-q" data-m="' + m.id + '">' + m.short + "</button>"; }).join(" ") + "</p>" : "");
-    if (fade && !REDUCE) { host.classList.remove("is-swap"); host.offsetWidth; host.classList.add("is-swap"); }
+    if (fade) swap(host, function () { host.innerHTML = html; }); else host.innerHTML = html;
   }
 
   // ---------- 6. on the record ----------
@@ -732,7 +769,7 @@
   // ---------- 7. incoming ----------
   function drawIncoming() {
     var k = keyOf(cur()), list = P.INCOMING.filter(function (i) { return i.moves.some(function (mv) { return keyOf(byId[mv[0]]) === k; }); });
-    $("#incoming").hidden = !list.length;
+    showSec($("#incoming"), list.length > 0, S._anim);
     $("#inc-note").textContent = "Officials taking office soon who could shift the odds on " + scopeName(k) + " measures.";
     $("#inc").innerHTML = list.map(function (i) {
       var s = STANCE[i.stance], p = personById[i.person];

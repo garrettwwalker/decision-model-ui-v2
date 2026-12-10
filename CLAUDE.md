@@ -453,6 +453,13 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   the top bar names the measure ("Viewing ... Change", `#ctx`) and scrolls back to the list. The team network card was too
   busy: it's now one row, "Our team on this measure", an avatar button per teammate covering these stakeholders (selecting
   one drops open whom they own and know) and a "Usual collaborators" button that drops the collaborators open.
+  Transitions (audit 2026-12-09, the user's call: every click between items should ease): `swap(el, render)` fades the old
+  content out, draws the new, and eases the block to its new height as it fades in (a second click mid-way draws at once);
+  it runs the measure panel on a new measure, its tabs, the stakeholder panel, the North Calder views, a teammate's
+  relationships, the measure list on a filter change, "Show all" toggles, and every scoped list when the measure changes.
+  Sections that come and go fold with `slide()` (`showSec()`; `data-off` drives the renumbering). Selecting a measure moves
+  the highlight on the rows, rankings, grid columns, and calendar dots already drawn (`markSel()`), since a redraw snapped
+  it; the panel's figures count up when they change.
   Its segmented controls are `.sg` (a cream track and sliding white pill), not `.seg`: app.css's older `.seg` rules gave
   the track a border and styled the pill's span, unseating it. The ranking bars are rounded at both ends (a square start
   read as cut off), and the openings' dollar figures stay black.
