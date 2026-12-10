@@ -442,13 +442,14 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   step as a dot on one Gantt), 9 You Might Also Ask (a "What We Watch" section of source types was removed at the user's request).
   Since 2026-12-09 the page follows the selected measure (the user found the sections a mishmash of unrelated bills and
   wanted a choose-your-own-adventure): everything below the measure panel is scoped to its jurisdiction (`keyOf()`: "US" for
-  federal, else the state, with its towns and counties) through `drawScoped()`: the exposure grid shows only that
-  jurisdiction's threats and the business lines they touch; North Calder shows only for the moratorium, the wetlands appeal,
+  federal, else the state, with its towns and counties) through `drawScoped()`: the exposure grid keeps every threat and
+  business line (a scoped grid was undone at the user's request), with the selected measure's column marked; North Calder shows only for the moratorium, the wetlands appeal,
   the large-load bill, and the lab grant; Relationships lists the measure's own stakeholders (else the jurisdiction's); the
-  newsroom shows three statements, the measure's first; incoming officials and the calendar keep that jurisdiction's;
+  newsroom shows every statement, the measure's first, then its jurisdiction's, then the rest; the calendar shows every
+  jurisdiction, the measure's dots marked (neither is collapsed, the user's call); incoming officials keep that jurisdiction's;
   You Might Also Ask puts its questions (`ASKS[].k`) first; hidden sections drop out and the rest renumber. Choosing a state
-  tile or Federal opens its largest measure. Each shortened list has one "Show all" button (stakeholders, statements,
-  calendar jurisdictions, earlier history, and earlier North Calder events). Once the list scrolls away, a white pill under
+  tile or Federal opens its largest measure. Each shortened list has one "Show all" button (stakeholders, earlier history,
+  and earlier North Calder events). Once the list scrolls away, a white pill under
   the top bar names the measure ("Viewing ... Change", `#ctx`) and scrolls back to the list. The team network card was too
   busy: it's now one row, "Our team on this measure", an avatar button per teammate covering these stakeholders (selecting
   one drops open whom they own and know) and a "Usual collaborators" button that drops the collaborators open.

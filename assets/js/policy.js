@@ -11,7 +11,7 @@
   var personById = {}; PEOPLE.forEach(function (p) { personById[p.id] = p; });
 
   var S = { level: "all", kind: "all", state: null, q: "", sel: "moratorium", tab: "stand", assumed: {}, mapMode: "cost",
-    ppSel: "selectboard", grTab: "timeline", ppAll: false, recAll: false, calAll: false, histAll: false, tlAll: false, netOpen: null, colOpen: false };
+    ppSel: "selectboard", grTab: "timeline", ppAll: false, histAll: false, tlAll: false, netOpen: null, colOpen: false };
 
   // ---------- numbers and words ----------
   function chance(m) {
@@ -417,7 +417,7 @@
   function select(id, scroll) {
     if (!byId[id]) return;
     var changed = S.sel !== id; S.sel = id;
-    if (changed) { S.histAll = S.ppAll = S.recAll = S.calAll = S.tlAll = false; S.netOpen = null; S.colOpen = false; S.ppSel = null; }
+    if (changed) { S.histAll = S.ppAll = S.tlAll = false; S.netOpen = null; S.colOpen = false; S.ppSel = null; }
     if (!visible(byId[id])) { S.level = "all"; S.kind = "all"; S.state = null; S.q = ""; drawFilters(); drawMap(); }
     drawRows(); drawRank(); drawPanel(changed);
     if (changed) drawScoped();
@@ -436,11 +436,7 @@
 
   // ---------- 3. the exposure matrix ----------
   function drawMatrix() {
-    var k = keyOf(cur());
-    var cols = M.filter(function (m) { return m.cost > 0 && keyOf(m) === k; }).sort(function (a, b) { return exp(b) - exp(a); });
-    var rows = ASSETS.filter(function (a) { return cols.some(function (m) { return m.hits[a.id]; }); });
-    $("#hits-note").textContent = "Expected cost of each " + scopeName(k) + " threat, split across the business lines that the threat affects. Darker cells carry more money at risk.";
-    $("#mx").style.minWidth = (12 + cols.length * 6) + "rem";
+    var cols = M.filter(function (m) { return m.cost > 0; }).sort(function (a, b) { return exp(b) - exp(a); });
     var cell = function (m, a) { // a measure's expected cost split across what it hits, by severity
       var w = m.hits[a]; if (!w) return 0;
       var tot = Object.keys(m.hits).reduce(function (s, k) { return s + m.hits[k]; }, 0);
@@ -450,7 +446,7 @@
     var head = "<thead><tr><th scope=\"col\" class=\"mx__corner\">Business line</th>" + cols.map(function (m) {
       return '<th scope="col" class="' + (S.sel === m.id ? "is-sel" : "") + '"><button type="button" data-m="' + m.id + '">' + m.short + "</button></th>";
     }).join("") + '<th scope="col" class="mx__tot">Total</th></tr></thead>';
-    var body = "<tbody>" + rows.map(function (a) {
+    var body = "<tbody>" + ASSETS.map(function (a) {
       var tot = 0;
       var tds = cols.map(function (m) {
         var v = cell(m, a.id); tot += v;
@@ -700,15 +696,10 @@
     var m = cur(), k = keyOf(m), byDate = function (a, b) { return D(b.d) - D(a.d); };
     var mine = P.STATEMENTS.filter(function (s) { return s.m === m.id; }).sort(byDate);
     var near = P.STATEMENTS.filter(function (s) { return s.m !== m.id && keyOf(byId[s.m]) === k; }).sort(byDate);
-    var list = mine.concat(near), note;
-    if (mine.length) note = "Statements on this measure" + (near.length ? ", then on other " + scopeName(k) + " measures" : "") + ", newest first.";
-    else if (near.length) note = "Nothing on this measure yet. Statements on other " + scopeName(k) + " measures, newest first.";
-    else { list = P.STATEMENTS.slice().sort(byDate); note = "Nothing on " + scopeName(k) + " measures yet. The latest statements on every measure."; }
-    var all = S.recAll ? P.STATEMENTS.slice().sort(byDate) : list, shown = S.recAll ? all : list.slice(0, 3);
-    $("#rec-note").textContent = S.recAll ? "Every statement we track, newest first." : note;
-    var extra = P.STATEMENTS.length - shown.length;
-    $("#rec-more").textContent = S.recAll ? "Show fewer" : "Show all " + P.STATEMENTS.length + " statements";
-    $("#rec-more").parentNode.hidden = !S.recAll && extra <= 0;
+    var rest = P.STATEMENTS.filter(function (s) { return keyOf(byId[s.m]) !== k; }).sort(byDate);
+    var shown = mine.concat(near, rest);
+    $("#rec-note").textContent = (mine.length ? "Statements on this measure first, then " : near.length ? "Nothing on this measure yet. Statements on " : "Nothing on " + scopeName(k) + " measures yet. ") +
+      (mine.length || near.length ? "other " + scopeName(k) + " measures, then everything else, newest first in each." : "Every statement we track, newest first.");
     recCols = 0;
     $("#rec").innerHTML = shown.map(function (s) {
       var mm = byId[s.m];
@@ -720,7 +711,6 @@
     }).join("");
     masonry();
   }
-  $("#rec-more").addEventListener("click", function () { S.recAll = !S.recAll; drawRecord(); });
   // the newsroom's cards in columns, each card going to the shortest column in reading order, so long and short
   // cards pack without the gaps a grid's rows leave
   var recCols = 0;
@@ -764,10 +754,7 @@
       var s = mm[0].getFullYear() + "-" + (mm[0].getMonth() + 1) + "-1";
       return '<span class="cal__m" style="left:' + cx(s) + '">' + mm[1] + "</span>";
     }).join("") + "</div></div>";
-    var k = keyOf(cur()), keep = { US: ["us", "agency"], CA: ["ca"], MA: ["ma", "calder", "cam"], TX: ["tx", "pell"], NY: ["ny"], IL: ["il"] }[k];
-    $("#cal-note").textContent = S.calAll ? "Sessions, deadlines, and key dates in every jurisdiction we track." : "Sessions, deadlines, and key dates for " + scopeName(k) + " measures.";
-    $("#cal-all").textContent = S.calAll ? "Show " + (k === "US" ? "federal" : JUR[k]) + " only" : "Show all jurisdictions";
-    var rows = P.CAL.filter(function (r) { return S.calAll || keep.indexOf(r.id) >= 0; }).map(function (r) {
+    var rows = P.CAL.map(function (r) {
       var spans = r.span.map(function (sp) { return '<span class="cal__span" style="left:' + cx(sp[0]) + ";width:calc(" + cx(sp[1]) + " - " + cx(sp[0]) + ')" data-tip="' + esc(sp[2] + ", " + md(sp[0]) + " to " + md(sp[1])) + '"></span>'; }).join("");
       var marks = r.marks.map(function (mk) { return '<span class="cal__mk" style="left:' + cx(mk[0]) + '" data-tip="' + esc(mk[1] + ", " + longDate(mk[0])) + '"></span>'; }).join("");
       var dots = "";
@@ -789,7 +776,7 @@
   $("#cal").addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) hidePop(); });
   $("#cal").addEventListener("focusin", function (e) { var t = e.target.closest("[data-tip]"); if (t) showPop(t, "<span>" + t.dataset.tip + "</span>"); });
   $("#cal").addEventListener("focusout", hidePop);
-  $("#cal-all").addEventListener("click", function () { S.calAll = !S.calAll; drawCal(); });
+
 
   // ---------- 9 ----------
   function drawAsks() {
