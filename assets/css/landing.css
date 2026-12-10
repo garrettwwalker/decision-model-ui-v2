@@ -451,22 +451,20 @@ main, .footer { position: relative; z-index: 2; }
 .pv-st { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--moon-2); }
 .pv-st--done { background: rgba(94, 214, 138, 0.15); color: #6fdc96; box-shadow: none; } /* green by the user's request: the page's one exception to keeping off greens */
 .pv-st--doing { background: rgba(255, 210, 90, 0.14); color: var(--a-gold); box-shadow: none; }
-/* the agents card: an eclipse that is also a system map. The moon sits in its corona and straight rays leave its rim,
-   long ones fading out before the edges of the card's dark inner box, with short streamers between. Only the glow moves, a slight pulse. No text, no nodes; each line one color. */
-.pv-ecl { padding: 0; height: clamp(7.5rem, 10vw, 9.5rem); overflow: hidden; } /* the card's dark inner box, the rays running to its edges */
-.pv-ecl__svg { display: block; width: 100%; height: 100%; /* the rays fade out before they reach the box's edges; the box itself stays solid */
-  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 98%); mask-image: radial-gradient(closest-side, #000 35%, transparent 98%); }
-.pv-ecl__ray { fill: none; stroke: rgba(255, 210, 120, 0.3); stroke-width: 0.9; }
-.pv-ecl__str { fill: none; stroke: rgba(255, 195, 110, 0.26); stroke-width: 0.8; }
-.pv-ecl__corona { transform-box: fill-box; transform-origin: center; animation: ecl-breathe 5s ease-in-out infinite; }
-/* the rays pulse in two halves on opposite beats, alternating round the circle: the long rays brighten as the short
-   streamers between them dim, and back */
-.pv-ecl__ray, .pv-ecl__str { animation: ecl-ray 6s ease-in-out infinite; }
-.pv-ecl__str { animation-delay: -3s; }
-@keyframes ecl-ray { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; stroke: rgba(255, 215, 130, 0.45); } }
-@keyframes ecl-breathe { 0%, 100% { opacity: 0.88; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
-.pv-ecl__moon { fill: #07080b; stroke: #ffe3a0; stroke-width: 1.2; filter: drop-shadow(0 0 3px rgba(255, 225, 150, 0.9)); }
-@media (prefers-reduced-motion: reduce) { .pv-ecl__corona, .pv-ecl__ray, .pv-ecl__str { animation: none; } }
+/* the agents card, from the seed deck's slide 9: Totality a dark disc ringed in amber inside its glow, the team's agents
+   circling it on one faint orbit; now and then a link lights between the hub and one agent (the feedback loop), each in
+   turn. The glow breathes. Still under reduced motion. */
+.pv-orb { padding: 0; height: clamp(7.5rem, 10vw, 9.5rem); overflow: hidden; }
+.pv-orb__svg { display: block; width: 100%; height: 100%; }
+.pv-orb__path { fill: none; stroke-width: 1; }
+.pv-orb__hub { fill: #07080b; stroke: var(--a-amber); stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(255, 170, 64, 0.7)); }
+.pv-orb__glow { transform-box: fill-box; transform-origin: center; animation: ecl-breathe 5s ease-in-out infinite; }
+@keyframes ecl-breathe { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.pv-orb__spin { transform-origin: 120px 59px; animation: orb-spin 60s linear infinite; }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+.pv-orb__link { stroke: var(--c); stroke-width: 1; stroke-linecap: round; opacity: 0; animation: orb-link 10s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes orb-link { 0%, 22%, 100% { opacity: 0; } 9% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .pv-orb__glow, .pv-orb__spin, .pv-orb__link { animation: none; } }
 .pv-av { width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.6rem; font-weight: 800; background: rgba(236, 238, 242, 0.1); color: var(--moon); }
 /* the decision lab's grid sits out of the flow, so the card's neighbours set its height; landing.js picks its columns and rows to fit */
 .pv-mid { flex: 1; position: relative; min-height: 6rem; }
@@ -541,24 +539,46 @@ main, .footer { position: relative; z-index: 2; }
 .swans__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; }
 .swans__lede { max-width: 36rem; margin: 2rem 0 3rem 0.15rem; font-size: 1.1rem; color: var(--moon-2); }
 .swans__lede .w.on { color: var(--moon-2); }
-.swans__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; }
-.swan {
-  border-radius: var(--radius); padding: 1.35rem;
-  background: var(--card);
-  border: 1px solid var(--card-rim);
-  box-shadow: var(--shadow-card);
-  display: flex; flex-direction: column; gap: 0.6rem;
+/* the seed deck's slide 6: the risks on the left, each figure running a dotted leader to its blip on a radar of
+   everything outside your watchlist. landing.js places the blips level with their figures, turns the beam, and lights
+   each blip and speck of dust as it passes (still under reduced motion). */
+.sweep { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); gap: 3rem clamp(2rem, 4vw, 4rem); align-items: center; }
+.sweep__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; max-width: 24rem; }
+.risk { position: relative; display: grid; gap: 0.3rem; }
+.risk__fig { margin: 0; }
+.risk__fig b { display: inline-block; font-size: clamp(2.2rem, 3.4vw, 2.8rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: var(--a-pink); font-variant-numeric: tabular-nums; }
+.risk h3 { margin: 0.2rem 0 0; font-size: 1.2rem; line-height: 1.2; letter-spacing: -0.02em; }
+.risk p:last-of-type { margin: 0; font-size: 0.92rem; color: var(--moon-2); }
+.risk .w.on { color: inherit; }
+.risk__lead { /* a dotted rule from the figure to its blip; landing.js sets where it starts and how far it runs */
+  position: absolute; left: 0; top: 0; width: 0; height: 2px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 122, 170, 0.6) 0.9px, transparent 1.3px) 0 50% / 6px 2px repeat-x;
 }
-.swan h3 { margin: 0; font-size: 1.2rem; line-height: 1.2; letter-spacing: -0.02em; }
-.swan p { margin: 0; font-size: 0.92rem; color: var(--moon-2); }
-/* what it is, why, then how likely and what it hits; the heading above already says these aren't on a watchlist */
-.swan__foot { margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--line); display: grid; gap: 0.5rem; }
-.swan .swan__p { display: flex; align-items: baseline; gap: 0.6rem; }
-.swan__p b { color: var(--moon); font-size: 1.95rem; font-weight: 800; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.swan__p span { font-size: 0.85rem; line-height: 1.3; color: var(--moon-2); }
-.swan .swan__hit { font-size: 0.85rem; color: var(--moon-3); }
-@media (max-width: 960px) {
-  .swans__grid { grid-template-columns: minmax(0, 1fr); max-width: 34rem; }
+.sweep__radar { position: relative; width: calc(100% - 7.5rem); }
+.sweep__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sweep__disc { fill: rgba(7, 8, 11, 0.8); }
+.sweep__ring { fill: none; stroke: rgba(236, 238, 242, 0.14); stroke-width: 0.6; }
+.sweep__cross { stroke: rgba(236, 238, 242, 0.08); stroke-width: 0.5; }
+.sweep__beam path { fill: var(--a-amber); }
+.sweep__dust circle { fill: #c9ccd3; }
+.sweep__watch { fill: rgba(255, 170, 64, 0.1); stroke: var(--a-amber); stroke-width: 0.8; }
+.sweep__mine { fill: var(--a-amber); }
+.sweep__label { font-size: 6.2px; font-weight: 700; fill: var(--a-amber); }
+.blip { /* a pink return: a bright core in a soft halo that flares as the beam passes (--f, 0 to 1) */
+  --f: 0; position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: #ffd1e1; box-shadow: 0 0 0 calc(5px + var(--f) * 4px) rgba(255, 122, 170, calc(0.22 + var(--f) * 0.25)), 0 0 calc(10px + var(--f) * 18px) rgba(255, 122, 170, calc(0.45 + var(--f) * 0.4));
+  scale: calc(1 + var(--f) * 0.25);
+}
+.sweep__else { position: absolute; left: calc(100% + 1.25rem); top: 50%; translate: 0 -50%; width: 6.5rem; margin: 0; font-size: 0.8rem; line-height: 1.35; color: var(--moon-3); }
+@media (max-width: 860px) {
+  .sweep { grid-template-columns: minmax(0, 1fr); }
+  .sweep__radar { order: -1; width: min(100% - 7.5rem, 22rem); }
+  .sweep__list { max-width: 34rem; }
+  .risk__lead { display: none; }
+}
+@media (max-width: 480px) {
+  .sweep__radar { width: 100%; }
+  .sweep__else { position: static; translate: none; width: auto; margin-top: 0.75rem; text-align: center; }
 }
 
 /* ---------- Assets: node-link model ---------- */

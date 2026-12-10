@@ -146,7 +146,7 @@
   var day = document.querySelector(".day");
   var BLOCKS = "p, h2, h3, li, dt, dd, label";
   var UNITS = ".chip";                       // inline widgets revealed whole, like a word
-  var TILES = ".spk, .note, .lune, .swan, .contact__form, .split__q, .part, .split__fused"; // revealed whole, text included
+  var TILES = ".spk, .note, .lune, .swan, .risk, .contact__form, .split__q, .part, .split__fused"; // revealed whole, text included
   var reads = [], tiles = [];
 
   function splitWords(root, units) {
@@ -462,6 +462,81 @@
         new IntersectionObserver(function (es) { shown = es[0].isIntersecting; }).observe(heat);
       } else shown = true;
       requestAnimationFrame(frame);
+    }
+  }
+  /* ---------- Gray swans radar (the seed deck's slide 6) ----------
+     Each risk's blip sits level with its figure, on a ring outside the watchlist, and a dotted leader runs from the
+     figure to it. A beam turns once every 9 s; the blips and the specks of dust flare as it passes and fade behind it. */
+  var sweep = document.querySelector(".sweep");
+  if (sweep) {
+    var NS = "http://www.w3.org/2000/svg", RAD = Math.PI / 180;
+    var svg = sweep.querySelector(".sweep__svg"), radar = sweep.querySelector(".sweep__radar");
+    var risks = Array.prototype.slice.call(sweep.querySelectorAll(".risk"));
+    var blips = Array.prototype.slice.call(sweep.querySelectorAll(".blip")).map(function (el) { return { el: el, a: 0 }; });
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var beam = svg.querySelector(".sweep__beam"), TRAIL = 48, SLICES = 12;
+    for (var k = 0; k < SLICES; k++) { // the beam's fading tail, behind its leading edge at 0°
+      var a0 = -TRAIL * (k + 1) / SLICES * RAD, a1 = -TRAIL * k / SLICES * RAD + 0.002;
+      var w = document.createElementNS(NS, "path");
+      w.setAttribute("d", "M0 0L" + (116 * Math.cos(a0)).toFixed(2) + " " + (116 * Math.sin(a0)).toFixed(2) + "A116 116 0 0 1 " + (116 * Math.cos(a1)).toFixed(2) + " " + (116 * Math.sin(a1)).toFixed(2) + "Z");
+      w.style.opacity = (0.3 * Math.pow(1 - k / SLICES, 1.6)).toFixed(3);
+      beam.appendChild(w);
+    }
+    var dustG = svg.querySelector(".sweep__dust"), dust = [], drnd = DB_rng(41);
+    for (var d = 0; d < 54; d++) { // faint specks between the watchlist and the rim
+      var r = 40 + Math.sqrt(drnd()) * 74, th = drnd() * 360;
+      var c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", (r * Math.cos(th * RAD)).toFixed(1)); c.setAttribute("cy", (r * Math.sin(th * RAD)).toFixed(1));
+      c.setAttribute("r", (0.7 + drnd() * 0.7).toFixed(2));
+      dustG.appendChild(c);
+      dust.push({ el: c, a: th, base: 0.18 + drnd() * 0.22 });
+    }
+    var RINGS = [104, 90, 104], FIXED = [212, 180, 148]; // each blip's radius; its angle when the list sits under the radar
+    var place = function () {
+      var S = radar.offsetWidth; if (!S) return;
+      var k = S / 240, side = getComputedStyle(risks[0].querySelector(".risk__lead")).display !== "none";
+      risks.forEach(function (li, i) {
+        var R = RINGS[i] * k, ang = FIXED[i];
+        if (side) { // level with the figure: where that height meets the blip's ring on the radar's left
+          var b = li.querySelector(".risk__fig b");
+          var y = li.offsetTop + b.offsetTop + b.offsetHeight / 2 - (radar.offsetTop + S / 2);
+          var dy = Math.max(-R * 0.94, Math.min(R * 0.94, y));
+          ang = 180 - Math.asin(dy / R) / RAD;
+        }
+        var bx = S / 2 + R * Math.cos(ang * RAD), by = S / 2 + R * Math.sin(ang * RAD);
+        blips[i].a = ((ang % 360) + 360) % 360;
+        blips[i].el.style.left = bx + "px"; blips[i].el.style.top = by + "px";
+        if (side) {
+          var lead = li.querySelector(".risk__lead"), fb = li.querySelector(".risk__fig b");
+          var x0 = fb.offsetLeft + fb.offsetWidth + 12, yy = fb.offsetTop + fb.offsetHeight / 2;
+          lead.style.left = x0 + "px"; lead.style.top = (yy - 1) + "px";
+          lead.style.width = Math.max(0, radar.offsetLeft + bx - 14 - (li.offsetLeft + x0)) + "px";
+        }
+      });
+    };
+    place();
+    if (window.ResizeObserver) new ResizeObserver(place).observe(sweep); else window.addEventListener("resize", place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    var beamLit = function (beamA) { // how lit something at angle a is, just after the beam's edge passes it
+      return function (a) { var g = ((beamA - a) % 360 + 360) % 360; return Math.exp(-g / 70); };
+    };
+    var paint = function (beamA) {
+      beam.setAttribute("transform", "rotate(" + beamA.toFixed(2) + ")");
+      var lit = beamLit(beamA);
+      blips.forEach(function (b) { b.el.style.setProperty("--f", lit(b.a).toFixed(3)); });
+      dust.forEach(function (s) { s.el.style.opacity = (s.base + 0.5 * lit(s.a)).toFixed(3); });
+    };
+    if (still) paint(-30); // the beam resting up and to the right, as on the slide
+    else {
+      var seen = false, lastS = 0;
+      var spin = function (t) {
+        if (seen && !document.hidden && t - lastS > 33) { lastS = t; paint((t / 9000 * 360) % 360); }
+        requestAnimationFrame(spin);
+      };
+      paint(-30);
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(radar);
+      else seen = true;
+      requestAnimationFrame(spin);
     }
   }
   function heatColor(v, h) {
