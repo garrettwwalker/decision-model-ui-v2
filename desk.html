@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Your Desk · Penumbra</title>
+  <meta name="description" content="The work your agents can’t finish without you: documents to review, messages to send, changes only you can sign off, Totality’s read to check, and questions only someone on the ground can answer.">
+  <link rel="preload" href="assets/fonts/switzer-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/house.css">
+  <link rel="stylesheet" href="assets/css/work.css">
+  <link rel="stylesheet" href="assets/css/desk.css">
+  <script src="assets/js/nav.js"></script>
+</head>
+<body class="app house desk-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="wordmark" href="index.html" aria-label="Penumbra home">
+      <span class="logo" aria-hidden="true"></span>
+      Penumbra
+    </a>
+    <nav class="tabs" aria-label="Product">
+      <a href="briefing.html">daily brief</a>
+      <a href="memo.html">sample memo</a>
+      <a href="team.html">workflows</a>
+      <a href="agents.html">agents</a>
+      <a href="desk.html" aria-current="page">desk</a>
+      <a href="ask.html">ask</a>
+      <span class="tabs__group">Red Sea demo</span>
+      <a href="redsea.html">at a glance</a>
+      <a href="redsea-report.html">report</a>
+      <a href="redsea-tree.html">tree</a>
+      <span class="tabs__group">Policy demo</span>
+      <a href="policy.html">tracker</a>
+    </nav>
+    <p class="bar__meta"><b>Halvorsen Group</b><span>Tue Oct 6, 09:05 GST</span></p>
+  </header>
+
+  <main id="main" class="page">
+    <header class="dh">
+      <p class="h-kicker">Tuesday, October 6, 2026</p>
+      <h1 class="dh__title">Your Desk</h1>
+      <p class="dh__lede">The work your agents can’t finish without you, in the order your priorities put it. Some of it is a
+        document to read or a message to send; some is a change only you can sign off, and some is a question only
+        someone at Khor Fakkan can answer.</p>
+    </header>
+
+    <!-- 1. Waiting for you: the queue on the left, the chosen piece of work across the rest of the page -->
+    <section class="sec" id="waiting" aria-labelledby="w-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="w-title"><span aria-hidden="true">1</span>Waiting for You <b class="count" id="w-count"></b></h2>
+      </div>
+      <div class="desk">
+        <ol class="dq" id="queue" aria-label="Waiting for you"></ol>
+        <article class="dw h-card" id="work" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- 2. Priorities and risk appetite: what the agents weigh when they rank your work and when they act alone -->
+    <section class="sec" id="appetite" aria-labelledby="a-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="a-title"><span aria-hidden="true">2</span>Your Priorities and Risk Appetite</h2>
+        <p class="sec__note">Totality ranks your desk and decides what to recommend from these. Each change redraws the
+          recommendations beside them.</p>
+      </div>
+      <div class="ap">
+        <div class="ap__set h-card">
+          <h3 class="sub">What Matters Most</h3>
+          <ol class="pri" id="pri" aria-label="Your priorities, most important first"></ol>
+          <h3 class="sub ap__sub">How Much Risk You’ll Carry</h3>
+          <div id="dials"></div>
+        </div>
+        <div class="ap__out h-card" id="effect" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <span>A Penumbra mockup. Halvorsen Group is fictional and every figure is illustrative.</span>
+    <a href="index.html">back to the home page</a>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/reveal.js"></script>
+  <script src="assets/js/work.js"></script>
+  <script src="assets/js/desk-tasks.js"></script>
+  <script src="assets/js/desk.js"></script>
+</body>
+</html>

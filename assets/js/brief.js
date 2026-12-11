@@ -71,11 +71,18 @@
   });
   function prog(i) {
     var p = Work.progress(tasks[i]), el = $('.decision[data-d="' + i + '"] [data-prog]');
-    el.innerHTML = S.d[i] === "ok" ? "" : '<span class="wprog__ck">' + tasks[i].steps.filter(function (s) { return s.need; }).map(function (s) { return '<i class="wck' + (s.done ? " is-done" : "") + '"></i>'; }).join("") + "</span>" + Work.label(tasks[i]);
+    var left = deskLeft(i);
+    el.innerHTML = S.d[i] === "ok" ? "" : left == null ? "On your desk" : left + (left > 1 ? " parts" : " part") + " left on your desk";
   }
   function mark(i) { $$(".decision").forEach(function (c, k) { c.classList.toggle("is-working", k === i); }); }
+  // the work itself happens on your desk (desk.html), a page of its own; a decision finished there is made here too
+  var DESK = ["po", "divert", "cover"], DFROM = ["bridge", "divert", "cover"], desk = {};
+  try { desk = (JSON.parse(localStorage.getItem("daybreak.desk") || "{}") || {}).t || {}; } catch (e) {}
+  function deskDone(i) { var d = desk[DESK[i]]; return !!(d && d.p && d.p.every(function (x) { return x.done; })); }
+  function deskLeft(i) { var d = desk[DESK[i]]; return d && d.p ? d.p.filter(function (x) { return !x.done; }).length : null; }
+  DESK.forEach(function (id, i) { if (deskDone(i) && S.d[i] !== "ok") { S.d[i] = "ok"; } });
   $$(".decision").forEach(function (card, i) {
-    $("[data-assign]", card).addEventListener("click", function () { Work.open(tasks[i]); });
+    $("[data-assign]", card).addEventListener("click", function () { location.href = "desk.html?task=" + DESK[i] + "&from=brief:" + DFROM[i]; });
   });
   // an overnight step drops its details open when its line is selected; its switch keeps or undoes it, and its details
   // set whether the agent may take a step like it on its own next time

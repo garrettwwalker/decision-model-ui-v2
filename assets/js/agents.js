@@ -715,7 +715,9 @@
     foot.appendChild(el("p", { class: "qc__cost" + (x.rev ? "" : " is-big") }, x.costText + (x.rev ? "; can be undone" : "")));
     var t = workQ(x), btns = el("div", { class: "qc__btns" });
     var go = el("button", { type: "button", class: "btn btn--primary btn--sm" }, "Work on it");
-    go.addEventListener("click", function () { Work.open(workQ(x)); });
+    // the booking and the cover are the desk's diversion and cover: worked there, on a page of their own
+    var DK = { "q-booking": "divert", "q-cover": "cover" }[x.id];
+    go.addEventListener("click", function () { if (DK) location.href = "desk.html?task=" + DK + "&from=agents-queue"; else Work.open(workQ(x)); });
     btns.appendChild(el("span", { class: "wprog" }, progQ(t)));
     btns.appendChild(go);
     foot.appendChild(btns);

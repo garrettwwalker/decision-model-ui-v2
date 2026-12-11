@@ -154,7 +154,7 @@ body.app { min-height: 100vh; }
   background: var(--blue); box-shadow: 0 0 8px color-mix(in srgb, var(--blue) 80%, transparent);
 }
 
-.bar__meta { margin: 0; display: grid; justify-items: end; line-height: 1.25; font-size: 0.8rem; }
+.bar__meta { margin: 0; display: grid; justify-items: end; line-height: 1.25; font-size: 0.8rem; white-space: nowrap; }
 .bar__meta b { font-weight: 700; }
 .bar__meta span { color: var(--fg-2); font-size: 0.75rem; }
 

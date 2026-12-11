@@ -534,6 +534,24 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   off, Decline), and Agents at Work's asks. Link steps add `?from=` (a step's `from` beginning ":" is appended to the
   page's), and `Work.arrive(notes)` on the page you land on shows a cream strip under the top bar: "From [page]", a line
   on why you're here, and "Back to [page]" (the system map: brief, memo, workflows, agents, and ask link to one another).
+- Your desk (2026-12-10): `desk.html` + `assets/css/desk.css` + `assets/js/desk.js`, data in `assets/js/desk-tasks.js`
+  (`DESK`), "desk" in the nav between agents and ask, in the house style (body `app house desk-page`). The user found side
+  panels too crunched for substantive work (they're fine for basic agent details and a live feed), so the work that needs
+  you gets a page: the queue of what's waiting on the left (cards as the agents page's question cards, ranked by your
+  priorities, sideways-scrolling on narrow screens), the chosen work across the rest of the page in parts drawn full width:
+  doc (clauses with the contract checker's margin notes, keep or ask for each flagged change, your own comments, then the
+  markup's tracked changes), plan (an agent's actions, each marked can or can't be undone, optional ones on switches, held
+  down to approve, then run one by one), media (QA Vision's twelve AP-340 lids: a gallery, a scan you play and scrub, marks
+  you place, which QA Vision answers, e.g. the sink mark on lid 4 its warpage check missed; agree or overrule each call),
+  forecast (Totality's 27%: its engines, evidence to agree with or mark out of date or wrong, what you know, your own chance;
+  re-run with your corrections, which flow into the board note's live figures), field (the system's eyes and ears at Khor
+  Fakkan: answers, notes, and photos, each with what it changes), thread (Elif's message, the Line Planner's draft reply
+  with rewrites, her answer, an optional note to Al Noor), and draft (the board note: paragraphs you edit, the Board
+  Writer's suggestions previewed as tracked changes, rewrites on request). Eight tasks; three are the brief's decisions
+  (`po`, `divert`, `cover`), and the brief's "Work on it" opens them here (`?task=`, `?from=brief:...`), as do the agents
+  queue's booking and cover; the brief reads the desk's state (`daybreak.desk`) for its progress and marks a decision made
+  when its desk task is done. Section 2, priorities (drag or arrow keys to reorder) and risk appetite (three pickers), redraws
+  what Totality recommends and reorders the queue. The memo, workflows, and the other agent asks still use the side panel.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`
