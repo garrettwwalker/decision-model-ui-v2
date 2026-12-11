@@ -290,7 +290,11 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   until one passes, and the negotiator closes on a price line between the $1,060 contract price and brief v2's $1,240
   ceiling (counter once, the Contract Checker strikes a force majeure exclusion), then you sign (or walk away); after
   signing, cover rises to 61 days. Each message draws a trace in the sender's color (Totality's red) from its tile to the receiver's,
-  routed only through the gutters between rows and columns like a circuit board (`route()`), so it never crosses text;
+  routed only through the gutters like a circuit board (`route()`), so it never crosses text: since 2026-12-10 (the user
+  found lines across content at half screen) each line leaves a tile's left edge level with its avatar, runs up or down the
+  gutter left of its column, and crosses between columns only through a band measured clear of every tile, lane name, and
+  Totality's row (`clearY()`; Totality's own trunk runs down the card's left padding), so on one column every line shares the
+  left gutter; a ResizeObserver redraws the live traces when a tile or Totality's row changes height (`reroute()`);
   the newest draws in and the last five stay faint, showing who has been working with whom (a straight black line over the
   content was hated, and "To/From" tags with gray flashes on the tiles were confusing; the traces clear on a resize)
   and adds a row to "Between Agents"; asks are cards under "Waiting for You" (a count on the tab), and in automatic mode the small ones under the
@@ -309,7 +313,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   `#d-side`; `body.run-drawer` picks which shows; agents-views.js exposes `window.AgDrawer`), which on wide screens makes
   room so "Waiting for You" stays uncovered (the user's condition): layer, name, role, status and a Running switch, what
   it's waiting on you for with "See the request", now, its brief, sent, received, and works-with counts, the agents it
-  works with (each opens its panel), and its messages. Pausing an agent holds steps that need it. Its Running switch, and the agent panel's "Acts on its own", redraw the panel only once the switch has slid (a redraw mid-slide replaced it unmoved). Tiles are `.wk` (the
+  works with (each opens its panel), and its messages. Pausing an agent holds steps that need it. A tile's status is its wash, not a pill (2026-12-10, the user's call): working pale green, waiting for you amber, a problem pale red, idle or paused a quiet gray with its text faded, with a small key at the card's foot and the status in hidden text for screen readers; the selected tile lifts on a shadow. Its Running switch, and the agent panel's "Acts on its own", redraw the panel only once the switch has slid (a redraw mid-slide replaced it unmoved). Tiles are `.wk` (the
   roster owns `.rt`, the live map `.lk`); lanes reflow by the card's width (a container query). On phones "Waiting for
   You" comes first and "Between Agents" last. The Live map stays as an alternative view (the user's call). Background lines keep the rest of the stack moving. "Start over" reloads.
 - agents 2 (the agents page in sans, reached from a dropdown on "agents") was removed with its dropdown on 2026-11-06 (in

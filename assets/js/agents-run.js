@@ -47,12 +47,13 @@
       LAYERS.map(function (L) {
         return '<div class="rs__lane"><div class="rs__lk"><b>' + L[1] + "</b><small>" + L[2] + '</small></div><div class="rs__ags">' +
           LIST.filter(function (r) { return r[1] === L[0]; }).map(function (r) { return tile(A[r[0]]); }).join("") + "</div></div>";
-      }).join("") + '<svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
+      }).join("") + '<p class="rs__key" aria-hidden="true"><span class="rs__kk rs__kk--work">Working</span><span class="rs__kk rs__kk--wait">Waiting for you</span><span class="rs__kk rs__kk--bad">Problem</span><span class="rs__kk rs__kk--idle">Idle or paused</span></p><svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
   }
+  function stKey(a) { return a.paused ? "paused" : a.st; }
   function tile(a) {
     var st = ST[a.paused ? "paused" : a.st];
-    return '<button type="button" class="wk' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
-      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
+    return '<button type="button" class="wk wk--' + stKey(a) + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
+      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="sr-only wk__st">, ' + st[0] + "</span></span>" +
       '<span class="wk__now">' + esc(a.now) + '</span><span class="wk__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
   }
   // change one agent's tile in place, so its text fades across and its bar slides rather than the tile being replaced
@@ -61,9 +62,9 @@
     if (st) a.st = st;
     if (prog !== undefined) a.prog = prog;
     var t = root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
-    var pill = t.querySelector(".st"), s = ST[a.paused ? "paused" : a.st];
+    Object.keys(ST).forEach(function (k) { t.classList.toggle("wk--" + k, k === stKey(a)); });
     t.classList.toggle("is-waiting", a.st === "wait" && !a.paused);
-    pill.className = "st " + s[1]; pill.textContent = s[0];
+    t.querySelector(".wk__st").textContent = ", " + ST[stKey(a)][0];
     if (now != null && now !== a.now) {
       a.now = now; var n = t.querySelector(".wk__now");
       if (REDUCE) n.textContent = now;
@@ -83,41 +84,61 @@
      the content was disliked, as were gray flashes on the tiles). The newest draws in; the last few stay faint, so the
      stack shows who has been working with whom. ---------- */
   var TRACES = [];
+  // Every line leaves a tile at its left edge, level with the avatar, and runs up or down the gutter left of the
+  // tile's column; it crosses between columns only through a horizontal band measured clear of any text (tiles,
+  // lane names, Totality's row), so it holds at any width: on one column every line shares the left gutter.
   function geo() {
     var box = $("run-stack").getBoundingClientRect(), rel = function (r) { return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top }; };
-    var tiles = {}, rows = [];
+    var tiles = {}, obs = [], lefts = [];
     root.querySelectorAll(".wk").forEach(function (el) {
       var r = rel(el.getBoundingClientRect()), av = rel(el.querySelector(".wk__av").getBoundingClientRect());
-      r.x = (av.l + av.r) / 2; tiles[el.dataset.a] = r;
-      var row = rows.filter(function (w) { return Math.abs(w.t - r.t) < 4; })[0];
-      if (!row) { row = { t: r.t, b: r.b, ls: [] }; rows.push(row); }
-      row.b = Math.max(row.b, r.b); row.ls.push(r); r.row = row;
+      r.y = (av.t + av.b) / 2; tiles[el.dataset.a] = r; obs.push(r);
+      if (!lefts.some(function (x) { return Math.abs(x - r.l) < 4; })) lefts.push(r.l);
     });
-    rows.sort(function (a, b) { return a.t - b.t; });
-    rows.forEach(function (w, i) { w.i = i; });
-    var hb = rel($("rs-hub").getBoundingClientRect()), hk = rel($("rs-hub").querySelector(".rs__hk").getBoundingClientRect());
-    var hub = { x: (hk.l + hk.r) / 2, t: hk.t, b: hk.b + 3, row: { i: -1, t: hb.t, b: hb.b - 1 } };
-    var wide = rows.reduce(function (a, w) { return w.ls.length > a.ls.length ? w : a; }, rows[0]).ls.slice().sort(function (a, b) { return a.l - b.l; });
-    var xs = [wide[0].l - 8];
-    for (var k = 1; k < wide.length; k++) xs.push((wide[k - 1].r + wide[k].l) / 2);
-    xs.push(wide[wide.length - 1].r + 8);
-    return { tiles: tiles, rows: rows, hub: hub, xs: xs };
+    lefts.sort(function (a, b) { return a - b; });
+    // the gutter left of each column: midway to the column before, or just outside the first
+    var ch = lefts.map(function (x, i) {
+      if (!i) return x - 8;
+      var prev = Object.keys(tiles).map(function (k) { return tiles[k]; }).filter(function (r) { return Math.abs(r.l - lefts[i - 1]) < 4; })[0];
+      return (prev.r + x) / 2;
+    });
+    root.querySelectorAll(".rs__lk > *, .rs__hub > *, .rs__hold > *").forEach(function (el) {
+      if (!el.offsetWidth || el.id === "rs-hold") return; obs.push(rel(el.getBoundingClientRect()));
+    });
+    var hk = rel($("rs-hub").querySelector(".rs__hk").getBoundingClientRect());
+    var hub = { l: hk.l - 2, y: (hk.t + hk.b) / 2, ch: hk.l - 7, b: rel($("rs-hub").getBoundingClientRect()).b };
+    if (Math.abs(hub.ch - ch[0]) < 6) hub.ch = ch[0];
+    return { tiles: tiles, ch: ch, lefts: lefts, obs: obs, hub: hub, h: box.height };
+  }
+  function clearY(g, x1, x2, ya, yb) { // the middle of the clear band nearest the span between ya and yb
+    var lo = Math.min(ya, yb), hi = Math.max(ya, yb), cuts = g.obs.filter(function (o) { return o.r > x1 + 1 && o.l < x2 - 1; })
+      .map(function (o) { return [o.t - 3, o.b + 3]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var gaps = [], y = g.hub.b + 1; // never up into Totality's row, which wraps on narrow cards
+    cuts.forEach(function (c) { if (c[0] > y + 2) gaps.push([y, c[0]]); y = Math.max(y, c[1]); });
+    gaps.push([y, g.h - 2]);
+    var best = null, cost = Infinity;
+    gaps.forEach(function (gp) {
+      var m = (gp[0] + gp[1]) / 2, d = m < lo ? lo - m : m > hi ? m - hi : 0;
+      if (gp[1] - gp[0] < 4) d += 1000;
+      if (d < cost || (d === cost && best && gp[1] - gp[0] > best[1] - best[0])) { cost = d; best = gp; }
+    });
+    var a = Math.max(best[0], lo), b = Math.min(best[1], hi), pad = Math.min(6, (best[1] - best[0]) / 2);
+    if (a <= b) return (a + b) / 2;                       // the band runs through the span: its middle there
+    return best[1] < lo ? Math.max(best[0] + pad, (best[0] + best[1]) / 2) : Math.min(best[1] - pad, (best[0] + best[1]) / 2);
+  }
+  function port(g, id) {
+    if (id === "hub") return { x: g.hub.l, y: g.hub.y, ch: g.hub.ch };
+    var r = g.tiles[id]; if (!r) return null;
+    var i = g.lefts.findIndex(function (x) { return Math.abs(x - r.l) < 4; });
+    return { x: r.l, y: r.y, ch: g.ch[i] };
   }
   function route(from, to) {
-    var g = geo(), S = from === "hub" ? g.hub : g.tiles[from], T = to === "hub" ? g.hub : g.tiles[to];
+    var g = geo(), S = port(g, from), T = port(g, to), pts;
     if (!S || !T) return null;
-    var below = function (row) { var n = g.rows[row.i + 1]; return n ? (row.b + n.t) / 2 : row.b + 8; };
-    var above = function (row) { var p = row.i > 0 ? g.rows[row.i - 1] : g.hub.row; return (p.b + row.t) / 2; };
-    var iS = S.row.i, iT = T.row.i, pts;
-    if (iS === iT) { var y = iS < 0 ? S.b + 8 : above(S.row); pts = [[S.x, S.t], [S.x, y], [T.x, y], [T.x, T.t]]; if (iS < 0) pts = [[S.x, S.b], [S.x, y], [T.x, y], [T.x, T.b]]; }
+    if (Math.abs(S.ch - T.ch) < 1) pts = [[S.x, S.y], [S.ch, S.y], [S.ch, T.y], [T.x, T.y]];
     else {
-      var down = iT > iS, y1 = down ? below(S.row) : above(S.row), y2 = down ? above(T.row) : below(T.row);
-      var a = [S.x, down ? S.b : S.t], z = [T.x, down ? T.t : T.b];
-      if (Math.abs(y1 - y2) < 2) pts = [a, [S.x, y1], [T.x, y1], z];
-      else {
-        var xc = g.xs.reduce(function (best, x) { return Math.abs(x - (S.x + T.x) / 2) < Math.abs(best - (S.x + T.x) / 2) ? x : best; }, g.xs[0]);
-        pts = [a, [S.x, y1], [xc, y1], [xc, y2], [T.x, y2], z];
-      }
+      var yb = clearY(g, Math.min(S.ch, T.ch), Math.max(S.ch, T.ch), S.y, T.y);
+      pts = [[S.x, S.y], [S.ch, S.y], [S.ch, yb], [T.ch, yb], [T.ch, T.y], [T.x, T.y]];
     }
     // drop zero-length legs, then round each corner
     pts = pts.filter(function (p, i) { return i === 0 || Math.abs(p[0] - pts[i - 1][0]) > 0.5 || Math.abs(p[1] - pts[i - 1][1]) > 0.5; });
@@ -137,11 +158,22 @@
     var d = route(from, to); if (!d) return;
     var NS = "http://www.w3.org/2000/svg", svg = $("rs-links"), g = document.createElementNS(NS, "g");
     var col = from === "hub" ? "#db3324" : A[from].color;
-    g.setAttribute("class", "tr is-live");
+    g.setAttribute("class", "tr is-live"); g._ft = [from, to];
     g.innerHTML = '<path class="tr__run" pathLength="1" d="' + d + '" style="stroke:' + col + '"/>';
     svg.appendChild(g); TRACES.push(g);
     setTimeout(function () { g.classList.remove("is-live"); }, REDUCE ? 0 : 2600);
     while (TRACES.length > 5) TRACES.shift().remove();
+  }
+  // tiles change height as their text changes and Totality's row wraps when the run holds: redraw the traces on
+  // the new layout, so they keep to the gutters rather than being left across the text
+  var rerouting = 0;
+  function reroute() {
+    if (rerouting) return;
+    rerouting = requestAnimationFrame(function () {
+      rerouting = 0;
+      if ($("run").offsetParent === null) return;
+      TRACES.forEach(function (g) { var d = route(g._ft[0], g._ft[1]); if (d) g.firstChild.setAttribute("d", d); });
+    });
   }
   function clock() { var c = $("d-clock"); return c ? c.textContent : ""; }
   function note(from, to, text, kind) {
@@ -640,10 +672,10 @@
     set(a.id, null, opts[Math.floor(rnd() * opts.length)]);
   }, 3300);
 
-  // a new width moves the tiles: the faint traces would point at old places, so they go
-  window.addEventListener("resize", function () { TRACES.forEach(function (g) { g.remove(); }); TRACES = []; });
-  new MutationObserver(function () { setTimeout(function () { TRACES.forEach(function (g) { g.remove(); }); TRACES = []; }, 400); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   drawStack(); drawTrialFrame(); readout({ label: "—", set: "—", shots: [], cycle: "—" }); drawDeal(); count();
+  // a new width or a taller tile moves things: the traces follow (reroute)
+  if (window.ResizeObserver) { var ro = new ResizeObserver(reroute); ro.observe($("run-stack")); root.querySelectorAll(".wk, #rs-hub").forEach(function (el) { ro.observe(el); }); }
+  else window.addEventListener("resize", reroute);
   Work.arrive({
     "brief:bridge": "The AP-340 trial runs below, a second resin source beside the Singapore bridge-buy.",
     "memo:resin": "Option 1, Re-source Resin, starts here: AP-340 from Izmir is on trial on Cell 4 this morning."
