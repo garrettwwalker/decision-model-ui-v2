@@ -47,13 +47,12 @@
       LAYERS.map(function (L) {
         return '<div class="rs__lane"><div class="rs__lk"><b>' + L[1] + "</b><small>" + L[2] + '</small></div><div class="rs__ags">' +
           LIST.filter(function (r) { return r[1] === L[0]; }).map(function (r) { return tile(A[r[0]]); }).join("") + "</div></div>";
-      }).join("") + '<p class="rs__key" aria-hidden="true"><span class="rs__kk rs__kk--work">Working</span><span class="rs__kk rs__kk--wait">Waiting for you</span><span class="rs__kk rs__kk--bad">Problem</span><span class="rs__kk rs__kk--idle">Idle or paused</span></p><svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
+      }).join("") + '<svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
   }
-  function stKey(a) { return a.paused ? "paused" : a.st; }
   function tile(a) {
     var st = ST[a.paused ? "paused" : a.st];
-    return '<button type="button" class="wk wk--' + stKey(a) + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
-      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="sr-only wk__st">, ' + st[0] + "</span></span>" +
+    return '<button type="button" class="wk' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
+      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
       '<span class="wk__now">' + esc(a.now) + '</span><span class="wk__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
   }
   // change one agent's tile in place, so its text fades across and its bar slides rather than the tile being replaced
@@ -62,9 +61,9 @@
     if (st) a.st = st;
     if (prog !== undefined) a.prog = prog;
     var t = root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
-    Object.keys(ST).forEach(function (k) { t.classList.toggle("wk--" + k, k === stKey(a)); });
+    var pill = t.querySelector(".st"), s = ST[a.paused ? "paused" : a.st];
     t.classList.toggle("is-waiting", a.st === "wait" && !a.paused);
-    t.querySelector(".wk__st").textContent = ", " + ST[stKey(a)][0];
+    pill.className = "st " + s[1]; pill.textContent = s[0];
     if (now != null && now !== a.now) {
       a.now = now; var n = t.querySelector(".wk__now");
       if (REDUCE) n.textContent = now;
