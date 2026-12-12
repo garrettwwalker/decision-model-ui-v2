@@ -371,8 +371,11 @@
 .ef li b { font-size: 0.9rem; }
 .ef li small { font-size: 0.76rem; color: var(--ink-3); }
 .ef li:not(.is-on) b { color: var(--ink-2); }
-.ef li.is-flip { animation: dflip 1.4s ease; }
-@keyframes dflip { 0%, 30% { background: var(--accent-soft); } 100% { background: transparent; } }
+.ef li { position: relative; isolation: isolate; }
+/* the wash runs past the text on both sides, rounded, so it never ends flush with a line */
+.ef li::before { content: ""; position: absolute; z-index: -1; inset: 0.25rem -0.75rem; border-radius: var(--r-sm); background: var(--accent-soft); opacity: 0; pointer-events: none; }
+.ef li.is-flip::before { animation: dflip 1.4s ease; }
+@keyframes dflip { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
 .ef__n { margin: 1rem 0 0; padding: 0.8rem 1rem; border-radius: var(--r-sm); font-size: 0.86rem; line-height: 1.5; color: var(--ink-2); background: var(--mist); }
 .ef__n b { color: var(--ink); }
 
