@@ -326,6 +326,37 @@
     pickPlace(st); layoutPins(); markPins(); drawDetail(false);
   }
   // the zoom between the tile map and a state's map
+  // the state's border as OLN screen points, clockwise from the one nearest its top-left corner (its largest piece only:
+  // islands would join the mainland with stray lines), and a rectangle's edge as the same number of points from its
+  // top-left corner, so a polygon clip can morph one into the other
+  var OLN = 180;
+  function outlinePts(N) {
+    var out = $("#stm-box .stm__out"), par = out.parentNode, best = null, bl = -1;
+    out.getAttribute("d").split(/(?=M)/).forEach(function (sd) {
+      var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", sd); par.appendChild(p);
+      var l = p.getTotalLength(); if (l > bl) { if (best) best.remove(); best = p; bl = l; } else p.remove();
+    });
+    var m = best.getScreenCTM(), pts = [], i;
+    for (i = 0; i < N; i++) { var q = best.getPointAtLength(bl * i / N); pts.push([m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]); }
+    best.remove();
+    var area = 0; for (i = 0; i < N; i++) { var u = pts[i], v = pts[(i + 1) % N]; area += u[0] * v[1] - v[0] * u[1]; }
+    if (area < 0) pts.reverse();
+    var x0 = Math.min.apply(null, pts.map(function (p) { return p[0]; })), y0 = Math.min.apply(null, pts.map(function (p) { return p[1]; })), k = 0, best2 = Infinity;
+    pts.forEach(function (p, j) { var dd = Math.hypot(p[0] - x0, p[1] - y0); if (dd < best2) { best2 = dd; k = j; } });
+    return pts.slice(k).concat(pts.slice(0, k));
+  }
+  function sqPts(r, N) {
+    var P = 2 * (r.w + r.h), out = [];
+    for (var i = 0; i < N; i++) {
+      var d = P * i / N;
+      if (d < r.w) out.push([r.x + d, r.y]);
+      else if ((d -= r.w) < r.h) out.push([r.x + r.w, r.y + d]);
+      else if ((d -= r.h) < r.w) out.push([r.x + r.w - d, r.y + r.h]);
+      else out.push([r.x, r.y + r.h - (d - r.w)]);
+    }
+    return out;
+  }
+  function poly(pts) { return "polygon(" + pts.map(function (p) { return p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px"; }).join(",") + ")"; }
   function syncState() {
     var want = S.state && GEO[S.state] ? S.state : null;
     if (want === shownState) { if (want) { layoutPins(); markPins(); var f = $(".stm__fig"); if (f) { var v = stateVal(want); f.textContent = v.n + " measure" + (v.n > 1 ? "s" : "") + ", " + money(v.risk) + " expected cost"; } } return; }
@@ -340,10 +371,10 @@
       else { shownState = null; $(".land").classList.remove("is-state"); us.hidden = false; stv.hidden = true; }
       return;
     }
-    // the map grows out of the state's own tile and shrinks back into it: a square in the tile's color morphs between the
-    // tile and the map's box while the map scales from the tile's rectangle, and everything else fades
+    // the map grows out of the state's own tile and shrinks back into it: the tile's square, in its color, stretches out into
+    // the state's own borders (a polygon clip morphing between the square and the outline), then the map fades in under it
     var rel = function (r, c) { return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }; };
-    var h0 = card.offsetHeight, color = getComputedStyle(tile).backgroundColor, ease = "cubic-bezier(.3,.7,.2,1)", D1 = 560;
+    var h0 = card.offsetHeight, color = getComputedStyle(tile).backgroundColor, ease = "cubic-bezier(.3,.7,.2,1)", D1 = 640;
     var boxR, tileR, cr;
     if (want) {
       var trV = tile.getBoundingClientRect();
@@ -353,7 +384,7 @@
       cr = card.getBoundingClientRect(); tileR = rel(trV, cb); boxR = rel($("#stm-box").getBoundingClientRect(), cr);
       tileR.x += cb.left - cr.left; tileR.y += cb.top - cr.top;
     } else {
-      var brV = $("#stm-box").getBoundingClientRect();
+      var brV = $("#stm-box").getBoundingClientRect(), olV = outlinePts(OLN);
       shownState = null; $(".land").classList.remove("is-state"); us.hidden = false;
       cr = card.getBoundingClientRect(); tileR = rel(tile.getBoundingClientRect(), cr); boxR = rel(brV, cb);
       boxR.x += cb.left - cr.left; boxR.y += cb.top - cr.top;
@@ -364,21 +395,21 @@
     card.style.height = h0 + "px"; card.offsetHeight;
     card.style.transition = "height " + D1 + "ms " + ease; card.style.height = h1 + "px";
     var ghost = document.createElement("div"); ghost.className = "stm__ghost"; card.appendChild(ghost);
-    var at = function (r, rad, bg) { return { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: rad, backgroundColor: bg }; };
+    var land = getComputedStyle($("#stm-box .cty")).fill, ccr = card.getBoundingClientRect();
+    var ol = (want ? outlinePts(OLN) : olV).map(function (p) { return [p[0] - ccr.left, p[1] - ccr.top]; });
+    var sq = poly(sqPts(tileR, OLN)), olp = poly(ol);
     var box = $("#stm-box"), nb = box.getBoundingClientRect(), nR = rel(nb, card.getBoundingClientRect());
     var fit = function (r) { return "translate(" + (r.x - nR.x).toFixed(1) + "px," + (r.y - nR.y).toFixed(1) + "px) scale(" + (r.w / nR.w).toFixed(4) + "," + (r.h / nR.h).toFixed(4) + ")"; };
     box.style.transformOrigin = "0 0";
     var rest = [].slice.call(stv.children).filter(function (c) { return c !== box; });
     if (want) {
-      ghost.animate([at(tileR, "4px", color, 1), at(boxR, "14px", "rgba(239,233,224,0.9)", 1)], { duration: D1, easing: ease, fill: "forwards" });
-      ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: D1 + 60, fill: "forwards", composite: "replace" });
-      box.animate([{ transform: fit(tileR), opacity: 0 }, { transform: fit(tileR), opacity: 0, offset: 0.12 }, { transform: "none", opacity: 1 }], { duration: D1, easing: ease });
+      ghost.animate([{ clipPath: sq, backgroundColor: color, opacity: 1, easing: "cubic-bezier(.55,0,.25,1)" }, { clipPath: olp, backgroundColor: land, opacity: 1, offset: 0.7 }, { clipPath: olp, backgroundColor: land, opacity: 0 }], { duration: D1, fill: "forwards" });
+      box.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.9 }, { opacity: 1 }], { duration: D1 });
       us.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" });
       rest.forEach(function (c) { c.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 0, offset: 0.45 }, { opacity: 1, transform: "none" }], { duration: D1, easing: "ease-out" }); });
     } else {
-      ghost.animate([at(boxR, "14px", "rgba(239,233,224,0.9)", 1), at(tileR, "4px", color, 1)], { duration: D1 - 80, easing: ease, fill: "forwards" });
-      ghost.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1 }], { duration: D1 - 80, fill: "forwards" });
-      box.animate([{ transform: fit(boxR), opacity: 1 }, { transform: fit(tileR), opacity: 0 }], { duration: D1 - 80, easing: ease, fill: "forwards" });
+      ghost.animate([{ clipPath: olp, backgroundColor: land, opacity: 0 }, { clipPath: olp, backgroundColor: land, opacity: 1, offset: 0.22, easing: "cubic-bezier(.55,0,.25,1)" }, { clipPath: sq, backgroundColor: color, opacity: 1 }], { duration: D1 - 60, fill: "forwards" });
+      box.animate([{ transform: fit(boxR), opacity: 1 }, { transform: fit(boxR), opacity: 0, offset: 0.28 }, { transform: fit(boxR), opacity: 0 }], { duration: D1 - 60, fill: "forwards" });
       rest.forEach(function (c) { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }); });
       us.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: D1, easing: "ease-out" });
     }
