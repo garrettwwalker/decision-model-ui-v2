@@ -395,7 +395,7 @@
     card.style.height = h0 + "px"; card.offsetHeight;
     card.style.transition = "height " + D1 + "ms " + ease; card.style.height = h1 + "px";
     var ghost = document.createElement("div"); ghost.className = "stm__ghost"; card.appendChild(ghost);
-    var land = getComputedStyle($("#stm-box .cty")).fill, ccr = card.getBoundingClientRect();
+    var land = getComputedStyle($("#stm-box .cty:not(.cty--hot)") || $("#stm-box .cty")).fill, ccr = card.getBoundingClientRect();
     var ol = (want ? outlinePts(OLN) : olV).map(function (p) { return [p[0] - ccr.left, p[1] - ccr.top]; });
     var sq = poly(sqPts(tileR, OLN)), olp = poly(ol);
     var box = $("#stm-box"), nb = box.getBoundingClientRect(), nR = rel(nb, card.getBoundingClientRect());
