@@ -247,7 +247,7 @@
       var ctl = a.opt && s.run == null ? '<label class="switch pa__sw"><input type="checkbox" data-sw="' + k + '"' + (off ? "" : " checked") + (lock ? " disabled" : "") + ' aria-label="' + esc(a.t) + '"><span class="switch__ui"></span></label>' : '<span class="pa__lk" aria-hidden="true">' + (a.hard ? LOCK : "") + "</span>";
       var stt = ran ? '<span class="pill pill--green">Done ' + ran + "</span>" : running && !off && s.run === k ? '<span class="pa__spin" aria-label="Under way"></span>' : off ? '<span class="pill">Skipped</span>' : "";
       return '<li class="pa' + (off ? " is-off" : "") + (sel ? " is-sel" : "") + (ran ? " is-ran" : "") + '" data-a="' + k + '">' + ctl +
-        '<div class="pa__w" role="button" tabindex="0" aria-expanded="' + sel + '"><span class="pa__t"><b>' + a.t + "</b>" + (a.hard ? '<span class="pill pill--red">Can’t be undone</span>' : '<span class="pill">' + a.undo + "</span>") + "</span>" +
+        '<div class="pa__w" role="button" tabindex="0" aria-expanded="' + sel + '"><span class="pa__t"><b><span class="strk">' + a.t + "</span></b>" + (a.hard ? '<span class="pill pill--red">Can’t be undone</span>' : '<span class="pill">' + a.undo + "</span>") + "</span>" +
         '<span class="pa__d"><span><span class="pa__dd">' + a.d + "</span></span></span></div>" + '<span class="pa__st">' + stt + "</span></li>";
     }).join("") + "</ul>";
     if (s.done) return h + '<p class="dp__res">' + fill(p.after, t) + "</p>";
@@ -401,9 +401,11 @@
       '<div class="fc__fused"><b class="fc__n">' + F.now + '%</b><span class="fc__l">Fused</span><small>' + F.declined + "</small></div></div>";
     var ev = '<h5 class="fc__h">The Evidence Behind It</h5><ul class="fc__ev">' + F.ev.map(function (x, k) {
       var eff = x[3] ? '<span class="pill ' + (x[3] > 0 ? "pill--red" : "pill--green") + '">' + (x[3] > 0 ? "+" : "−") + Math.abs(x[3]) + "%</span>" : '<span class="pill">No effect</span>';
-      return '<li class="' + (s.ev[k] ? "is-off" : "") + '"><div class="fc__w"><b>' + x[0] + "</b>" + eff + "<p>" + x[1] + '</p><small>From the ' + x[2] + "</small></div>" +
+      var nw = s.evNew === k ? " is-new" : "";
+      return '<li class="' + (s.ev[k] ? "is-off" : "") + nw + '"><div class="fc__w"><b><span class="strk">' + x[0] + "</span></b>" + eff + '<p><span class="strk">' + x[1] + '</span></p><small>From the ' + x[2] + "</small></div>" +
         (lock ? '<span class="pill">' + ["Agreed", "Out of date", "Wrong"][s.ev[k] || 0] + "</span>" : seg("data-ev" + k, ["Agree", "Out of date", "Wrong"], s.ev[k] || 0, x[0])) + "</li>";
     }).join("") + "</ul>";
+    s.evNew = null;
     var kn = '<h5 class="fc__h">What You Know</h5><div class="fc__know">' + F.know.map(function (x, k) {
       return '<button type="button" class="chip' + (s.know[k] ? " is-on" : "") + '" aria-pressed="' + !!s.know[k] + '" data-know="' + k + '"' + (lock ? " disabled" : "") + ">" + x[0] + '<span class="pill ' + (x[1] > 0 ? "pill--red" : "pill--green") + '">' + (x[1] > 0 ? "+" : "−") + Math.abs(x[1]) + "%</span></button>";
     }).join("") + "</div>" + s.own.map(function (o) { return '<p class="fc__own"><b>You</b> ' + esc(o) + '<small>Logged as evidence. It counts once an agent confirms it, so it doesn’t move the figures yet.</small></p>'; }).join("") +
@@ -427,7 +429,7 @@
   H.forecast = function (e, t, p, s, i) {
     var b = e.target.closest("button"); if (!b) return;
     var evk = Object.keys(b.dataset).filter(function (k) { return /^ev\d$/.test(k); })[0];
-    if (evk) { s.ev[+evk.slice(2)] = +b.dataset[evk]; s.touched = true; pick(b); later(240, function () { redraw(t, i); }); return; }
+    if (evk) { var was = !!s.ev[+evk.slice(2)]; s.ev[+evk.slice(2)] = +b.dataset[evk]; s.touched = true; if (was !== !!s.ev[+evk.slice(2)]) s.evNew = +evk.slice(2); pick(b); later(240, function () { redraw(t, i); }); return; }
     if (b.dataset.know != null) { var k = +b.dataset.know; s.know[k] = !s.know[k]; s.touched = true; redraw(t, i); return; }
     if (b.dataset.nd) { s.mine = Math.max(1, Math.min(60, s.mine + +b.dataset.nd)); s.touched = true; redraw(t, i); return; }
     if (b.dataset.conf != null) { s.conf = +b.dataset.conf; pick(b); save(); return; }

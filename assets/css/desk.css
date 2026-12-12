@@ -144,8 +144,8 @@
 .pa__d > span { overflow: hidden; }
 .pa.is-sel .pa__d { grid-template-rows: 1fr; }
 .pa__dd { display: block; padding-top: 0.5rem; font-size: 0.85rem; line-height: 1.5; color: var(--ink-2); }
+.pa__t, .pa__dd { transition: opacity 0.3s ease; }
 .pa.is-off .pa__t, .pa.is-off .pa__dd { opacity: 0.45; }
-.pa.is-off .pa__t b { text-decoration: line-through; text-decoration-color: var(--ink-3); }
 .pa.is-off .pill { color: var(--ink-2); background: var(--mist-2); }
 .pa__st { display: grid; place-items: center end; min-height: 44px; }
 .pa__spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--mist-3); border-top-color: var(--ink); animation: dspin 0.8s linear infinite; }
@@ -232,7 +232,17 @@
 .fc__w small { flex-basis: 100%; font-size: 0.72rem; color: var(--ink-3); }
 .fc__ev li > *, .fc__ev .fc__w > * { transition: opacity 0.2s ease; }
 .fc__ev li.is-off .fc__w > * { opacity: 0.5; }
-.fc__ev li.is-off .fc__w b, .fc__ev li.is-off .fc__w p { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.fc__ev li.is-new.is-off .fc__w > * { animation: dfo 0.3s ease both; }
+.fc__ev li.is-new:not(.is-off) .fc__w > * { animation: dfi 0.3s ease both; }
+@keyframes dfo { from { opacity: 1; } }
+@keyframes dfi { from { opacity: 0.5; } }
+/* a strike that draws through each line, left to right (a background line on the inline text, so it runs line by line) */
+.strk { background: linear-gradient(var(--ink-2), var(--ink-2)) no-repeat 0 56% / 0 1.5px; transition: background-size 0.45s cubic-bezier(0.5, 0, 0.2, 1); }
+.is-off .strk { background-size: 100% 1.5px; }
+.fc__ev li.is-new.is-off .strk { animation: dstrk 0.45s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.fc__ev li.is-new:not(.is-off) .strk { animation: dunstrk 0.3s ease-out both; }
+@keyframes dstrk { from { background-size: 0 1.5px; } to { background-size: 100% 1.5px; } }
+@keyframes dunstrk { from { background-size: 100% 1.5px; } to { background-size: 0 1.5px; } }
 .fc__know { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .fc__know .chip { text-align: left; }
 .fc__own { display: grid; margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; border-radius: var(--r-sm); font-size: 0.84rem; background: var(--mist); }
@@ -405,4 +415,5 @@
 @media (prefers-reduced-motion: reduce) {
   .dq__c, .sg.is-ready .sg__pill, .pa__d, .fc__m, .tm, .em { transition: none; animation: none; }
   .dp__foot--ok { animation: none; }
+  .strk, .fc__ev li.is-new .strk, .fc__ev li.is-new .fc__w > *, .pa__t, .pa__dd { transition: none; animation: none; }
 }

@@ -546,7 +546,7 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   doc (clauses with the contract checker's margin notes, keep or ask for each flagged change, your own comments, then the
   markup's tracked changes), plan (an agent's actions, each marked can or can't be undone, optional ones on switches, approved with one button (a lock 22px
   marks steps that can't be undone, and if any are on, the button asks once more, naming them, with Cancel and Confirm; a
-  press-and-hold button was disliked, 2026-12-12), then run one by one), media (QA Vision's twelve AP-340 lids: a gallery, a scan you play and scrub, marks
+  press-and-hold button was disliked, 2026-12-12), then run one by one) (a switched-off step, and evidence marked out of date or wrong, has a strike that draws through each line, `.strk`, and retracts when switched back; a static line-through was disliked), media (QA Vision's twelve AP-340 lids: a gallery, a scan you play and scrub, marks
   you place, which QA Vision answers, e.g. the sink mark on lid 4 its warpage check missed; agree or overrule each call),
   forecast (Totality's 27%: its engines, evidence to agree with or mark out of date or wrong, what you know, your own chance;
   re-run with your corrections, which flow into the board note's live figures), field (the system's eyes and ears at Khor
