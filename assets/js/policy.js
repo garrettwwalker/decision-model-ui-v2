@@ -403,12 +403,15 @@
     box.style.transformOrigin = "0 0";
     var rest = [].slice.call(stv.children).filter(function (c) { return c !== box; });
     if (want) {
-      ghost.animate([{ clipPath: sq, backgroundColor: color, opacity: 1, easing: "cubic-bezier(.55,0,.25,1)" }, { clipPath: olp, backgroundColor: land, opacity: 1, offset: 0.7 }, { clipPath: olp, backgroundColor: land, opacity: 0 }], { duration: D1, fill: "forwards" });
+      ghost.animate([{ clipPath: sq, opacity: 1, easing: "cubic-bezier(.55,0,.25,1)" }, { clipPath: olp, opacity: 1, offset: 0.7 }, { clipPath: olp, opacity: 0 }], { duration: D1, fill: "forwards" });
+      // the tile's color holds while it grows, so a pale state reads as plainly as a dark one, then gives way to the land
+      ghost.animate([{ backgroundColor: color }, { backgroundColor: color, offset: 0.6 }, { backgroundColor: land, offset: 0.85 }, { backgroundColor: land }], { duration: D1, fill: "forwards" });
       box.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1, offset: 0.9 }, { opacity: 1 }], { duration: D1 });
       us.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" });
       rest.forEach(function (c) { c.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 0, offset: 0.45 }, { opacity: 1, transform: "none" }], { duration: D1, easing: "ease-out" }); });
     } else {
-      ghost.animate([{ clipPath: olp, backgroundColor: land, opacity: 0 }, { clipPath: olp, backgroundColor: land, opacity: 1, offset: 0.22, easing: "cubic-bezier(.55,0,.25,1)" }, { clipPath: sq, backgroundColor: color, opacity: 1 }], { duration: D1 - 60, fill: "forwards" });
+      ghost.animate([{ clipPath: olp, opacity: 0 }, { clipPath: olp, opacity: 1, offset: 0.22, easing: "cubic-bezier(.55,0,.25,1)" }, { clipPath: sq, opacity: 1 }], { duration: D1 - 60, fill: "forwards" });
+      ghost.animate([{ backgroundColor: land }, { backgroundColor: color, offset: 0.3 }, { backgroundColor: color }], { duration: D1 - 60, fill: "forwards" });
       box.animate([{ transform: fit(boxR), opacity: 1 }, { transform: fit(boxR), opacity: 0, offset: 0.28 }, { transform: fit(boxR), opacity: 0 }], { duration: D1 - 60, fill: "forwards" });
       rest.forEach(function (c) { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }); });
       us.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: D1, easing: "ease-out" });
