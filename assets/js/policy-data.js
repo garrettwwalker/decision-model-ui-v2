@@ -453,6 +453,11 @@ window.POLICY = (function () {
     { d: "2027-01-26", t: "Special Town Meeting votes on Article 4", n: "Article 4 needs two-thirds of voters present.", kind: "meeting", up: true, m: "moratorium" }
   ];
   var TURNOUT = [["Jul 8", 22], ["Aug 26", 18], ["Sep 30", 40], ["Oct 21", 120], ["Nov 18", 310]];
+  // our projection of the petition to the town meeting: [week of, middle, low, high]. Holidays slow it; the Planning Board
+  // vote on January 12 and the buses organizers are planning speed it up again
+  var PETITION_PROJ = [["Dec 14", 1330, 1290, 1390], ["Dec 21", 1400, 1330, 1500], ["Dec 28", 1450, 1360, 1590], ["Jan 4", 1530, 1400, 1720],
+    ["Jan 11", 1660, 1470, 1910], ["Jan 18", 1820, 1550, 2150], ["Jan 25", 1960, 1610, 2380]];
+  var PETITION_GOAL = { n: 2000, by: "Jan 26", long: "the January 26 town meeting" };
   var PETITION = [["Oct 5", 60], ["Oct 12", 140], ["Oct 19", 260], ["Oct 26", 330], ["Nov 2", 420], ["Nov 9", 510], ["Nov 16", 640], ["Nov 23", 980], ["Nov 30", 1150], ["Dec 7", 1240]];
 
   // sessions and deadlines for 2027 (and the run-up in December 2026)
@@ -677,5 +682,5 @@ window.POLICY = (function () {
   ];
 
   return { ASSETS: ASSETS, M: M, TEAM: TEAM, COLLAB: COLLAB, PEOPLE: PEOPLE, STATEMENTS: STATEMENTS, INCOMING: INCOMING, GROUND: GROUND,
-    TURNOUT: TURNOUT, PETITION: PETITION, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history, PLACES: PLACES, HOT: HOT, GEO_NAME: GEO_NAME, ENG: ENG };
+    TURNOUT: TURNOUT, PETITION: PETITION, PETITION_PROJ: PETITION_PROJ, PETITION_GOAL: PETITION_GOAL, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history, PLACES: PLACES, HOT: HOT, GEO_NAME: GEO_NAME, ENG: ENG };
 })();

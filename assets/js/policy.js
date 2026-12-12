@@ -331,37 +331,70 @@
     if (want === shownState) { if (want) { layoutPins(); markPins(); var f = $(".stm__fig"); if (f) { var v = stateVal(want); f.textContent = v.n + " measure" + (v.n > 1 ? "s" : "") + ", " + money(v.risk) + " expected cost"; } } return; }
     var from = shownState, card = $("#map"), us = $("#map-us"), stv = $("#map-st");
     var tile = $('#tiles .tile[data-st="' + (want || from) + '"]');
-    var anim = !REDUCE && card.offsetParent !== null && card.getBoundingClientRect().bottom > 0 && card.getBoundingClientRect().top < innerHeight;
-    var h0 = card.offsetHeight;
-    if (want) { if (!from) S.place = null; shownState = want; drawState(want); }
-    var cr = card.getBoundingClientRect(), tr = tile ? tile.getBoundingClientRect() : cr;
-    var ox = tr.left + tr.width / 2 - cr.left - card.clientLeft - parseFloat(getComputedStyle(card).paddingLeft), oy = tr.top + tr.height / 2 - cr.top - parseFloat(getComputedStyle(card).paddingTop);
-    var show = want ? stv : us, hide = want ? us : stv;
-    $(".land").classList.toggle("is-state", !!want);
-    if (!want) shownState = null;
-    if (!anim) { show.hidden = false; hide.hidden = true; return; }
-    show.hidden = false; hide.hidden = false;
-    var h1 = show.offsetHeight + parseFloat(getComputedStyle(card).paddingTop) * 2;
-    card.classList.add("is-zoom");
-    card.style.height = h0 + "px"; card.offsetHeight;
-    card.style.transition = "height 0.5s cubic-bezier(.3,.7,.3,1)"; card.style.height = h1 + "px";
-    var org = ox.toFixed(0) + "px " + oy.toFixed(0) + "px", ease = "cubic-bezier(.3,.7,.3,1)";
-    us.style.transformOrigin = stv.style.transformOrigin = org;
-    if (want) {
-      us.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(3)", opacity: 0 }], { duration: 420, easing: "cubic-bezier(.5,0,.7,.4)", fill: "forwards" });
-      stv.animate([{ transform: "scale(0.12)", opacity: 0 }, { transform: "scale(0.12)", opacity: 0, offset: 0.2 }, { transform: "scale(1)", opacity: 1 }], { duration: 560, easing: ease });
-    } else {
-      stv.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(0.12)", opacity: 0 }], { duration: 380, easing: "cubic-bezier(.5,0,.7,.4)", fill: "forwards" });
-      us.animate([{ transform: "scale(3)", opacity: 0 }, { transform: "scale(3)", opacity: 0, offset: 0.25 }, { transform: "scale(1)", opacity: 1 }], { duration: 560, easing: ease });
+    var cb = card.getBoundingClientRect();
+    var anim = !REDUCE && tile && card.offsetParent !== null && cb.bottom > 0 && cb.top < innerHeight;
+    clearTimeout(card._z); card.querySelectorAll(".stm__ghost").forEach(function (g) { g.remove(); });
+    [us, stv].forEach(function (v) { v.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); }); });
+    if (!anim) {
+      if (want) { if (!from) S.place = null; shownState = want; $(".land").classList.add("is-state"); drawState(want); stv.hidden = false; us.hidden = true; layoutPins(); markPins(); }
+      else { shownState = null; $(".land").classList.remove("is-state"); us.hidden = false; stv.hidden = true; }
+      return;
     }
-    clearTimeout(card._z);
+    // the map grows out of the state's own tile and shrinks back into it: a square in the tile's color morphs between the
+    // tile and the map's box while the map scales from the tile's rectangle, and everything else fades
+    var rel = function (r, c) { return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }; };
+    var h0 = card.offsetHeight, color = getComputedStyle(tile).backgroundColor, ease = "cubic-bezier(.3,.7,.2,1)", D1 = 560;
+    var boxR, tileR, cr;
+    if (want) {
+      var trV = tile.getBoundingClientRect();
+      if (!from) S.place = null; shownState = want; drawState(want);
+      $(".land").classList.add("is-state");
+      stv.hidden = false; layoutPins(); markPins();
+      cr = card.getBoundingClientRect(); tileR = rel(trV, cb); boxR = rel($("#stm-box").getBoundingClientRect(), cr);
+      tileR.x += cb.left - cr.left; tileR.y += cb.top - cr.top;
+    } else {
+      var brV = $("#stm-box").getBoundingClientRect();
+      shownState = null; $(".land").classList.remove("is-state"); us.hidden = false;
+      cr = card.getBoundingClientRect(); tileR = rel(tile.getBoundingClientRect(), cr); boxR = rel(brV, cb);
+      boxR.x += cb.left - cr.left; boxR.y += cb.top - cr.top;
+    }
+    var show = want ? stv : us, hide = want ? us : stv, pad = parseFloat(getComputedStyle(card).paddingTop);
+    var h1 = show.offsetHeight + pad * 2;
+    card.classList.add("is-zoom"); tile.style.visibility = "hidden";
+    card.style.height = h0 + "px"; card.offsetHeight;
+    card.style.transition = "height " + D1 + "ms " + ease; card.style.height = h1 + "px";
+    var ghost = document.createElement("div"); ghost.className = "stm__ghost"; card.appendChild(ghost);
+    var at = function (r, rad, bg) { return { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: rad, backgroundColor: bg }; };
+    var box = $("#stm-box"), nb = box.getBoundingClientRect(), nR = rel(nb, card.getBoundingClientRect());
+    var fit = function (r) { return "translate(" + (r.x - nR.x).toFixed(1) + "px," + (r.y - nR.y).toFixed(1) + "px) scale(" + (r.w / nR.w).toFixed(4) + "," + (r.h / nR.h).toFixed(4) + ")"; };
+    box.style.transformOrigin = "0 0";
+    var rest = [].slice.call(stv.children).filter(function (c) { return c !== box; });
+    if (want) {
+      ghost.animate([at(tileR, "4px", color, 1), at(boxR, "14px", "rgba(239,233,224,0.9)", 1)], { duration: D1, easing: ease, fill: "forwards" });
+      ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: D1 + 60, fill: "forwards", composite: "replace" });
+      box.animate([{ transform: fit(tileR), opacity: 0 }, { transform: fit(tileR), opacity: 0, offset: 0.12 }, { transform: "none", opacity: 1 }], { duration: D1, easing: ease });
+      us.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" });
+      rest.forEach(function (c) { c.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 0, offset: 0.45 }, { opacity: 1, transform: "none" }], { duration: D1, easing: "ease-out" }); });
+    } else {
+      ghost.animate([at(boxR, "14px", "rgba(239,233,224,0.9)", 1), at(tileR, "4px", color, 1)], { duration: D1 - 80, easing: ease, fill: "forwards" });
+      ghost.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1 }], { duration: D1 - 80, fill: "forwards" });
+      box.animate([{ transform: fit(boxR), opacity: 1 }, { transform: fit(tileR), opacity: 0 }], { duration: D1 - 80, easing: ease, fill: "forwards" });
+      rest.forEach(function (c) { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }); });
+      us.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: D1, easing: "ease-out" });
+    }
     card._z = setTimeout(function () {
-      hide.hidden = true; hide.getAnimations().forEach(function (a) { a.cancel(); });
+      hide.hidden = true; [us, stv].forEach(function (v) { v.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); }); });
+      tile.style.visibility = ""; ghost.remove(); box.style.transformOrigin = "";
       card.classList.remove("is-zoom"); card.style.transition = card.style.height = "";
-    }, 580);
+      if (want) layoutPins(), markPins();
+    }, D1 + 100);
   }
+  function backToStates() { S.state = null; hidePop(); drawFilters(); drawLand(); }
   $("#map").addEventListener("click", function (e) {
-    if (e.target.closest("#stm-back")) { S.state = null; drawFilters(); drawLand(); return; }
+    if (e.target.closest("#stm-back")) { backToStates(); return; }
+    // anywhere in the state view outside the state itself (and off the controls) zooms back out
+    if (shownState && !$("#map").classList.contains("is-zoom") && (e.target === $("#map") || e.target.closest("#map-st")) &&
+      !e.target.closest(".cty, .pin, button, .stm__detail, .stm__head, .stm__lays, .stm__key")) { backToStates(); return; }
     var l = e.target.closest("[data-lay]");
     if (l) { S.layers[l.dataset.lay] = !S.layers[l.dataset.lay]; l.setAttribute("aria-pressed", S.layers[l.dataset.lay]);
       $$("#stm-pins .pin").forEach(function (b) { var p = P.PLACES.filter(function (x) { return x.id === b.dataset.pl; })[0]; b.classList.toggle("is-off", !S.layers[p.kind]); });
@@ -376,11 +409,14 @@
     if (who) { openPerson(who.dataset.person); }
   });
   $("#map").addEventListener("mouseover", function (e) {
+    var lay = e.target.closest("[data-lay]"), bx = $("#stm-box");
+    if (bx) { if (lay && S.layers[lay.dataset.lay]) bx.dataset.pv = lay.dataset.lay; else if (!e.target.closest("[data-lay]")) delete bx.dataset.pv; }
     var pin = e.target.closest(".pin"), cty = e.target.closest(".cty");
     if (pin) { var p = P.PLACES.filter(function (x) { return x.id === pin.dataset.pl; })[0]; showPop(pin, "<b>" + p.name + "</b><span>" + (p.kind === "site" ? p.sub + ", " + md(p.d) : p.kind === "inv" ? (p.plan ? "Planned investment" : "Investment") : "Stakeholder") + "</span>"); return; }
     if (cty && shownState) { var h = hotIn(shownState).filter(function (x) { return x.f === cty.dataset.f; })[0]; showPop(cty, "<b>" + countyName(GEO[shownState], cty.dataset.f) + "</b>" + (h && S.layers.hot ? "<span>Hotspot: " + h.t + "</span>" : ""), e.clientX, e.clientY - 6); }
   });
-  $("#map").addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".pin, .cty")) hidePop(); });
+  $("#map").addEventListener("mouseout", function (e) {
+    var bx = $("#stm-box"); if (bx && e.target.closest("[data-lay]") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-lay]"))) delete bx.dataset.pv; if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".pin, .cty")) hidePop(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (shownState) layoutPins(), markPins(); }).observe($("#map"));
 
   function spark(m) { // the chance over the last 13 weeks, as a small line ending in a dot
@@ -790,24 +826,38 @@
       gEl.addEventListener("pointerleave", hidePop);
     });
   }
+  // the petition: signatures so far, then our projection to the town meeting (a pale band for the likely range, a lighter
+  // line for the middle), against the organizers' goal
   function lineChart(host, data, fmt) {
-    var W = 360, H = 170, L = 40, R = 10, T = 10, B = 24, mx = 1400, n = data.length;
-    var x = function (i) { return L + i / (n - 1) * (W - L - R); }, y = function (v) { return T + (1 - v / mx) * (H - T - B); };
-    var g = [0, 500, 1000].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + v.toLocaleString("en-US") + "</text>"; }).join("");
+    var proj = P.PETITION_PROJ, goal = P.PETITION_GOAL, n = data.length, N = n + proj.length;
+    var W = 360, H = 190, L = 40, R = 10, T = 14, B = 24, mx = 2600;
+    var x = function (i) { return L + i / (N - 1) * (W - L - R); }, y = function (v) { return T + (1 - v / mx) * (H - T - B); };
+    var g = [0, 1000, 2000].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + v.toLocaleString("en-US") + "</text>"; }).join("");
     var d = "M" + data.map(function (p, i) { return x(i).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("L");
-    var xl = [0, 4, 9].map(function (i) { return '<text x="' + x(i) + '" y="' + (H - 7) + '" text-anchor="' + (i === 0 ? "start" : i === n - 1 ? "end" : "middle") + '">' + data[i][0] + "</text>"; }).join("");
-    host.innerHTML = '<svg class="ch ch--line" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Petition signatures rising from 60 on October 5 to 1,240 on December 7"><g class="ch__grid">' + g + "</g><g class=\"ch__x\">" + xl + "</g>" +
-      '<path class="ch__area" d="' + d + "L" + x(n - 1) + " " + (H - B) + "L" + L + " " + (H - B) + 'Z"/><path class="ch__line" pathLength="1" d="' + d + '"/>' +
-      '<circle class="ch__end" cx="' + x(n - 1) + '" cy="' + y(data[n - 1][1]) + '" r="4"/><text class="ch__v" x="' + (x(n - 1) - 8) + '" y="' + (y(data[n - 1][1]) - 8) + '" text-anchor="end">1,240</text>' +
-      '<line class="ch__hair" y1="' + T + '" y2="' + (H - B) + '" hidden/><circle class="ch__dot" r="4" hidden/><rect class="ch__hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '"/></svg>';
+    var last = data[n - 1][1], pts = [[n - 1, last, last, last]].concat(proj.map(function (p, k) { return [n + k, p[1], p[2], p[3]]; }));
+    var mid = "M" + pts.map(function (p) { return x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("L");
+    var band = "M" + pts.map(function (p) { return x(p[0]).toFixed(1) + " " + y(p[3]).toFixed(1); }).join("L") + "L" + pts.slice().reverse().map(function (p) { return x(p[0]).toFixed(1) + " " + y(p[2]).toFixed(1); }).join("L") + "Z";
+    var end = proj[proj.length - 1], xe = x(N - 1);
+    var xl = [[0, data[0][0]], [n - 1, "Now"], [N - 1, goal.by]].map(function (t, k) { return '<text x="' + x(t[0]) + '" y="' + (H - 7) + '" text-anchor="' + (k === 0 ? "start" : k === 2 ? "end" : "middle") + '"' + (k === 1 ? ' class="ch__now"' : "") + ">" + t[1] + "</text>"; }).join("");
+    host.innerHTML = '<svg class="ch ch--line" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Petition signatures rising from 60 on October 5 to ' + last.toLocaleString("en-US") + " on December 7, projected to reach about " + end[1].toLocaleString("en-US") + " by " + goal.long + ", against the organizers’ goal of " + goal.n.toLocaleString("en-US") + '"><g class="ch__grid">' + g + "</g><g class=\"ch__x\">" + xl + "</g>" +
+      '<line class="ch__goal" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(goal.n) + '" y2="' + y(goal.n) + '"/><text class="ch__goalt" x="' + (L + 4) + '" y="' + (y(goal.n) - 5) + '">Organizers’ goal, ' + goal.n.toLocaleString("en-US") + "</text>" +
+      '<line class="ch__nowl" x1="' + x(n - 1) + '" x2="' + x(n - 1) + '" y1="' + T + '" y2="' + (H - B) + '"/>' +
+      '<path class="ch__area" d="' + d + "L" + x(n - 1) + " " + (H - B) + "L" + L + " " + (H - B) + 'Z"/><path class="ch__band" d="' + band + '"/><path class="ch__proj" pathLength="1" d="' + mid + '"/><path class="ch__line" pathLength="1" d="' + d + '"/>' +
+      '<circle class="ch__end" cx="' + x(n - 1) + '" cy="' + y(last) + '" r="4"/><text class="ch__v" x="' + (x(n - 1) - 8) + '" y="' + (y(last) - 8) + '" text-anchor="end">' + last.toLocaleString("en-US") + "</text>" +
+      '<circle class="ch__pend" cx="' + xe + '" cy="' + y(end[1]) + '" r="4"/><text class="ch__v ch__pv" x="' + (xe - 2) + '" y="' + (y(end[3]) - 7) + '" text-anchor="end">About ' + end[1].toLocaleString("en-US") + "</text>" +
+      '<line class="ch__hair" y1="' + T + '" y2="' + (H - B) + '" hidden/><circle class="ch__dot" r="4" hidden/><rect class="ch__hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '"/></svg>' +
+      '<p class="ch__note">Projected to reach about ' + end[1].toLocaleString("en-US") + " by " + goal.long + " (likely between " + end[2].toLocaleString("en-US") + " and " + end[3].toLocaleString("en-US") + "), " + (end[1] >= goal.n ? "past" : "just short of") + " the organizers’ goal of " + goal.n.toLocaleString("en-US") + ".</p>";
     var svg = host.querySelector("svg"), hair = svg.querySelector(".ch__hair"), dot = svg.querySelector(".ch__dot");
     svg.addEventListener("pointermove", function (e) {
-      var r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (n - 1))));
-      hair.hidden = dot.hidden = false; hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(data[i][1]));
-      showPop(svg, "<b>" + fmt(data[i][1]) + "</b><span>Week of " + data[i][0] + "</span>", r.left + x(i) / W * r.width, r.top + y(data[i][1]) / H * r.height);
+      var r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (N - 1))));
+      var pj = i >= n ? proj[i - n] : null, v = pj ? pj[1] : data[i][1];
+      hair.hidden = dot.hidden = false; hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(v));
+      dot.classList.toggle("is-proj", !!pj);
+      showPop(svg, pj ? "<b>About " + fmt(v) + "</b><span>Projected, week of " + pj[0] + "; likely " + pj[2].toLocaleString("en-US") + " to " + pj[3].toLocaleString("en-US") + "</span>" : "<b>" + fmt(v) + "</b><span>Week of " + data[i][0] + "</span>", r.left + x(i) / W * r.width, r.top + y(v) / H * r.height);
     });
     svg.addEventListener("pointerleave", function () { hair.hidden = dot.hidden = true; hidePop(); });
   }
+
 
   // ---------- 5. engagement: our record on the selected measure, and the chances ahead ----------
   // A timeline from June (earlier touchpoints gather at its left edge) to the last opportunity, with today marked; our
