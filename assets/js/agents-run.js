@@ -49,10 +49,14 @@
           LIST.filter(function (r) { return r[1] === L[0]; }).map(function (r) { return tile(A[r[0]]); }).join("") + "</div></div>";
       }).join("") + '<svg class="rs__links" id="rs-links" aria-hidden="true"></svg>';
   }
+  // an agent that has stopped, on a problem or because you paused it, carries the alert mark at its avatar's corner, so
+  // you know to open it: its panel says why it stopped, what waits on it, and how to get it going
+  var BANG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="mk" cx="10" cy="10" r="8.6"/><rect x="9.1" y="5.4" width="1.8" height="5.3" rx=".9"/><circle cx="10" cy="13.9" r="1.05"/></svg>';
+  function stopped(a) { return a.paused || !!a.stop; }
   function tile(a) {
     var st = ST[a.paused ? "paused" : a.st];
-    return '<button type="button" class="wk' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
-      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
+    return '<button type="button" class="wk' + (S.sel === a.id ? " is-sel" : "") + (a.paused ? " is-paused" : "") + (stopped(a) ? " is-stopped" : "") + '" data-a="' + a.id + '" aria-pressed="' + (S.sel === a.id) + '">' +
+      '<span class="wk__av" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '<span class="wk__bang">' + BANG + '</span></span><span class="wk__b"><span class="wk__top"><b>' + a.name + '</b><span class="st ' + st[1] + '">' + st[0] + "</span></span>" +
       '<span class="wk__now">' + esc(a.now) + '</span><span class="wk__bar"' + (a.prog == null ? " hidden" : "") + '><i style="width:' + Math.round((a.prog || 0) * 100) + '%"></i></span></span></button>';
   }
   // change one agent's tile in place, so its text fades across and its bar slides rather than the tile being replaced
@@ -63,6 +67,9 @@
     var t = root.querySelector('.wk[data-a="' + id + '"]'); if (!t) return;
     var pill = t.querySelector(".st"), s = ST[a.paused ? "paused" : a.st];
     t.classList.toggle("is-waiting", a.st === "wait" && !a.paused);
+    t.classList.toggle("is-stopped", stopped(a));
+    t.setAttribute("aria-label", a.name + ", " + s[0] + (stopped(a) ? ", stopped: open to troubleshoot" : ""));
+    flagTab();
     pill.className = "st " + s[1]; pill.textContent = s[0];
     if (now != null && now !== a.now) {
       a.now = now; var n = t.querySelector(".wk__now");
@@ -201,6 +208,27 @@
     if (opt.now && A[from]) set(from, opt.st || "work", opt.now);
     if (opt.then && A[to]) set(to, opt.tst || "work", opt.then);
     await wait(opt.ms || 2600);
+  }
+  // an agent stops on a problem and stays stopped until it's fixed: you pick a fix in its panel (the agents' suggestion
+  // first), or in automatic mode the agents make their suggested fix after a few seconds; resolves with the fix's index
+  function stop(id, why, wait, fixes) {
+    return new Promise(function (resolve) {
+      var a = A[id];
+      a.stop = { why: why, wait: wait, fixes: fixes, done: function (i, auto) { a.stop = null; set(id, "work"); if (auto) note(fixes[0].by, id, fixes[0].say + " Done on its own, as automatic mode allows.", "fix"); resolve(i); } };
+      set(id, "bad");
+      if (S.sel === id) drawDetail(true);
+      (function autoFix() {
+        setTimeout(function () { if (!a.stop) return; if (mode() === "auto") a.stop.done(0, true); else autoFix(); }, 6000);
+      })();
+    });
+  }
+  // the At work tab carries the same mark while any agent is stopped
+  function flagTab() {
+    var tab = document.querySelector('.vtab[data-go="work"]'); if (!tab) return;
+    var any = Object.keys(A).some(function (k) { return stopped(A[k]); }), m = tab.querySelector(".vtab__bang");
+    if (any && !m) { m = document.createElement("span"); m.className = "vtab__bang"; m.innerHTML = BANG; tab.appendChild(m); void m.offsetWidth; }
+    if (m) m.classList.toggle("is-on", any);
+    tab.setAttribute("aria-label", "At work" + (any ? ", an agent has stopped" : ""));
   }
   async function grind(id, now, ms, steps) { // an agent working through something, its bar filling
     await ready([id]); set(id, "work", now, 0);
@@ -412,6 +440,9 @@
     var peers = []; S.thread.forEach(function (r) { [r.from, r.to].forEach(function (x) { if ((r.from === a.id || r.to === a.id) && x !== a.id && (A[x] || x === "hub") && peers.indexOf(x) < 0) peers.push(x); }); });
     return '<p class="rsd__k">' + LAYER[a.layer] + '</p><div class="rsd__head"><span class="wk__av wk__av--lg" style="background:' + a.color + '" aria-hidden="true">' + a.name.charAt(0) + '</span><div><h3 class="rsd__n">' + a.name + '</h3><p class="rsd__r">' + a.role + "</p></div></div>" +
       '<div class="rsd__ctl"><span class="st ' + st[1] + '">' + st[0] + '</span><label class="switch"><input type="checkbox" id="rd-run"' + (a.paused ? "" : " checked") + '><span class="switch__ui" aria-hidden="true"></span><span class="switch__text">' + (a.paused ? "Paused" : "Running") + "</span></label></div>" +
+      (a.stop ? '<div class="rsd__stop"><p class="rsd__l">Stopped</p><b>' + esc(a.stop.why) + "</b>" + (a.stop.wait ? '<p class="rsd__p">' + esc(a.stop.wait) + "</p>" : "") +
+        '<ul class="rsd__fx">' + a.stop.fixes.map(function (f, k) { return '<li><span class="wk__av" style="background:' + (A[f.by] ? A[f.by].color : "#161412") + '" aria-hidden="true">' + NAME(f.by).charAt(0) + "</span><span><b>" + NAME(f.by) + (k ? " offers" : " suggests") + "</b> " + esc(f.say) + '</span><button type="button" class="' + (k ? "btn-q btn-q--sm" : "btn btn--primary btn--sm") + '" data-fix="' + k + '">' + f.label + "</button></li>"; }).join("") + "</ul></div>"
+      : a.paused ? '<div class="rsd__stop"><p class="rsd__l">Stopped</p><b>You paused it.</b><p class="rsd__p">Steps that need it wait until it runs again.</p><button type="button" class="btn btn--primary btn--sm" data-resume>Resume</button></div>' : "") +
       (mine ? '<div class="rsd__wait"><p class="rsd__l">Waiting for you</p><b>' + mine.title + '</b><button type="button" class="btn-q btn-q--sm" data-ask="' + mine.id + '">Work on it</button></div>' : "") +
       '<p class="rsd__l">Now</p><p class="rsd__p">' + esc(a.now) + "</p>" +
       '<p class="rsd__l">Brief</p><p class="rsd__p">' + BRIEF[a.id] + "</p>" +
@@ -441,6 +472,9 @@
   });
   side.addEventListener("click", function (e) {
     var p = e.target.closest("[data-peer]"); if (p) { pick(p.dataset.peer); return; }
+    var fx = e.target.closest("[data-fix]"), ag = S.sel && A[S.sel];
+    if (fx && ag && ag.stop) { var f = ag.stop.fixes[+fx.dataset.fix]; note("you", f.by, f.say, "you"); ag.stop.done(+fx.dataset.fix); drawDetail(true); return; }
+    if (e.target.closest("[data-resume]")) { var sw = $("rd-run"); if (sw) { sw.checked = true; sw.dispatchEvent(new Event("change", { bubbles: true })); } return; }
     var k = e.target.closest("[data-ask]");
     if (k) { openWork(k.dataset.ask); return; }
     if (false) {
@@ -454,9 +488,10 @@
     if (e.target.id !== "rd-run") return;
     var a = A[S.sel]; a.paused = !e.target.checked;
     root.querySelector('.wk[data-a="' + a.id + '"]').classList.toggle("is-paused", a.paused);
+    root.querySelector('.wk[data-a="' + a.id + '"]').classList.toggle("is-stopped", stopped(a)); flagTab();
     // the panel redraws only after the switch has slid: a redraw mid-slide replaced it unmoved
     side._busy = true;
-    setTimeout(function () { side._busy = false; set(a.id); note("you", a.id, a.paused ? "Paused. Steps that need this agent will wait." : "Resumed.", "you"); }, 260);
+    setTimeout(function () { side._busy = false; set(a.id); drawDetail(true); note("you", a.id, a.paused ? "Paused. Steps that need this agent will wait." : "Resumed.", "you"); }, 260);
   });
   // the drawer shut (its close button, Escape, or another agent's panel): nothing stays selected here
   new MutationObserver(function () {
@@ -539,9 +574,15 @@
     await say("planner", "agv", "Bring the 500 kg of AP-340 from silo B to Cell 4.", { then: "Sending robot 7 to silo B" });
     await grind("agv", "Robot 7 carrying AP-340 from silo B", 3000, 6);
     // a snag on the floor, sorted out between the agents
-    await say("agv", "planner", "Robot 7 stopped: a pallet is blocking aisle 3.", { now: "Robot 7 stopped in aisle 3", st: "bad", kind: "bad", ms: 2200 });
-    await say("planner", "agv", "Take aisle 5. Robot 4 can move the pallet.", { ms: 1800 });
-    await grind("agv", "Robot 7 rerouting by aisle 5", 2000, 4);
+    await say("agv", "planner", "Robot 7 stopped: a pallet is blocking aisle 3.", { now: "Robot 7 stopped in aisle 3", st: "bad", kind: "bad", ms: 1600 });
+    var hubWas = S.hub; hub("Robot 7 stopped in aisle 3; Cell 4’s trials wait on it");
+    var fix = await stop("agv", "A pallet is blocking aisle 3, and Robot 7 can’t pass with Cell 4’s AP-340.", "Cell 4’s trials wait on this delivery.", [
+      { by: "planner", label: "Reroute", say: "Take aisle 5. It adds about four minutes." },
+      { by: "agv", label: "Clear aisle 3", say: "Robot 4 can move the pallet, then Robot 7 goes on through aisle 3. About nine minutes." }
+    ]);
+    hub(hubWas);
+    if (fix === 0) await grind("agv", "Robot 7 rerouting by aisle 5", 2000, 4);
+    else { await grind("agv", "Robot 4 moving the pallet from aisle 3", 2400, 4); await grind("agv", "Robot 7 through aisle 3 to Cell 4", 1600, 4); }
     await say("agv", "cell4", "AP-340 delivered to Cell 4’s hopper.", { now: "9 of 12 moving parts to assembly", kind: "fix", then: "Drying AP-340 at 80°C" });
     await say("cell4", "power", "Trials add about 180 kW for 90 minutes.", { then: "Trials fit the contract; no peak charge before 17:00" });
 

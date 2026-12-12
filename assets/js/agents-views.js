@@ -66,6 +66,8 @@
   window.addEventListener("popstate", function () { show(location.hash.slice(1) || "work"); });
   window.addEventListener("resize", function () { placeThumb(true); });
   if (document.fonts) document.fonts.ready.then(function () { placeThumb(true); });
+  // a tab that grows (a count, or the At work tab's alert mark easing in) carries the pill with it
+  if (window.ResizeObserver) { var tro = new ResizeObserver(function () { placeThumb(true); }); Object.keys(tabs).forEach(function (k) { if (tabs[k]) tro.observe(tabs[k]); }); }
 
   /* ---------- counts on the tabs ---------- */
   function counts() {

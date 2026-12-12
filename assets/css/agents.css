@@ -795,8 +795,8 @@ body:not(.has-drawer) .loop__hub.is-sel .hub__ring, body:not(.has-drawer) .loop_
 @keyframes hold-in { from { opacity: 0; transform: translateY(-3px); } }
 .rs.is-held .rs__hp { color: var(--ink-3); }
 .rs .wk { transition: background-color 0.3s ease, opacity 0.3s ease; }
-.rs.is-held .wk:not(.is-waiting) .wk__b, .rs.is-held .wk:not(.is-waiting) .wk__av { opacity: 0.42; filter: grayscale(1); }
-.rs.is-held .wk:not(.is-waiting) .st { color: var(--ink-3); background: var(--mist-2); }
+.rs.is-held .wk:not(.is-waiting):not(.is-stopped) .wk__b, .rs.is-held .wk:not(.is-waiting):not(.is-stopped) .wk__av { opacity: 0.42; filter: grayscale(1); }
+.rs.is-held .wk:not(.is-waiting):not(.is-stopped) .st { color: var(--ink-3); background: var(--mist-2); }
 .rs .wk__av, .rs .wk__b { transition: opacity 0.3s ease, filter 0.3s ease; }
 .rs .wk.is-waiting { background: var(--yellow-soft); }
 .rs.is-held .tr { opacity: 0.06; }
@@ -967,3 +967,26 @@ body:not(.run-drawer) #run-side, body.run-drawer #d-side { display: none; }
 .ak__steps li.is-done .ak__ck { background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: none; }
 .ak__go { align-items: center; }
 .ak__prog { margin-right: auto; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
+
+/* a stopped agent: the alert mark (a red disc with a white exclamation point, as on workflows) at its avatar's corner,
+   swelling gently; the same mark rides the At work tab while any agent is stopped */
+.wk__av { position: relative; }
+.wk__bang { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; opacity: 0; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); pointer-events: none; }
+.wk__bang svg, .vtab__bang svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wk__bang .mk, .vtab__bang .mk { fill: var(--accent); stroke: #fff; stroke-width: 1.6px; }
+.wk__bang rect, .wk__bang circle:not(.mk), .vtab__bang rect, .vtab__bang circle:not(.mk) { fill: #fff; }
+.wk.is-stopped .wk__bang { opacity: 1; transform: none; }
+.wk.is-stopped .wk__bang svg, .vtab__bang.is-on svg { animation: wk-bang 2.4s ease-in-out infinite; }
+@keyframes wk-bang { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.vtab__bang { display: inline-block; width: 0; height: 15px; margin-left: 0; vertical-align: -2px; opacity: 0; transform: scale(0.4); transition: width 0.3s ease, margin 0.3s ease, opacity 0.25s ease, transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.vtab__bang.is-on { width: 15px; margin-left: 0.35rem; opacity: 1; transform: none; }
+.rsd__stop { display: grid; gap: 0.45rem; justify-items: start; padding: 0.9rem 1rem; border-radius: var(--r-sm); background: var(--accent-soft); }
+.rsd__stop .rsd__l { margin: 0; color: var(--accent-ink); }
+.rsd__stop > b { font-size: 0.9rem; line-height: 1.4; }
+.rsd__fx { display: grid; gap: 0.6rem; width: 100%; margin: 0.2rem 0 0; padding: 0.6rem 0 0; list-style: none; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.rsd__fx li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0.5rem; font-size: 0.84rem; line-height: 1.45; }
+.rsd__fx .wk__av { width: 22px; height: 22px; border-radius: 7px; font-size: 0.6rem; }
+.rsd__fx .btn-q { background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .wk.is-stopped .wk__bang svg, .vtab__bang.is-on svg { animation: none; }
+}
