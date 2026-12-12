@@ -564,7 +564,7 @@ button.col__name { cursor: pointer; } button.col__name:hover { color: var(--acce
 .lay__g--who { border-radius: 50%; background: var(--ink-3); }
 .lay__g--inv { border-radius: 3px; background: var(--ink); }
 .lay__g--site { border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ink); }
-.stm__box { position: relative; margin: 0 auto; cursor: zoom-out; }
+.stm__box { position: relative; margin: 0 auto; cursor: pointer; }
 .stm__box .cty { cursor: default; }
 .stm__ghost { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 /* hovering a layer chip previews that layer: its pins swell and the rest fade back */
