@@ -538,6 +538,7 @@
     paintAtlas(); drawSide();
   }
   function cut(l) { return !!CUTS[path][l.chain]; }
+  var lossPath = null;
   function paintAtlas() {
     if (!gMarks) return;
     var focus = hovered || picked, near = {};
@@ -558,6 +559,9 @@
       m.classList.toggle("is-picked", p.id === picked);
       m.classList.toggle("is-dim", !!focus && !near[p.id]);
     });
+    // the figures follow the scenario alone: a hover or a picked place leaves them, and their count, be
+    if (lossPath === path) { if (!picked) drawSide(); return; }
+    lossPath = path;
     var sc = BYP[path], loss = $("#atlas-loss");
     var wasTot = $(".atlas__total", loss), wasText = wasTot && wasTot.textContent;
     var wasRows = $$("div:not(.atlas__losshead) dd", loss).map(function (e) { return e.textContent; });
