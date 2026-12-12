@@ -252,11 +252,24 @@
     }).join("") + "</ul>";
     if (s.done) return h + '<p class="dp__res">' + fill(p.after, t) + "</p>";
     if (running) return h + busy(The(p.by) + " is working through the plan");
+    // approving is one click; when a step can't be undone, that click asks once more, naming the steps (a
+    // press-and-hold button was disliked, 2026-12-12)
+    if (s.confirm && !lock) {
+      var names = p.acts.filter(function (a, k) { return a.hard && !s.off[k]; }).map(function (a) { return a.t; });
+      return h + '<div class="dp__foot dp__foot--ok"><p class="dp__sum"><b>Can’t be undone:</b> ' + names.join("; ") + ".</p>" +
+        '<span class="dp__acts"><button type="button" class="btn-q" data-plan="back">Cancel</button><button type="button" class="btn btn--primary" data-plan="go">Confirm</button></span></div>';
+    }
     return h + '<div class="dp__foot"><p class="dp__sum">' + (lock ? "Review the document above first." : on.length + (on.length > 1 ? " steps" : " step") + (hard ? ", " + hard + " that can’t be undone" : "")) + "</p>" +
-      '<button type="button" class="hold"' + (lock ? " disabled" : "") + ' data-hold><span class="hold__fill" aria-hidden="true"></span><span class="hold__l">' + p.verb + "</span></button></div>";
+      '<button type="button" class="btn btn--primary"' + (lock ? " disabled" : "") + ' data-plan="' + (hard ? "ask" : "go") + '">' + p.verb + "</button></div>";
   };
-  var LOCK = '<svg viewBox="0 0 16 16" width="14" height="14"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.2 7V5.3a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  var LOCK = '<svg viewBox="0 0 16 16" width="22" height="22"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.2 7V5.3a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   H.plan = function (e, t, p, s, i) {
+    var pb = e.target.closest("[data-plan]");
+    if (pb) {
+      if (pb.dataset.plan === "go") { s.confirm = false; runPlan(t, i); }
+      else { s.confirm = pb.dataset.plan === "ask"; redraw(t, i); var f = $('.dp[data-part="' + i + '"] [data-plan]', W); if (f) f.focus(); }
+      return;
+    }
     var w = e.target.closest(".pa__w");
     if (w) {
       var k = +w.parentNode.dataset.a; s.sel = s.sel === k ? null : k;
@@ -275,21 +288,6 @@
       });
     })(0);
   }
-  // hold to approve: the fill runs across the button; let go early and it drains back
-  var holdT = null;
-  function holdStart(b) {
-    if (b.disabled || holdT) return;
-    b.classList.add("is-holding");
-    holdT = setTimeout(function () {
-      holdT = null; b.classList.remove("is-holding"); b.classList.add("is-held");
-      var sec = b.closest(".dp"), t = BY[S.sel]; runPlan(t, +sec.dataset.part);
-    }, REDUCE ? 400 : 1300);
-  }
-  function holdEnd(b) { if (!holdT) return; clearTimeout(holdT); holdT = null; b.classList.remove("is-holding"); }
-  W.addEventListener("pointerdown", function (e) { var b = e.target.closest("[data-hold]"); if (b) { e.preventDefault(); holdStart(b); } });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { W.addEventListener(ev, function (e) { var b = $("[data-hold].is-holding", W); if (b && (ev !== "pointerleave" || e.target === b)) holdEnd(b); }, true); });
-  W.addEventListener("keydown", function (e) { var b = e.target.closest && e.target.closest("[data-hold]"); if (b && (e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); holdStart(b); } });
-  W.addEventListener("keyup", function (e) { var b = e.target.closest && e.target.closest("[data-hold]"); if (b && (e.key === " " || e.key === "Enter")) holdEnd(b); });
 
   /* QA Vision's images: a gallery of lids, a scan to play and scrub, marks you place, its call to agree with or overrule */
   var LIM = 1.2;
@@ -586,7 +584,7 @@
     if (e.target.matches("[data-sw]")) {
       var k = +e.target.dataset.sw; s.off[k] = !e.target.checked; s.touched = true;
       // let the switch slide before the row redraws
-      later(220, function () { var li = e.target.closest(".pa"); li.classList.toggle("is-off", s.off[k]); var tm = document.createElement("div"); tm.innerHTML = headHTML(t); $(".dw__h", W).replaceWith(tm.firstChild); var sum = $(".dp__sum", sec); if (sum) { var on = t.parts[i].acts.filter(function (a, j) { return !s.off[j]; }), hd = on.filter(function (a) { return a.hard; }).length; sum.textContent = on.length + (on.length > 1 ? " steps" : " step") + (hd ? ", " + hd + " that can’t be undone" : ""); } save(); drawQueue(); });
+      later(220, function () { if (s.confirm) { s.confirm = false; redraw(t, i); return; } var li = e.target.closest(".pa"); li.classList.toggle("is-off", s.off[k]); var tm = document.createElement("div"); tm.innerHTML = headHTML(t); $(".dw__h", W).replaceWith(tm.firstChild); var sum = $(".dp__sum", sec); if (sum) { var on = t.parts[i].acts.filter(function (a, j) { return !s.off[j]; }), hd = on.filter(function (a) { return a.hard; }).length; sum.textContent = on.length + (on.length > 1 ? " steps" : " step") + (hd ? ", " + hd + " that can’t be undone" : ""); } save(); drawQueue(); });
       return;
     }
     if (e.target.matches("[data-ph]")) {

@@ -155,16 +155,10 @@
 .desk-page .switch__ui { background: var(--mist-3); }
 .desk-page .switch input:checked + .switch__ui { background: var(--accent); }
 
-.hold {
-  position: relative; overflow: hidden; min-height: 44px; padding: 0 1.4rem; border: 0; border-radius: 999px; font: inherit; font-size: 0.88rem; font-weight: 700;
-  color: #fff; background: var(--accent); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; transition: box-shadow 0.2s ease, background-color 0.15s ease;
-}
-.hold:hover { box-shadow: 0 8px 18px -8px rgba(219, 51, 36, 0.7); }
-.hold__fill { position: absolute; inset: 0; background: var(--accent-ink); transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease; }
-.hold.is-holding .hold__fill { transform: scaleX(1); transition: transform 1.3s linear; }
-.hold.is-held .hold__fill { transform: scaleX(1); }
-.hold__l { position: relative; }
-.hold:disabled { color: var(--ink-3); background: var(--mist-2); box-shadow: none; cursor: default; }
+.dp__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.dp__foot--ok .dp__sum b { color: var(--accent-ink); }
+.dp__foot--ok { animation: dfoot 0.3s ease; }
+@keyframes dfoot { from { opacity: 0; transform: translateY(3px); } }
 
 /* ---------- QA Vision's images ---------- */
 .qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: start; }
@@ -404,9 +398,8 @@
   .pa { grid-template-columns: 2.9rem minmax(0, 1fr); }
   .pa__st { grid-column: 2; justify-items: start; min-height: 0; }
   .dp__foot { justify-content: flex-start; }
-  .hold { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dq__c, .sg.is-ready .sg__pill, .pa__d, .fc__m, .tm, .em { transition: none; animation: none; }
-  .hold.is-holding .hold__fill { transition-duration: 0.4s; }
+  .dp__foot--ok { animation: none; }
 }

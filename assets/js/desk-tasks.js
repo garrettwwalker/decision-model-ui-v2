@@ -41,7 +41,7 @@
             ["7", "Law", "English law; disputes go to arbitration in Singapore."]
           ],
           done: "The markup is back from Straits Polymer with both changes made." },
-        { kind: "plan", title: "Sign It", by: "Resin Negotiator", verb: "Hold to sign",
+        { kind: "plan", title: "Sign It", by: "Resin Negotiator", verb: "Sign",
           lead: "When you sign, the Resin Negotiator does these in order. The first two can’t be undone.",
           acts: [
             { t: "Sign the purchase order with your e-signature", hard: true, d: "The order binds once Straits Polymer countersigns, which their desk has said they’ll do within the hour." },
@@ -58,7 +58,7 @@
       why: "Carriers are cancelling Thursday calls at Jebel Ali. The Freight Broker wants to move this week’s four sailings to Khor Fakkan, outside the strait, and truck the boxes 140 km to the Dubai DC.",
       figs: [["Costs", "{cost}"], ["Protects", "{prot}"], ["Boxes moved", "{boxes}"], ["Slots held until", "Thu 14:00"]],
       parts: [
-        { kind: "plan", title: "The Freight Broker’s Plan", by: "Freight Broker", verb: "Hold to approve", figs: true,
+        { kind: "plan", title: "The Freight Broker’s Plan", by: "Freight Broker", verb: "Approve", figs: true,
           lead: "Switch off any step you don’t want. Selecting a step shows what it would send.",
           acts: [
             { t: "Firm up four Khor Fakkan slots with MSC and Hapag-Lloyd", undo: "Can be undone until Thu 14:00 for $1,600 a slot", d: "“Please confirm the four Khor Fakkan slots you are holding for Halvorsen (KF-1041 to KF-1044) as firm bookings for this week’s sailings.”", cost: 0.34, prot: 4.2, boxes: 610 },
@@ -122,7 +122,7 @@
               { say: "Standard wording. Seizure cover would cost about $0.4M more and the underwriters rarely pay on it.", fix: "No change", keep: true }]
           ],
           done: "The broker’s markup is back with the longer notice." },
-        { kind: "plan", title: "Bind It", by: "Treasury Desk", verb: "Hold to bind",
+        { kind: "plan", title: "Bind It", by: "Treasury Desk", verb: "Bind",
           lead: "Hanne Sørli’s Treasury Desk does these at 15:00 when you approve. Binding can’t be undone.",
           acts: [
             { t: "Bind the war-risk cover with the broker", hard: true, d: "The premium is owed in full once bound; a pro-rata refund only if the underwriter cancels." },
