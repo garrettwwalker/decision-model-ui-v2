@@ -5,13 +5,15 @@
 (function () {
   var P = window.POLICY, M = P.M, ASSETS = P.ASSETS, PEOPLE = P.PEOPLE, TEAM = P.TEAM;
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var NOW = new Date(2026, 11, 9);
   var REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var byId = {}; M.forEach(function (m) { byId[m.id] = m; });
   var personById = {}; PEOPLE.forEach(function (p) { personById[p.id] = p; });
 
   var S = { level: "all", kind: "all", state: null, q: "", sel: "moratorium", tab: "stand", assumed: {}, mapMode: "cost",
-    ppSel: "selectboard", grTab: "timeline", ppAll: false, histAll: false, tlAll: false, netOpen: null, colOpen: false };
+    ppSel: "selectboard", grTab: "timeline", ppAll: false, histAll: false, tlAll: false, netOpen: null, colOpen: false,
+    place: null, layers: { hot: true, who: true, inv: true, site: true }, egSel: null, egAll: false };
 
   // ---------- numbers and words ----------
   function chance(m) {
@@ -206,7 +208,180 @@
     var fr = fed.reduce(function (s, m) { return s + Math.max(0, exp(m)); }, 0);
     $("#map-fed").innerHTML = '<button type="button" class="fedbtn' + (S.level === "federal" ? " is-sel" : "") + '"><b>Federal</b><span>' + fed.length + " measures, " + money(fr) + " expected cost</span></button>";
     $("#map-fed .fedbtn").onclick = function () { S.level = S.level === "federal" ? "all" : "federal"; S.state = null; drawFilters(); drawLand(); pickTop(); };
+    syncState();
   }
+
+  /* ---------- a state's own map: choosing a state tile zooms into it (the tiles grow toward the state and fade as its
+     map grows out of the tile), with its counties, the hotspots shaded on the money ramp, and pins for stakeholders'
+     offices, our investments (existing filled, planned hollow), and sites where votes, hearings, and protests happen or
+     will. Selecting a pin or a hot county opens it beneath the map; the pins tied to the selected measure stay full,
+     the rest fade. "All states" zooms back out into the tile. ---------- */
+  var GEO = window.POLICY_MAP || {}, shownState = null;
+  var HOTFILL = ["", "#f9ddd8", "#f2b0a6", "#e57c6d"];
+  var KIND1 = { who: "Stakeholder", inv: "Investment", site: "Site" };
+  function project(g, ll) { return [(ll[1] - g.lon0) * g.kx * g.k, (g.lat1 - ll[0]) * g.k]; }
+  function countyName(g, f) {
+    if (P.GEO_NAME[f]) return P.GEO_NAME[f] + " County";
+    var c = g.counties.filter(function (x) { return x[0] === f; })[0];
+    return c ? c[1] + (f.slice(0, 2) === "22" ? " Parish" : " County") : "";
+  }
+  function placesIn(st) { return P.PLACES.filter(function (p) { return p.st === st; }); }
+  function hotIn(st) { return P.HOT.filter(function (h) { return h.st === st; }); }
+  function stateHTML(st) {
+    var g = GEO[st], v = stateVal(st), hot = {};
+    hotIn(st).forEach(function (h) { hot[h.f] = h; });
+    var counties = g.counties.map(function (c) {
+      var h = hot[c[0]];
+      return '<path class="cty' + (h ? " cty--hot" : "") + '" d="' + c[2] + '" data-f="' + c[0] + '"' + (h ? ' style="--hf:' + HOTFILL[h.heat] + '"' : "") + "/>";
+    }).join("");
+    var lay = [["hot", "Hotspots"], ["who", "Stakeholders"], ["inv", "Investments"], ["site", "Sites"]].map(function (l) {
+      return '<button type="button" class="lay" data-lay="' + l[0] + '" aria-pressed="' + !!S.layers[l[0]] + '"><span class="lay__g lay__g--' + l[0] + '" aria-hidden="true"></span>' + l[1] + "</button>";
+    }).join("");
+    return '<div class="stm__head"><div><p class="map__k">' + JUR[st] + '</p><p class="stm__fig">' + v.n + " measure" + (v.n > 1 ? "s" : "") + ", " + money(v.risk) + ' expected cost</p></div><button type="button" class="btn-q btn-q--sm stm__back" id="stm-back">All states</button></div>' +
+      '<div class="stm__lays" role="group" aria-label="Show on the map">' + lay + "</div>" +
+      '<div class="stm__box" id="stm-box"><svg class="stm__svg" viewBox="0 0 ' + g.w + " " + g.h + '" aria-hidden="true"><defs><radialGradient id="hotg"><stop offset="0" stop-color="#db3324" stop-opacity=".34"/><stop offset=".55" stop-color="#db3324" stop-opacity=".12"/><stop offset="1" stop-color="#db3324" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="stm__cty">' + counties + '</g><g class="stm__glow" id="stm-glow"></g><path class="stm__out" d="' + g.outline + '"/></svg>' +
+      '<svg class="stm__leads" id="stm-leads" aria-hidden="true"></svg><div class="stm__pins" id="stm-pins"></div></div>' +
+      '<div class="stm__key"><span><i class="k-who k-for"></i>Supportive</span><span><i class="k-who k-against"></i>Opposed</span><span><i class="k-who"></i>Neutral or undecided</span>' +
+      '<span><i class="k-inv"></i>Investment</span><span><i class="k-inv k-plan"></i>Planned</span><span><i class="k-site k-protest"></i>Protest</span><span><i class="k-site"></i>Vote, hearing, or deadline</span></div>' +
+      '<div class="stm__detail" id="stm-detail"></div>';
+  }
+  function pinHTML(p) {
+    var cls = "pin pin--" + p.kind, rel = p.m.indexOf(S.sel) >= 0;
+    if (p.kind === "who") cls += " pin--" + (personById[p.person] || {}).stance;
+    if (p.plan) cls += " pin--plan";
+    if (p.kind === "site" && p.sub === "Protest") cls += " pin--protest";
+    if (p.kind === "site" && p.up) cls += " pin--up";
+    if (!rel && byId[S.sel] && byId[S.sel].jur === p.st) cls += " is-dim";
+    if (S.place === p.id) cls += " is-sel";
+    if (!S.layers[p.kind]) cls += " is-off";
+    return '<button type="button" class="' + cls + '" data-pl="' + p.id + '" aria-label="' + esc(KIND1[p.kind] + ": " + p.name) + '" aria-pressed="' + (S.place === p.id) + '"><i></i></button>';
+  }
+  // pins sit where their places are, spread apart where several crowd one spot (a thin line runs back to the true spot)
+  function layoutPins() {
+    var st = shownState, box = $("#stm-box"); if (!st || !box) return;
+    var g = GEO[st], card = $("#map"), cw = card.clientWidth - parseFloat(getComputedStyle(card).paddingLeft) * 2;
+    var maxH = Math.min(520, Math.max(300, innerHeight * 0.6));
+    var bw = Math.min(cw, maxH * g.w / g.h), bh = bw * g.h / g.w;
+    box.style.width = bw + "px"; box.style.height = bh + "px";
+    var ps = placesIn(st), pts = ps.map(function (p) { var xy = project(g, p.ll); return { p: p, x0: xy[0] / g.w * bw, y0: xy[1] / g.h * bh }; });
+    pts.forEach(function (q) { q.x = q.x0; q.y = q.y0; });
+    var MIN = 24;
+    for (var it = 0; it < 80; it++) {
+      for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+        var a = pts[i], b = pts[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d >= MIN) continue;
+        if (d < 0.01) { var an = (i * 2.4 + j) % 6.283; dx = Math.cos(an); dy = Math.sin(an); d = 1; }
+        var push = (MIN - d) / 2, ux = dx / d, uy = dy / d;
+        a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+      }
+      pts.forEach(function (q) { q.x += (q.x0 - q.x) * 0.006; q.y += (q.y0 - q.y) * 0.006; q.x = Math.max(9, Math.min(bw - 9, q.x)); q.y = Math.max(9, Math.min(bh - 9, q.y)); });
+    }
+    $("#stm-pins").innerHTML = pts.map(function (q) { return pinHTML(q.p).replace("<button ", '<button style="left:' + q.x.toFixed(1) + "px;top:" + q.y.toFixed(1) + 'px" '); }).join("");
+    var leads = $("#stm-leads"); leads.setAttribute("viewBox", "0 0 " + bw + " " + bh);
+    leads.innerHTML = pts.filter(function (q) { return Math.abs(q.x - q.x0) + Math.abs(q.y - q.y0) > 4; }).map(function (q) {
+      return '<g class="lead' + (S.layers[q.p.kind] ? "" : " is-off") + '" data-for="' + q.p.id + '"><line x1="' + q.x0.toFixed(1) + '" y1="' + q.y0.toFixed(1) + '" x2="' + q.x.toFixed(1) + '" y2="' + q.y.toFixed(1) + '"/><circle cx="' + q.x0.toFixed(1) + '" cy="' + q.y0.toFixed(1) + '" r="2"/></g>';
+    }).join("");
+    $("#stm-box").classList.toggle("no-hot", !S.layers.hot);
+    // a glow round each hotspot, sized on screen by how hot it is, so a small county still reads at a glance
+    var per = g.w / bw;
+    $("#stm-glow").innerHTML = hotIn(st).map(function (h) {
+      var el = $('#stm-box .cty[data-f="' + h.f + '"]'); if (!el) return "";
+      var b = el.getBBox();
+      return '<circle cx="' + (b.x + b.width / 2).toFixed(1) + '" cy="' + (b.y + b.height / 2).toFixed(1) + '" r="' + ((16 + h.heat * 14) * per).toFixed(1) + '" fill="url(#hotg)"/>';
+    }).join("");
+  }
+  function pickPlace(st) { // the place the detail opens on: one tied to the selected measure, else the hottest county
+    var ps = placesIn(st), rel = ps.filter(function (p) { return p.m.indexOf(S.sel) >= 0; });
+    if (S.place && (ps.some(function (p) { return p.id === S.place; }) || S.place === "hot:" + (hotIn(st).filter(function (h) { return "hot:" + h.f === S.place; })[0] || {}).f)) return;
+    var hot = hotIn(st).filter(function (h) { return h.m.indexOf(S.sel) >= 0; })[0] || hotIn(st)[0];
+    S.place = rel.length ? rel[0].id : hot ? "hot:" + hot.f : ps.length ? ps[0].id : null;
+  }
+  function detailHTML(st) {
+    var g = GEO[st];
+    var btns = function (ms) { return ms.length ? '<p class="stm__ms">' + ms.map(function (id) { var m = byId[id]; return '<button type="button" class="btn-q btn-q--sm" data-m="' + id + '">' + m.short + "</button>"; }).join("") + "</p>" : ""; };
+    if (S.place && S.place.indexOf("hot:") === 0) {
+      var h = hotIn(st).filter(function (x) { return "hot:" + x.f === S.place; })[0]; if (!h) return "";
+      return '<p class="stm__dk"><span class="pill pill--red">Hotspot</span>' + countyName(g, h.f) + '</p><h4 class="stm__dn">' + h.t + '</h4><p class="stm__dp">' + h.n + "</p>" + btns(h.m);
+    }
+    var p = P.PLACES.filter(function (x) { return x.id === S.place; })[0]; if (!p) return "";
+    var kind = p.kind === "inv" ? (p.plan ? "Planned investment" : "Investment") : p.kind === "site" ? p.sub : "Stakeholder";
+    var pill = p.kind === "site" ? (p.up ? '<span class="pill pill--amber">' + md(p.d) + ", " + when(p.d) + "</span>" : '<span class="pill">' + md(p.d) + "</span>")
+      : p.kind === "who" ? '<span class="pill ' + STANCE[personById[p.person].stance][1] + '">' + STANCE[personById[p.person].stance][0] + "</span>" : p.fig ? '<span class="pill">' + p.fig + "</span>" : "";
+    var who = (p.people || []).concat(p.person ? [p.person] : []);
+    return '<p class="stm__dk"><b>' + kind + "</b>" + pill + '</p><h4 class="stm__dn">' + p.name + '</h4><p class="stm__dp">' + p.note + "</p>" +
+      (who.length ? '<p class="stm__who">' + who.map(function (id) { return '<button type="button" class="nchip" data-person="' + id + '">' + shortName(personById[id]) + "</button>"; }).join("") + "</p>" : "") + btns(p.m);
+  }
+  function drawDetail(fade) {
+    var d = $("#stm-detail"); if (!d) return;
+    var html = detailHTML(shownState);
+    if (fade) swap(d, function () { d.innerHTML = html; }); else d.innerHTML = html;
+  }
+  function markPins() {
+    $$("#stm-pins .pin").forEach(function (b) { var on = b.dataset.pl === S.place; b.classList.toggle("is-sel", on); b.setAttribute("aria-pressed", on); });
+    $$("#stm-box .cty--hot").forEach(function (c) { c.classList.toggle("is-sel", "hot:" + c.dataset.f === S.place); });
+  }
+  function drawState(st) {
+    var host = $("#map-st"); host.innerHTML = stateHTML(st);
+    pickPlace(st); layoutPins(); markPins(); drawDetail(false);
+  }
+  // the zoom between the tile map and a state's map
+  function syncState() {
+    var want = S.state && GEO[S.state] ? S.state : null;
+    if (want === shownState) { if (want) { layoutPins(); markPins(); var f = $(".stm__fig"); if (f) { var v = stateVal(want); f.textContent = v.n + " measure" + (v.n > 1 ? "s" : "") + ", " + money(v.risk) + " expected cost"; } } return; }
+    var from = shownState, card = $("#map"), us = $("#map-us"), stv = $("#map-st");
+    var tile = $('#tiles .tile[data-st="' + (want || from) + '"]');
+    var anim = !REDUCE && card.offsetParent !== null && card.getBoundingClientRect().bottom > 0 && card.getBoundingClientRect().top < innerHeight;
+    var h0 = card.offsetHeight;
+    if (want) { if (!from) S.place = null; shownState = want; drawState(want); }
+    var cr = card.getBoundingClientRect(), tr = tile ? tile.getBoundingClientRect() : cr;
+    var ox = tr.left + tr.width / 2 - cr.left - card.clientLeft - parseFloat(getComputedStyle(card).paddingLeft), oy = tr.top + tr.height / 2 - cr.top - parseFloat(getComputedStyle(card).paddingTop);
+    var show = want ? stv : us, hide = want ? us : stv;
+    $(".land").classList.toggle("is-state", !!want);
+    if (!want) shownState = null;
+    if (!anim) { show.hidden = false; hide.hidden = true; return; }
+    show.hidden = false; hide.hidden = false;
+    var h1 = show.offsetHeight + parseFloat(getComputedStyle(card).paddingTop) * 2;
+    card.classList.add("is-zoom");
+    card.style.height = h0 + "px"; card.offsetHeight;
+    card.style.transition = "height 0.5s cubic-bezier(.3,.7,.3,1)"; card.style.height = h1 + "px";
+    var org = ox.toFixed(0) + "px " + oy.toFixed(0) + "px", ease = "cubic-bezier(.3,.7,.3,1)";
+    us.style.transformOrigin = stv.style.transformOrigin = org;
+    if (want) {
+      us.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(3)", opacity: 0 }], { duration: 420, easing: "cubic-bezier(.5,0,.7,.4)", fill: "forwards" });
+      stv.animate([{ transform: "scale(0.12)", opacity: 0 }, { transform: "scale(0.12)", opacity: 0, offset: 0.2 }, { transform: "scale(1)", opacity: 1 }], { duration: 560, easing: ease });
+    } else {
+      stv.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(0.12)", opacity: 0 }], { duration: 380, easing: "cubic-bezier(.5,0,.7,.4)", fill: "forwards" });
+      us.animate([{ transform: "scale(3)", opacity: 0 }, { transform: "scale(3)", opacity: 0, offset: 0.25 }, { transform: "scale(1)", opacity: 1 }], { duration: 560, easing: ease });
+    }
+    clearTimeout(card._z);
+    card._z = setTimeout(function () {
+      hide.hidden = true; hide.getAnimations().forEach(function (a) { a.cancel(); });
+      card.classList.remove("is-zoom"); card.style.transition = card.style.height = "";
+    }, 580);
+  }
+  $("#map").addEventListener("click", function (e) {
+    if (e.target.closest("#stm-back")) { S.state = null; drawFilters(); drawLand(); return; }
+    var l = e.target.closest("[data-lay]");
+    if (l) { S.layers[l.dataset.lay] = !S.layers[l.dataset.lay]; l.setAttribute("aria-pressed", S.layers[l.dataset.lay]);
+      $$("#stm-pins .pin").forEach(function (b) { var p = P.PLACES.filter(function (x) { return x.id === b.dataset.pl; })[0]; b.classList.toggle("is-off", !S.layers[p.kind]); });
+      $$("#stm-leads .lead").forEach(function (g) { var p = P.PLACES.filter(function (x) { return x.id === g.dataset.for; })[0]; g.classList.toggle("is-off", !S.layers[p.kind]); });
+      $("#stm-box").classList.toggle("no-hot", !S.layers.hot); return; }
+    var pin = e.target.closest(".pin"), cty = e.target.closest(".cty--hot");
+    if (pin || (cty && S.layers.hot)) {
+      var id = pin ? pin.dataset.pl : "hot:" + cty.dataset.f; if (id === S.place) return;
+      S.place = id; markPins(); drawDetail(true); hidePop(); return;
+    }
+    var who = e.target.closest("#stm-detail [data-person]");
+    if (who) { openPerson(who.dataset.person); }
+  });
+  $("#map").addEventListener("mouseover", function (e) {
+    var pin = e.target.closest(".pin"), cty = e.target.closest(".cty");
+    if (pin) { var p = P.PLACES.filter(function (x) { return x.id === pin.dataset.pl; })[0]; showPop(pin, "<b>" + p.name + "</b><span>" + (p.kind === "site" ? p.sub + ", " + md(p.d) : p.kind === "inv" ? (p.plan ? "Planned investment" : "Investment") : "Stakeholder") + "</span>"); return; }
+    if (cty && shownState) { var h = hotIn(shownState).filter(function (x) { return x.f === cty.dataset.f; })[0]; showPop(cty, "<b>" + countyName(GEO[shownState], cty.dataset.f) + "</b>" + (h && S.layers.hot ? "<span>Hotspot: " + h.t + "</span>" : ""), e.clientX, e.clientY - 6); }
+  });
+  $("#map").addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".pin, .cty")) hidePop(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (shownState) layoutPins(), markPins(); }).observe($("#map"));
 
   function spark(m) { // the chance over the last 13 weeks, as a small line ending in a dot
     var h = P.history(m, baseChance(m)), w = 64, ht = 20;
@@ -416,9 +591,9 @@
   function select(id, scroll) {
     if (!byId[id]) return;
     var changed = S.sel !== id; S.sel = id;
-    if (changed) { S.histAll = S.ppAll = S.tlAll = false; S.netOpen = null; S.colOpen = false; S.ppSel = null; }
+    if (changed) { S.histAll = S.ppAll = S.tlAll = S.egAll = false; S.netOpen = null; S.colOpen = false; S.ppSel = null; S.egSel = null; }
     if (!visible(byId[id])) { S.level = "all"; S.kind = "all"; S.state = null; S.q = ""; drawFilters(); drawMap(); drawRows(); }
-    if (changed) markSel(); else { drawRows(); drawRank(); }
+    if (changed) { markSel(); if (shownState) { layoutPins(); markPins(); } } else { drawRows(); drawRank(); }
     drawPanel(changed);
     if (changed) drawScoped(true);
     if (scroll) $("#mp").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
@@ -430,7 +605,7 @@
     S._anim = anim;
     if (!anim) { drawMatrix(); drawCal(); }
     drawGroundScope(anim);
-    go($("#net"), drawNet); go($("#people .pp"), drawPeople); go($("#rec"), drawRecord); go($("#inc"), drawIncoming); go($("#asks"), drawAsks);
+    go($("#eg"), drawEng); go($("#net"), drawNet); go($("#people .pp"), drawPeople); go($("#rec"), drawRecord); go($("#inc"), drawIncoming); go($("#asks"), drawAsks);
     renumber();
   }
   // the selected measure's highlight moves on the elements already drawn, so it eases across rather than snapping
@@ -634,6 +809,113 @@
     svg.addEventListener("pointerleave", function () { hair.hidden = dot.hidden = true; hidePop(); });
   }
 
+  // ---------- 5. engagement: our record on the selected measure, and the chances ahead ----------
+  // A timeline from June (earlier touchpoints gather at its left edge) to the last opportunity, with today marked; our
+  // history beside the opportunities, each selectable. Adding an opportunity to the plan (one button at the list's foot)
+  // is kept in localStorage.
+  var EK = { meeting: "Meeting", call: "Call", testimony: "Testimony", letter: "Letter", comment: "Comments", visit: "Site visit", event: "Event", coalition: "Coalition" };
+  var EGKEY = "daybreak.policy.eng", egPlan = {};
+  try { egPlan = JSON.parse(localStorage.getItem(EGKEY)) || {}; } catch (e) {}
+  function eng(m) { return P.ENG[m.id] || { past: [], next: [] }; }
+  function onPlan(m, i) { var k = m.id + ":" + i; return k in egPlan ? egPlan[k] : !!eng(m).next[i].plan; }
+  function effPill(m, v) {
+    if (!v || m.law) return "";
+    var good = m.kind === "threat" ? v < 0 : v > 0;
+    return '<span class="pill ' + (good ? "pill--green" : "pill--red") + '">' + (v > 0 ? "+" : "−") + Math.abs(v) + "% chance</span>";
+  }
+  function yr(s) { return D(s).getFullYear() === 2026 ? md(s) : md(s) + ", " + D(s).getFullYear(); }
+  var E0 = "2026-06-01";
+  function drawEng() {
+    var m = cur(), e = eng(m), host = $("#eg");
+    var past = e.past.slice().sort(function (a, b) { return D(b[0]) - D(a[0]); });
+    var reached = m.people.filter(function (id) { return e.past.some(function (x) { return x[3] === id; }); });
+    var nx = e.next.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return days(o.x.d) >= 0; });
+    if (S.egSel == null || !nx.some(function (o) { return o.i === S.egSel; })) S.egSel = nx.length ? nx[0].i : null;
+    $("#eg-note").textContent = "What Corvane has done on the measure we’re following, and the chances still ahead to change its course.";
+    var f = function (k, v, n, cls) { return '<div class="eg__f"><p class="eg__fk">' + k + '</p><p class="eg__fv' + (cls ? " " + cls : "") + '">' + v + '</p><p class="eg__fn">' + n + "</p></div>"; };
+    var planned = nx.filter(function (o) { return onPlan(m, o.i); }).length;
+    var figs = f("Touchpoints", String(e.past.length), e.past.length ? "since " + MONTH[D(past[past.length - 1][0]).getMonth()] + " " + D(past[past.length - 1][0]).getFullYear() : "none yet", e.past.length ? "" : "red") +
+      f("Last contact", past.length ? md(past[0][0]) : "None", past.length ? when(past[0][0]) : "no touchpoints yet", past.length ? "" : "red") +
+      (m.people.length ? f("Stakeholders reached", reached.length + " of " + m.people.length, m.people.length - reached.length ? (m.people.length - reached.length) + " not yet engaged" : "all engaged", reached.length < m.people.length ? "red" : "") : "") +
+      f("Opportunities ahead", String(nx.length), nx.length ? planned + " on our plan" : "none found yet");
+    // the timeline
+    var ends = e.next.map(function (x) { return x.d; }).concat(["2027-03-31"]).sort(function (a, b) { return D(a) - D(b); });
+    var t0 = D(E0), t1 = new Date(D(ends[ends.length - 1]).getTime() + 20 * 864e5);
+    var X = function (s) { var d = D(s); return d < t0 ? 0 : (d - t0) / (t1 - t0) * 100; };
+    var months = []; for (var d = new Date(t0); d <= t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(new Date(d));
+    var early = e.past.filter(function (x) { return D(x[0]) < t0; }).length;
+    // dots on dates close together drop to a second row, so none hides another
+    var all = e.past.map(function (x, i) { return { x: X(x[0]), h: '<button type="button" class="egt__d egt__d--past" data-tip="' + esc(yr(x[0]) + ": " + x[4]) + '" data-egp="' + i + '" aria-label="' + esc(yr(x[0]) + ", " + x[4]) + '"' }; })
+      .concat(e.next.map(function (x, i) { return days(x.d) < 0 ? null : { x: X(x.d), h: '<button type="button" class="egt__d egt__d--next' + (onPlan(m, i) ? " is-plan" : "") + (S.egSel === i ? " is-sel" : "") + '" data-tip="' + esc(md(x.d) + ": " + x.t) + '" data-egn="' + i + '" aria-label="' + esc(md(x.d) + ", " + x.t) + '"' }; }).filter(Boolean))
+      .sort(function (a, b) { return a.x - b.x; });
+    var lastX = [-99, -99];
+    var dots = all.map(function (o) {
+      var lane = o.x - lastX[0] < 2.2 && o.x - lastX[1] >= 2.2 ? 1 : 0; lastX[lane] = o.x;
+      return o.h + ' style="left:' + o.x.toFixed(2) + "%;top:" + (lane ? 58 : 42) + 'px"></button>';
+    }).join("");
+    var tl = '<div class="egt"><div class="egt__track">' + months.map(function (mm) { return '<span class="egt__m" style="left:' + X(mm.getFullYear() + "-" + (mm.getMonth() + 1) + "-1").toFixed(2) + '%">' + MON[mm.getMonth()] + (mm.getMonth() === 0 ? " " + mm.getFullYear() : "") + "</span>"; }).join("") +
+      '<span class="egt__line"></span><span class="egt__now" style="left:' + X("2026-12-09").toFixed(2) + '%"><b>Now</b></span>' + (early ? '<span class="egt__early">' + early + " earlier</span>" : "") + dots + "</div>" +
+      '<p class="egt__key"><span><i class="k-past"></i>What we did</span><span><i class="k-plan"></i>On our plan</span><span><i class="k-open"></i>Open opportunity</span></p></div>';
+    // our history
+    var shownPast = S.egAll ? past : past.slice(0, 4);
+    var hist = past.length ? '<ol class="egh">' + shownPast.map(function (x) {
+      var p = x[3] && personById[x[3]];
+      return '<li class="egh__i" data-eg="' + x[0] + x[4].length + '"><p class="egh__top"><span class="egh__d">' + yr(x[0]) + '</span><span class="pill">' + EK[x[1]] + '</span><span class="egh__team">' + x[2].map(function (id) { return av(teamById[id], true); }).join("") + "</span></p>" +
+        "<b>" + x[4] + "</b>" + (p ? '<p class="egh__w">With <button type="button" class="egh__p" data-person="' + p.id + '">' + shortName(p) + "</button></p>" : "") + (x[5] ? '<p class="egh__o">' + x[5] + "</p>" : "") + "</li>";
+    }).join("") + "</ol>" + (past.length > 4 ? '<p class="more"><button type="button" class="btn-q btn-q--sm" id="eg-all">' + (S.egAll ? "Show fewer" : "Show all " + past.length) + "</button></p>" : "")
+      : '<p class="eg__none">No one at Corvane has engaged on this measure yet.</p>';
+    // opportunities
+    var opp = nx.length ? '<ul class="ego" role="listbox" aria-label="Opportunities">' + nx.map(function (o) {
+      var x = o.x, sel = S.egSel === o.i, p = x.w && personById[x.w], pl = onPlan(m, o.i);
+      return '<li class="ego__i' + (sel ? " is-sel" : "") + '" role="option" tabindex="0" aria-selected="' + sel + '" data-egi="' + o.i + '"><span class="ego__r" aria-hidden="true"></span><div class="ego__b">' +
+        '<p class="ego__top"><span class="egh__d">' + md(x.d) + '</span><span class="pill">' + EK[x.k] + '</span><span class="pill ' + (pl ? "pill--green" : "pill--amber") + '">' + (pl ? "On our plan" : "Open") + "</span>" + effPill(m, x.eff) + "</p>" +
+        "<b>" + x.t + '</b><div class="ego__more"><div>' + (x.why ? '<p class="ego__why">' + x.why + "</p>" : "") +
+        '<p class="ego__who">' + x.team.map(function (id) { return av(teamById[id], true); }).join("") + "<span>" + x.team.map(function (id) { return teamById[id].name.replace(/^Dr\. /, "").split(" ")[0]; }).join(" and ") + (p ? ', with <button type="button" class="egh__p" data-person="' + p.id + '">' + shortName(p) + "</button>" : "") + "</span></p></div></div></div></li>";
+    }).join("") + "</ul>" : '<p class="eg__none">No opportunities found yet.</p>';
+    var selPl = S.egSel != null && onPlan(m, S.egSel);
+    host.innerHTML = '<div class="eg__head"><p class="eg__k">' + (m.level === "federal" ? "Federal" : where(m)) + '</p><h3 class="eg__t">' + m.title + '</h3></div><div class="eg__figs">' + figs + "</div>" + tl +
+      '<div class="eg__cols"><div class="eg__col"><h3 class="eg__h">Our History</h3>' + hist + '</div><div class="eg__col"><h3 class="eg__h">Opportunities Ahead</h3>' + opp +
+      (nx.length ? '<p class="eg__act"><button type="button" class="' + (selPl ? "btn-q" : "btn btn--primary") + '" id="eg-plan">' + (selPl ? "Take off the plan" : "Add to our plan") + "</button></p>" : "") + "</div></div>";
+  }
+  function pickOpp(i) {
+    if (S.egSel === i) return;
+    S.egSel = i;
+    $$("#eg .ego__i").forEach(function (li) { var on = +li.dataset.egi === i; li.classList.toggle("is-sel", on); li.setAttribute("aria-selected", on); });
+    $$("#eg .egt__d--next").forEach(function (d) { d.classList.toggle("is-sel", +d.dataset.egn === i); });
+    var b = $("#eg-plan"), pl = onPlan(cur(), i);
+    if (b) { b.className = pl ? "btn-q" : "btn btn--primary"; b.textContent = pl ? "Take off the plan" : "Add to our plan"; }
+  }
+  $("#eg").addEventListener("click", function (e) {
+    var li = e.target.closest(".ego__i"), dn = e.target.closest("[data-egn]"), dp = e.target.closest("[data-egp]"), who = e.target.closest("[data-person]");
+    if (who) { openPerson(who.dataset.person); return; }
+    if (li) { pickOpp(+li.dataset.egi); return; }
+    if (dn) { pickOpp(+dn.dataset.egn); var r = $('#eg .ego__i[data-egi="' + dn.dataset.egn + '"]'); if (r) r.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "nearest" }); return; }
+    if (dp) { var m = cur(), x = eng(m).past[+dp.dataset.egp], sorted = eng(m).past.slice().sort(function (a, b) { return D(b[0]) - D(a[0]); }), k = sorted.indexOf(x);
+      var go = function () { var it = $$("#eg .egh__i")[k]; if (!it) return; it.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "nearest" }); it.classList.remove("is-flash"); void it.offsetWidth; it.classList.add("is-flash"); };
+      if (k >= 4 && !S.egAll) { S.egAll = true; swap($("#eg"), drawEng); setTimeout(go, 420); } else go(); return; }
+    if (e.target.closest("#eg-all")) { S.egAll = !S.egAll; swap($("#eg"), drawEng); return; }
+    if (e.target.closest("#eg-plan") && S.egSel != null) {
+      var mm = cur(), key = mm.id + ":" + S.egSel; egPlan[key] = !onPlan(mm, S.egSel);
+      try { localStorage.setItem(EGKEY, JSON.stringify(egPlan)); } catch (er) {}
+      var keep = S.egSel; swap($("#eg"), function () { drawEng(); S.egSel = keep; });
+    }
+  });
+  $("#eg").addEventListener("keydown", function (e) {
+    var li = e.target.closest(".ego__i"); if (!li) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickOpp(+li.dataset.egi); }
+    if (e.key === "ArrowDown" && li.nextElementSibling) { e.preventDefault(); li.nextElementSibling.focus(); }
+    if (e.key === "ArrowUp" && li.previousElementSibling) { e.preventDefault(); li.previousElementSibling.focus(); }
+  });
+  $("#eg").addEventListener("mouseover", function (e) { var t = e.target.closest("[data-tip]"); if (t) showPop(t, "<span>" + t.dataset.tip + "</span>"); });
+  $("#eg").addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) hidePop(); });
+  // a stakeholder named anywhere (the map, a touchpoint) opens in Who Matters
+  function openPerson(id) {
+    S.ppSel = id;
+    if (!shownPeople().some(function (p) { return p.id === id; })) S.ppAll = true;
+    drawPeople();
+    $("#pp-panel").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "nearest" });
+  }
+
   // ---------- 5. people ----------
   var TYPES = [["all", "Everyone"], ["office", "Members’ offices"], ["agency", "Agencies"], ["industry", "Industry groups"], ["advocate", "Advocates"], ["local", "Local"]];
   var TYPE1 = { office: "Member’s office", agency: "Agency", industry: "Industry group", advocate: "Advocacy group", local: "Local" };
@@ -732,9 +1014,23 @@
       '<div class="pp__facts"><div><p class="lbl">Position</p><span class="pill ' + s[1] + '">' + s[0] + '</span></div><div><p class="lbl">Relationship</p>' + tieMeter(p.tie) + '</div><div><p class="lbl">Owner at Corvane</p><p class="pp__v' + (p.owner ? "" : " red") + '">' + (p.owner ? teamById[p.owner].name : "No one assigned") + '</p></div><div><p class="lbl">Last contact</p><p class="pp__v">' + (p.last ? md(p.last) + ", " + when(p.last) : "None yet") + "</p></div></div>" +
       (inc ? '<p class="pp__inc"><span class="pill pill--amber">Takes office ' + md(inc.start) + "</span></p>" : "") +
       (ties ? '<p class="lbl">Our ties</p><ul class="pp__ties">' + ties + "</ul>" : "") +
+      engWith(p) +
       '<p class="lbl">Background</p><p class="pp__p">' + p.history + '</p><p class="lbl">Our ask</p><p class="pp__p">' + p.ask + '</p><p class="lbl">Next step</p><p class="pp__p"><b>' + p.next + "</b></p>" +
       (ms.length ? '<p class="lbl">Related measures</p><p class="pp__ms">' + ms.map(function (m) { return '<button type="button" class="btn-q" data-m="' + m.id + '">' + m.short + "</button>"; }).join(" ") + "</p>" : "");
     if (fade) swap(host, function () { host.innerHTML = html; }); else host.innerHTML = html;
+  }
+
+  function engWith(p) { // every touchpoint with this stakeholder across measures, and what's planned next
+    var rows = [];
+    M.forEach(function (m) {
+      eng(m).past.forEach(function (x) { if (x[3] === p.id) rows.push({ d: x[0], t: x[4], m: m, k: EK[x[1]] }); });
+      eng(m).next.forEach(function (x, i) { if (x.w === p.id && days(x.d) >= 0) rows.push({ d: x.d, t: x.t, m: m, k: EK[x.k], up: true, pl: onPlan(m, i) }); });
+    });
+    if (!rows.length) return '<p class="lbl">Our engagement</p><p class="pp__p red">No touchpoints yet.</p>';
+    rows.sort(function (a, b) { return D(b.d) - D(a.d); });
+    return '<p class="lbl">Our engagement</p><ol class="ppe">' + rows.map(function (r) {
+      return '<li class="ppe__i' + (r.up ? " is-up" : "") + '"><span class="egh__d">' + yr(r.d) + '</span><span><b>' + r.t + "</b><small>" + r.k + ", " + r.m.short + (r.up ? (r.pl ? ", on our plan" : ", open") : "") + "</small></span></li>";
+    }).join("") + "</ol>";
   }
 
   // ---------- 6. on the record ----------

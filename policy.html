@@ -86,13 +86,16 @@
       </div>
       <div class="filters" id="filters" role="toolbar" aria-label="Filter measures"></div>
       <div class="land">
-        <div class="map h-card">
-          <div class="map__head">
-            <p class="map__k" id="map-k">Expected cost at risk by state</p>
+        <div class="map h-card" id="map">
+          <div class="map__v map__us" id="map-us">
+            <div class="map__head">
+              <p class="map__k" id="map-k">Expected cost at risk by state</p>
+            </div>
+            <div class="tiles" id="tiles" role="group" aria-label="Map of US states"></div>
+            <div class="map__legend" id="map-legend"></div>
+            <div class="map__fed" id="map-fed"></div>
           </div>
-          <div class="tiles" id="tiles" role="group" aria-label="Map of US states"></div>
-          <div class="map__legend" id="map-legend"></div>
-          <div class="map__fed" id="map-fed"></div>
+          <div class="map__v stm" id="map-st" hidden></div>
         </div>
         <div class="list h-card">
           <div class="list__head" aria-hidden="true">
@@ -144,9 +147,11 @@
     <!-- 5. People -->
     <section class="sec" id="people" aria-labelledby="pp-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="pp-title"><span aria-hidden="true">5</span>Relationships</h2>
-        <p class="sec__note" id="pp-note"></p>
+        <h2 class="sec__title" id="pp-title"><span aria-hidden="true">5</span>Engagement</h2>
+        <p class="sec__note" id="eg-note"></p>
       </div>
+      <div class="eg h-card" id="eg"></div>
+      <div class="pp__head"><h3 class="pp__title">Who Matters</h3><p class="pp__note" id="pp-note"></p></div>
       <div class="net h-card" id="net"></div>
       <div class="pp">
         <div class="pp__col"><ul class="pp__list" id="pp-list" role="listbox" aria-label="Stakeholders"></ul><p class="more"><button type="button" class="btn-q" id="pp-all"></button></p></div>
@@ -204,6 +209,7 @@
   <script src="assets/js/app.js"></script>
   <script src="assets/js/reveal.js"></script>
   <script src="assets/js/policy-data.js"></script>
+  <script src="assets/js/policy-map.js"></script>
   <script src="assets/js/policy.js"></script>
 </body>
 </html>

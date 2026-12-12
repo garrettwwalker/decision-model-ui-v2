@@ -477,6 +477,190 @@ window.POLICY = (function () {
   var CALROW = { preempt: "us", doj: "agency", biosafe: "us", bis: "agency", fda: "agency", casb271: "ca", traiga: "tx", sb6: "tx",
     txwater: "tx", maload: "ma", malabs: "ma", mlsc: "ma", ilgipa: "il", moratorium: "calder", wetlands: "calder", cambridge: "cam", abatement: "pell" };
 
+  // ---------- the state maps (policy-map.js holds the county outlines) ----------
+  // places on each state's map: `who` a stakeholder's office (person), `inv` an investment of ours (existing, or `plan`
+  // for one we might make), `site` where something public happened or will (a vote, hearing, or protest; `up` if ahead).
+  // `ll` is latitude and longitude; `m` the measures a place bears on; `people` the stakeholders met there.
+  // North Calder and Pell County are made up: North Calder sits in Worcester County, and Pell County is drawn on
+  // Callahan County's outline (GEO_NAME), with Baird as its seat.
+  var GEO_NAME = { "48059": "Pell" };
+  var PLACES = [
+    // Massachusetts
+    { id: "campus", st: "MA", kind: "inv", ll: [42.452, -72.024], name: "North Calder campus, phase 1", note: "Wet lab and a 38 MW compute hall under construction, opening in the third quarter of 2027.", m: ["moratorium", "wetlands", "maload"], fig: "$410M committed" },
+    { id: "phase2", st: "MA", kind: "inv", plan: true, ll: [42.462, -72.004], name: "North Calder campus, phase 2", note: "30 more MW and a substation in 2028. The moratorium would pause phase 2 for 18 months.", m: ["moratorium", "maload"], fig: "$260M planned" },
+    { id: "wetlab", st: "MA", kind: "inv", plan: true, ll: [42.444, -72.040], name: "North Calder wet lab expansion", note: "The $8M we asked the Life Sciences Center for would add a second autonomous wet lab.", m: ["mlsc"], fig: "$8M grant pending" },
+    { id: "kendall", st: "MA", kind: "inv", ll: [42.3629, -71.0865], name: "Kendall Square lab", note: "Our Cambridge lab, under a city biosafety permit since 2023.", m: ["cambridge", "malabs"], fig: "120 staff" },
+    { id: "townhall", st: "MA", kind: "site", ll: [42.458, -72.046], name: "North Calder Town Hall", note: "The Select Board put Article 4 on the warrant here on December 1, 3 to 2. The Planning Board votes on January 12, and the Special Town Meeting on January 26.", m: ["moratorium"], d: "2027-01-26", up: true, sub: "Vote", people: ["selectboard", "dubois"] },
+    { id: "gym", st: "MA", kind: "site", ll: [42.440, -72.058], name: "North Calder school gym", note: "About 310 people came to the November 18 Select Board meeting, moved here from Town Hall. Protesters outside carried signs reading “Water before watts.”", m: ["moratorium"], d: "2026-11-18", sub: "Protest" },
+    { id: "brook", st: "MA", kind: "site", ll: [42.470, -72.030], name: "Calder Brook crossing", note: "The wetlands appeal asks for wider buffers here. State inspectors walked the site on December 3.", m: ["wetlands"], d: "2026-12-03", sub: "Appeal" },
+    { id: "library", st: "MA", kind: "who", ll: [42.448, -72.066], name: "Save Calder Brook", note: "The residents’ group first met at the town library on September 30 with about 40 people. It runs the 1,240-signature petition.", person: "scb", m: ["moratorium", "wetlands"] },
+    { id: "statehouse", st: "MA", kind: "site", ll: [42.3588, -71.0638], name: "Massachusetts State House", note: "The large-load and lab oversight bills will be filed by January 16. The energy committee hearing is expected in the spring.", m: ["maload", "malabs", "mlsc"], d: "2027-01-16", up: true, sub: "Hearing", people: ["delgado", "liu", "healey"] },
+    { id: "cityhall", st: "MA", kind: "site", ll: [42.3671, -71.1050], name: "Cambridge City Hall", note: "Public hearing on the biosafety amendment on January 20.", m: ["cambridge"], d: "2027-01-20", up: true, sub: "Hearing", people: ["cambio"] },
+    { id: "okafor-o", st: "MA", kind: "who", ll: [42.2626, -71.8023], name: "Rep. Daniel Okafor, Worcester district office", note: "Rep. Okafor represents North Calder in Congress and has stayed neutral on the town fight.", person: "okafor", m: ["moratorium"] },
+    { id: "delgado-o", st: "MA", kind: "who", ll: [42.1015, -72.5898], name: "Sen. Rosa Delgado, Springfield district office", note: "Sen. Delgado chairs the energy committee and named North Calder in her November op-ed.", person: "delgado", m: ["maload"] },
+    { id: "liu-o", st: "MA", kind: "who", ll: [42.4430, -71.2290], name: "Rep. Grace Liu, Lexington district office", note: "The incoming technology committee chair; no one at Corvane has met her since she took office.", person: "liu", m: ["malabs"] },
+    { id: "cbc-o", st: "MA", kind: "who", ll: [42.3510, -71.0450], name: "Commonwealth Bioscience Council", note: "The industry group opposing the large-load bill as written. Marcus sits on its board.", person: "cbc", m: ["maload", "malabs", "mlsc"] },
+    // Texas
+    { id: "pellsite", st: "TX", kind: "inv", ll: [32.300, -99.300], name: "Pell County compute", note: "60 MW leased from our landlord, running since March.", m: ["sb6", "txwater"], fig: "60 MW leased" },
+    { id: "pellexp", st: "TX", kind: "inv", plan: true, ll: [32.270, -99.240], name: "Pell County expansion", note: "An option to grow the lease to 95 MW in 2027. The tax break and the water bill decide whether we take it.", m: ["abatement", "txwater", "sb6"], fig: "+35 MW option" },
+    { id: "austinlab", st: "TX", kind: "inv", plan: true, ll: [30.395, -97.720], name: "Austin lab pilot", note: "A small autonomous lab we would run under the state sandbox if we’re admitted.", m: ["traiga"], fig: "$6M planned" },
+    { id: "courthouse", st: "TX", kind: "site", ll: [32.394, -99.394], name: "Pell County courthouse", note: "The commissioners vote on our tax break on February 8. Judge Harlan backs it but worries about the water vote.", m: ["abatement", "txwater"], d: "2027-02-08", up: true, sub: "Vote", people: ["harlan"] },
+    { id: "aquifer", st: "TX", kind: "site", ll: [32.340, -99.460], name: "Pell County groundwater district", note: "Declared a Stage 2 drought on August 28. A resident group’s post on the falling aquifer was shared 900 times this week.", m: ["txwater"], d: "2026-12-07", sub: "Protest" },
+    { id: "txcap", st: "TX", kind: "site", ll: [30.2747, -97.7404], name: "Texas Capitol", note: "The session opens January 12. The water reporting bill’s committee hearing is expected in March.", m: ["txwater", "traiga"], d: "2027-03-15", up: true, sub: "Hearing", people: ["barrett"] },
+    { id: "puct-o", st: "TX", kind: "who", ll: [30.2785, -97.7368], name: "Texas utility commission", note: "Staff are writing the large-load grid rules; final rules are expected in March.", person: "puct", m: ["sb6"] },
+    { id: "dir-o", st: "TX", kind: "who", ll: [30.2700, -97.7440], name: "Texas sandbox program office", note: "Runs the state’s AI sandbox. Our application is due February 1.", person: "dir", m: ["traiga"] },
+    { id: "barrett-o", st: "TX", kind: "who", ll: [33.5779, -101.8552], name: "Rep. Cole Barrett, Lubbock district office", note: "The incoming House State Affairs chair campaigned on protecting groundwater from data centers.", person: "barrett", m: ["txwater"] },
+    // California
+    { id: "cacap", st: "CA", kind: "site", ll: [38.5767, -121.4934], name: "California State Capitol", note: "Nadia testified against the audit section here on July 8, and the bill died in Appropriations in August. Senate Health takes up the new version in April.", m: ["casb271", "sb53", "ab2013"], d: "2027-04-08", up: true, sub: "Hearing", people: ["vega", "rao"] },
+    { id: "vega-o", st: "CA", kind: "who", ll: [37.3382, -121.8863], name: "Sen. Marisol Vega, San Jose district office", note: "Author of the biodesign audits bill, reintroducing it in February.", person: "vega", m: ["casb271"] },
+    { id: "rao-o", st: "CA", kind: "who", ll: [36.7378, -119.7871], name: "Sen. Anita Rao, Fresno district office", note: "The incoming Appropriations chair, whose committee held the bill in August.", person: "rao", m: ["casb271"] },
+    { id: "sdlab", st: "CA", kind: "inv", plan: true, ll: [32.8998, -117.2015], name: "San Diego lab, site search", note: "A West Coast lab near our California customers. Yearly audits would add about $1.2M a year to running it.", m: ["casb271"], fig: "$40M planned" },
+    // New York
+    { id: "nycap", st: "NY", kind: "site", ll: [42.6526, -73.7573], name: "New York State Capitol", note: "The RAISE Act takes full effect on January 1.", m: ["raise"], d: "2027-01-01", up: true, sub: "Deadline" },
+    { id: "nyoffice", st: "NY", kind: "inv", ll: [40.7527, -73.9772], name: "Manhattan office", note: "Sales and partnerships, serving our New York pharma customers.", m: ["raise"], fig: "18 staff" },
+    // Illinois
+    { id: "ilcap", st: "IL", kind: "site", ll: [39.7983, -89.6544], name: "Illinois State Capitol", note: "SB 2210 goes to Senate Judiciary in March.", m: ["ilgipa"], d: "2027-03-20", up: true, sub: "Hearing" },
+    { id: "chipart", st: "IL", kind: "inv", ll: [41.8781, -87.6298], name: "Chicago health-system data", note: "Genomic data from two Chicago health systems tunes our models. The bill would require fresh consent from each patient.", m: ["ilgipa"], fig: "2 data partners" }
+  ];
+  // hotspots: counties where the fight is, shaded by how hot (1 to 3)
+  var HOT = [
+    { st: "MA", f: "25027", heat: 3, t: "North Calder", n: "The moratorium vote, the wetlands appeal, and meetings that have grown from 22 people to 310.", m: ["moratorium", "wetlands", "mlsc"] },
+    { st: "MA", f: "25025", heat: 2, t: "Beacon Hill", n: "The large-load and lab oversight bills, both filed by January 16.", m: ["maload", "malabs"] },
+    { st: "MA", f: "25017", heat: 1, t: "Cambridge", n: "The biosafety amendment’s hearing on January 20.", m: ["cambridge", "malabs"] },
+    { st: "MA", f: "25013", heat: 1, t: "Sen. Delgado’s district", n: "The large-load bill’s sponsor is from Springfield.", m: ["maload"] },
+    { st: "TX", f: "48059", heat: 3, t: "Pell County", n: "A falling aquifer, a Stage 2 drought, and the tax break vote on February 8.", m: ["abatement", "txwater", "sb6"] },
+    { st: "TX", f: "48453", heat: 2, t: "Austin", n: "The grid rules, the water bill, and the sandbox.", m: ["sb6", "txwater", "traiga"] },
+    { st: "TX", f: "48303", heat: 1, t: "Lubbock", n: "Rep. Barrett’s district, where groundwater is the issue.", m: ["txwater"] },
+    { st: "CA", f: "06067", heat: 2, t: "Sacramento", n: "The biodesign audits bill returns in February.", m: ["casb271", "sb53", "ab2013"] },
+    { st: "CA", f: "06085", heat: 1, t: "Santa Clara", n: "Sen. Vega’s district.", m: ["casb271"] },
+    { st: "NY", f: "36001", heat: 1, t: "Albany", n: "The RAISE Act takes full effect on January 1.", m: ["raise"] },
+    { st: "IL", f: "17167", heat: 1, t: "Springfield", n: "SB 2210 in Senate Judiciary in March.", m: ["ilgipa"] },
+    { st: "IL", f: "17031", heat: 1, t: "Chicago", n: "Our two data partners, and the city’s genetic privacy suits.", m: ["ilgipa"] }
+  ];
+
+  // ---------- engagement: what Corvane has done on each measure, and the chances still ahead ----------
+  // past: [date, kind, our people, stakeholder (or null), what we did, what came of it]
+  // next: { d, k: kind, w: stakeholder, t: what, why, team, plan: on our plan already, eff: what it could do to the odds (%) }
+  var ENG = {
+    preempt: {
+      past: [["2026-06-18", "comment", ["priya", "nadia"], "commerce", "Comments on the discussion draft", "Staff kept our definition of research use in the introduced bill."],
+        ["2026-09-22", "meeting", ["nadia"], "commerce", "First staff briefing after the bill was introduced", "Staff asked for examples of research that the deployer duties would catch."],
+        ["2026-10-20", "coalition", ["nadia"], "fsa", "Frontier Science Alliance position on preemption", "The alliance backs the bill with a carve-out for research."],
+        ["2026-11-19", "meeting", ["nadia", "priya"], "commerce", "Second staff briefing, with edits on how the bill defines a “deployer”", "Staff will take the edits into the markup draft."]],
+      next: [{ d: "2027-01-12", k: "meeting", w: "newrank", t: "Introductory meeting with Sen. Whitford’s office", why: "No one has met the incoming ranking member, and the bill needs 60 votes. Capitol Ridge Group has asked for the meeting.", team: ["nadia"], eff: 3 },
+        { d: "2027-02-08", k: "meeting", w: "commerce", t: "Markup preparation meeting with committee staff", why: "The last chance to fix the deployer definition before the March markup.", team: ["nadia", "priya"], plan: true, eff: 2 },
+        { d: "2027-02-23", k: "event", w: "fsa", t: "Hill day with the Frontier Science Alliance", why: "Twelve Senate offices in one day, with the alliance’s members.", team: ["nadia", "helen"], plan: true, eff: 1 },
+        { d: "2027-03-10", k: "comment", w: "commerce", t: "Statement for the record at the committee markup", why: "Puts research use on the record if the definition is challenged later.", team: ["priya"], eff: 1 }] },
+    doj: {
+      past: [["2026-10-30", "call", ["priya"], "commerce", "Asked committee staff how the task force picks its cases", "Staff pointed us to California’s training data law as a likely target."]],
+      next: [{ d: "2027-01-20", k: "letter", w: null, t: "Tell the task force what California’s training data law costs us", why: "Our numbers would strengthen a case against the law that covers us.", team: ["priya"], eff: 2 }] },
+    biosafe: {
+      past: [["2026-09-30", "call", ["helen"], "basp", "Call with the Bio-AI Safety Project on screening", "The group respects our screening but wants screening required by law."],
+        ["2026-10-22", "meeting", ["nadia"], "marquette", "Met Sen. Marquette’s legislative assistant", "Staff were open to giving credit to companies that already screen."],
+        ["2026-10-30", "meeting", ["nadia", "helen"], "help", "Health Committee minority staff, arranged by the Frontier Science Alliance", "Staff asked for our screening data."],
+        ["2026-11-05", "event", ["nadia"], null, "Attended the Health Committee roundtable on biosecurity", "The Bio-AI Safety Project testified; we didn’t speak."],
+        ["2026-11-17", "meeting", ["helen"], "basp", "Screening standards working group", "Tiered rules were discussed; no endorsement yet."],
+        ["2026-12-04", "letter", ["nadia", "helen"], "fsa", "Alliance letter proposing tiered rules, signed by 31 companies", "Sen. Marquette’s office acknowledged the letter."]],
+      next: [{ d: "2027-01-21", k: "meeting", w: "basp", t: "Screening working group", why: "An endorsement of tiered rules from the bill’s main outside backer would carry weight with the sponsor.", team: ["helen"], plan: true, eff: -4 },
+        { d: "2027-02-10", k: "visit", w: "marquette", t: "Host Sen. Marquette’s staff at Kendall Square to watch screening run", why: "The senator has cited AI-designed toxins twice; seeing every design screened answers that directly.", team: ["nadia", "helen"], eff: -3 },
+        { d: "2027-02-23", k: "event", w: "fsa", t: "Hill day with the Frontier Science Alliance", why: "Health Committee offices are on the alliance’s list.", team: ["nadia", "helen"], plan: true, eff: -1 },
+        { d: "2027-03-31", k: "letter", w: "help", t: "Send our screening data before the April 14 markup", why: "Staff asked for it in October; it’s the strongest case for tiers.", team: ["helen", "priya"], eff: -3 }] },
+    bis: {
+      past: [["2026-11-06", "call", ["priya"], "bisote", "Technical call on how customers use our design tools", "The office asked how capability could be measured."],
+        ["2026-11-20", "coalition", ["priya"], null, "Agreed with Meridian Therapeutics to co-sign our comments", "A pharma customer’s name on the comments shows what the rule would cost buyers."]],
+      next: [{ d: "2027-01-15", k: "comment", w: "bisote", t: "File comments asking for a control set by capability", why: "Comments close January 15. A capability line would leave most of our tools uncontrolled.", team: ["priya", "helen"], plan: true, eff: -6 },
+        { d: "2027-03-01", k: "meeting", w: "bisote", t: "Follow-up meeting after comments close", why: "The proposed rule is drafted between March and May.", team: ["priya"], eff: -2 }] },
+    fda: {
+      past: [["2026-03-12", "event", ["helen"], "fdaai", "Joined the FDA’s model credibility pilot", ""],
+        ["2026-06-10", "meeting", ["helen", "nadia"], "fdaai", "First quarterly pilot review", "The council liked our validation reports."],
+        ["2026-09-09", "meeting", ["helen", "nadia"], "fdaai", "Second quarterly pilot review", ""],
+        ["2026-11-24", "meeting", ["helen"], "fdaai", "Third quarterly pilot review", "The council asked us to present results in February."]],
+      next: [{ d: "2027-02-16", k: "meeting", w: "fdaai", t: "Present the pilot results to the AI council", why: "Results that hold up make final guidance in the first half of 2027 more likely.", team: ["helen"], plan: true, eff: 4 },
+        { d: "2027-04-15", k: "event", w: "fdaai", t: "Speak at the FDA’s public workshop on AI credibility", why: "A public case study from a pilot member.", team: ["helen"], eff: 1 }] },
+    sb53: {
+      past: [["2025-07-15", "letter", ["nadia"], null, "Comment letter on the incident reporting section", "Amended to cover only large frontier developers, so not Corvane directly."],
+        ["2026-04-20", "call", ["priya"], null, "Confirmed with both model providers how they report incidents involving our use", "Both will notify us within 24 hours."]],
+      next: [{ d: "2027-01-30", k: "comment", w: null, t: "Comment on the state’s incident reporting guidance", why: "Keeps reports about downstream users like us narrow.", team: ["priya"] }] },
+    ab2013: {
+      past: [["2024-08-10", "letter", ["nadia"], null, "Letter through the Frontier Science Alliance on fine-tuned models", "The final law still covers companies that substantially modify a model."],
+        ["2026-01-22", "event", ["priya"], null, "Posted our training data summaries", ""]],
+      next: [] },
+    casb271: {
+      past: [["2026-03-18", "letter", ["nadia"], null, "Opposition letter on the audit section", ""],
+        ["2026-07-08", "testimony", ["nadia"], "vega", "Testified against the audit section", "The bill was held in Appropriations on August 15."],
+        ["2026-08-12", "meeting", ["nadia"], "vega", "Met Sen. Vega’s staff", "Staff were open to accepting existing screening certifications."]],
+      next: [{ d: "2027-01-25", k: "meeting", w: "vega", t: "Meet Sen. Vega before the bill is filed in February", why: "The text is still open; certifications in place of audits would cut most of the cost.", team: ["nadia"], eff: -5 },
+        { d: "2027-02-05", k: "meeting", w: "rao", t: "Introduction to Sen. Rao", why: "Her committee killed the bill last year. The Commonwealth Bioscience Council’s California counterparts can introduce us.", team: ["nadia", "marcus"], eff: -4 },
+        { d: "2027-04-08", k: "testimony", w: "vega", t: "Testify at Senate Health", why: "A second hearing on the record, with a pharma customer beside us.", team: ["nadia", "helen"], eff: -2 }] },
+    traiga: {
+      past: [["2026-11-02", "call", ["nadia"], "dir", "Call with the sandbox office before we apply", "The office suggested a narrow first pilot."]],
+      next: [{ d: "2027-01-15", k: "visit", w: "dir", t: "Walk the sandbox office through the Austin lab pilot", why: "A pilot the office has seen is easier to admit.", team: ["sam", "nadia"], eff: 4 },
+        { d: "2027-02-01", k: "comment", w: "dir", t: "File our sandbox application", why: "The deadline.", team: ["nadia", "priya"], plan: true, eff: 10 }] },
+    sb6: {
+      past: [["2026-10-12", "comment", ["sam"], "puct", "Commented on the draft grid rules through our landlord", "The rules kept a curtailment duty above 75 MW."],
+        ["2026-11-30", "meeting", ["sam"], "harlan", "Briefed Judge Harlan on our power use", "Judge Harlan will raise curtailment with the commission."]],
+      next: [{ d: "2027-01-28", k: "meeting", w: "puct", t: "Meet commission staff on credit for off-peak computing", why: "Credit for work that can shift would shrink our curtailment duty.", team: ["sam"], eff: -3 },
+        { d: "2027-03-01", k: "event", w: "puct", t: "Public comment at the commission’s open meeting on final rules", why: "", team: ["sam"], eff: -1 }] },
+    txwater: {
+      past: [["2026-11-30", "meeting", ["sam"], "harlan", "Judge Harlan raised the water vote", "He asked for our cooling plan in writing."]],
+      next: [{ d: "2027-01-19", k: "meeting", w: "barrett", t: "Meet Rep. Barrett through Judge Harlan", why: "The incoming committee chair decides whether the bill gets a hearing. Closed-loop cooling is our answer to his water concerns.", team: ["sam", "nadia"], eff: -4 },
+        { d: "2027-01-26", k: "letter", w: "harlan", t: "Send Judge Harlan the closed-loop cooling plan", why: "He asked for it, and he’s our way to Rep. Barrett.", team: ["sam"], eff: -2 },
+        { d: "2027-03-15", k: "testimony", w: "barrett", t: "Testify at the committee hearing", why: "", team: ["sam", "nadia"], eff: -3 }] },
+    maload: {
+      past: [["2025-05-14", "testimony", ["nadia"], null, "Testified on Sen. Delgado’s first large-load bill", "That bill died when formal sessions ended in July 2026."],
+        ["2026-11-21", "meeting", ["marcus"], "healey", "Met Rep. Healey", "He supports our grant but hasn’t taken a side on the bill."],
+        ["2026-12-01", "meeting", ["nadia"], "delgado", "First meeting with Sen. Delgado, arranged by Harbor Street Strategies", "Sen. Delgado wouldn’t move on the 20 MW threshold."],
+        ["2026-12-04", "coalition", ["marcus", "nadia"], "cbc", "Commonwealth Bioscience Council board", "The council will oppose the bill as written."]],
+      next: [{ d: "2027-01-08", k: "meeting", w: "healey", t: "Breakfast with Rep. Healey", why: "A House member from the town most affected, asking for a 50 MW threshold.", team: ["marcus"], plan: true, eff: -2 },
+        { d: "2027-01-14", k: "coalition", w: "cbc", t: "Ask the council to lead coalition testimony", why: "Forty companies speaking together carry more than Corvane alone.", team: ["marcus", "nadia"], plan: true, eff: -4 },
+        { d: "2027-05-12", k: "testimony", w: "delgado", t: "Testify at the energy committee hearing", why: "", team: ["nadia", "sam"], eff: -3 }] },
+    malabs: {
+      past: [["2026-06-11", "event", ["helen"], null, "Attended the public health committee hearing on AI in labs", ""],
+        ["2026-11-25", "letter", ["helen"], null, "Sent comments on the sponsor’s draft text", "No reply yet."]],
+      next: [{ d: "2027-01-13", k: "meeting", w: "liu", t: "Introductory meeting with Rep. Liu", why: "The incoming chair is a former biotech patent lawyer and may write the bill with us. Helen met her in 2024.", team: ["helen", "nadia"], eff: -5 },
+        { d: "2027-01-14", k: "coalition", w: "cbc", t: "Raise the lab bill at the council’s board meeting", why: "", team: ["marcus"], plan: true, eff: -1 }] },
+    mlsc: {
+      past: [["2026-10-15", "letter", ["sam"], null, "Submitted our $8M application", ""],
+        ["2026-12-02", "visit", ["sam", "marcus"], null, "Hosted Life Sciences Center staff at North Calder", "Staff asked how the moratorium would affect the timeline."]],
+      next: [{ d: "2027-01-08", k: "meeting", w: "healey", t: "Ask Rep. Healey to back the grant", why: "He supported the application in October.", team: ["marcus"], plan: true, eff: 3 },
+        { d: "2027-02-20", k: "letter", w: null, t: "Send the center a plan for the wet lab if phase 2 pauses", why: "The center’s question in December; an answer before the March board vote.", team: ["sam"], eff: 5 }] },
+    raise: {
+      past: [["2025-05-20", "letter", ["nadia"], null, "Comment letter through the Frontier Science Alliance", "Signed with amendments that narrowed who counts as a large developer."]],
+      next: [{ d: "2027-01-20", k: "call", w: null, t: "Call with both model providers’ policy teams on incident reports", why: "Agree how incidents involving our use are reported before the first ones are due.", team: ["priya"] }] },
+    ilgipa: {
+      past: [],
+      next: [{ d: "2027-01-15", k: "meeting", w: null, t: "Meet the sponsor’s staff before Senate Judiciary", why: "No one at Corvane has engaged on this bill. A consent rule for data already collected would cost us most.", team: ["priya", "nadia"], eff: -4 },
+        { d: "2027-02-01", k: "coalition", w: null, t: "Line up our two Chicago health-system partners", why: "Hospitals speaking for research use carry weight in Springfield.", team: ["helen"], eff: -2 }] },
+    moratorium: {
+      past: [["2026-07-08", "event", ["sam"], "selectboard", "Presented the road plan to the Select Board", "22 people came, mostly with questions about truck traffic."],
+        ["2026-08-14", "visit", ["marcus", "sam"], "okafor", "Rep. Okafor toured the site and spoke at the groundbreaking", ""],
+        ["2026-10-05", "letter", ["sam"], "scb", "Second meeting request to Save Calder Brook", "Turned down, as the first was."],
+        ["2026-10-21", "testimony", ["sam"], null, "Spoke at the Planning Board’s substation hearing", "120 people came; the hearing ran past midnight."],
+        ["2026-11-18", "meeting", ["sam"], "selectboard", "Select Board meeting in the school gym", "About 310 people; residents called for a moratorium."],
+        ["2026-12-03", "call", ["marcus"], "okafor", "Call with Rep. Okafor", "He is staying neutral for now."]],
+      next: [{ d: "2026-12-15", k: "call", w: "okafor", t: "Call with Rep. Okafor’s district director", why: "A public word on jobs from the town’s congressman before January 26.", team: ["marcus"], plan: true, eff: -3 },
+        { d: "2026-12-16", k: "visit", w: "dubois", t: "Offer Paul Dubois a site walk with our water engineer", why: "His seat likely tips the Select Board against us; he hasn’t seen the water plan.", team: ["sam"], eff: -4 },
+        { d: "2027-01-12", k: "testimony", w: "selectboard", t: "Speak at the Planning Board’s vote", why: "The moratorium’s odds depend most on this recommendation.", team: ["sam"], eff: -6 },
+        { d: "2027-01-20", k: "event", w: "scb", t: "Community open house, offering an independent water study", why: "Save Calder Brook has turned down meetings, but helping choose who runs the study answers its main demand.", team: ["sam", "helen"], plan: true, eff: -5 },
+        { d: "2027-01-26", k: "event", w: "selectboard", t: "Special Town Meeting", why: "Article 4 needs two-thirds of voters present.", team: ["sam", "marcus"], eff: -2 }] },
+    wetlands: {
+      past: [["2026-09-10", "meeting", ["sam"], null, "Conservation commission permit hearing", "Permit issued."],
+        ["2026-12-03", "visit", ["sam"], null, "Walked state inspectors through the site", "Inspectors asked for our stormwater plan."]],
+      next: [{ d: "2027-01-20", k: "event", w: "scb", t: "Offer the water study at the open house", why: "The appeal rests on water; a study the group helps choose could settle it.", team: ["sam"], plan: true, eff: -3 },
+        { d: "2027-02-01", k: "letter", w: null, t: "Answer the appeal with our stormwater plan", why: "The inspectors’ request.", team: ["priya", "sam"], eff: -4 }] },
+    cambridge: {
+      past: [["2023-05-01", "letter", ["helen"], "cambio", "Biosafety permit for the Kendall Square lab", ""],
+        ["2026-09-15", "event", ["helen"], "cambio", "Attended the committee’s first discussion of AI-directed experiments", ""],
+        ["2026-11-10", "meeting", ["helen"], "cambio", "Met the committee chair on the draft", "The chair is open to approving families of protocols."]],
+      next: [{ d: "2027-01-06", k: "visit", w: "cambio", t: "Invite the committee to watch a run at Kendall Square", why: "Seeing a person sign off on each new protocol family shows the amendment can be lighter.", team: ["helen"], eff: -2 },
+        { d: "2027-01-20", k: "testimony", w: "cambio", t: "Speak at the public hearing", why: "", team: ["helen"], plan: true, eff: -4 }] },
+    abatement: {
+      past: [["2026-10-01", "letter", ["sam"], null, "Requested the tax break", ""],
+        ["2026-11-30", "meeting", ["sam"], "harlan", "Briefed Judge Harlan", "He backs the tax break but worries about the water vote."]],
+      next: [{ d: "2027-01-26", k: "letter", w: "harlan", t: "Send Judge Harlan the closed-loop cooling plan", why: "It answers his worry before the commissioners vote.", team: ["sam"], eff: 3 },
+        { d: "2027-02-08", k: "testimony", w: "harlan", t: "Speak at the commissioners’ vote", why: "", team: ["sam"], plan: true, eff: 2 }] }
+  };
+
   var ASKS = [
     { k: "MA", q: "What happens to our 2028 capacity if the North Calder moratorium passes?" },
     { k: "MA", q: "Which offices should we meet before the Planning Board vote on January 12?" },
@@ -493,5 +677,5 @@ window.POLICY = (function () {
   ];
 
   return { ASSETS: ASSETS, M: M, TEAM: TEAM, COLLAB: COLLAB, PEOPLE: PEOPLE, STATEMENTS: STATEMENTS, INCOMING: INCOMING, GROUND: GROUND,
-    TURNOUT: TURNOUT, PETITION: PETITION, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history };
+    TURNOUT: TURNOUT, PETITION: PETITION, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history, PLACES: PLACES, HOT: HOT, GEO_NAME: GEO_NAME, ENG: ENG };
 })();
