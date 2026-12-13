@@ -546,6 +546,114 @@ window.POLICY = (function () {
   // ---------- engagement: what Corvane has done on each measure, and the chances still ahead ----------
   // past: [date, kind, our people, stakeholder (or null), what we did, what came of it]
   // next: { d, k: kind, w: stakeholder, t: what, why, team, plan: on our plan already, eff: what it could do to the odds (%) }
+
+  // the next vote on each measure that faces one: the body, its seats, the votes needed to pass, which way we want it to
+  // go, and every seat sorted by where it stands relative to us, [with us, leaning our way, swing, leaning against us,
+  // against us]. The named members sit in those groups (b); swing members carry what they care about, what would move
+  // them, and the chance (w) they vote our way. Issues count how many of the swing votes name each concern.
+  var VOTES = {
+    preempt: { body: "Senate floor vote", d: "2027-06-15", seats: 100, need: 60, side: "yes", n: [44, 8, 9, 6, 33], unit: "senators",
+      issues: [["Keeping state consumer protections", 6], ["Children’s online safety", 5], ["Costs for small businesses", 4], ["Data centers back home", 3]],
+      people: [
+        { n: "Sen. Ray Castell", who: "R, Indiana", b: 0, role: "Commerce Committee chair", why: "Wrote the bill and wants a markup by spring.", pid: "commerce", owner: "nadia" },
+        { n: "Sen. Laura Pike", who: "R, Utah", b: 0, role: "Cosponsor", why: "Argues one federal rulebook keeps American labs ahead of China." },
+        { n: "Sen. Owen Becker", who: "D, Washington", b: 1, role: "Commerce Committee", why: "Leans yes if the bill keeps state privacy laws.", owner: "marcus" },
+        { n: "Sen. James Whitford", who: "D, Colorado", b: 2, role: "Incoming ranking member, Commerce", w: 0.45, cares: ["Colorado’s own AI law", "State consumer protections"], moves: "A carve-out that keeps state rules on deepfakes and children’s safety.", pid: "newrank" },
+        { n: "Sen. Peter Haldane", who: "R, Missouri", b: 2, role: "Judiciary Committee", w: 0.55, cares: ["Children’s online safety", "States’ rights"], moves: "Letting state attorneys general keep enforcing children’s safety rules.", owner: "nadia" },
+        { n: "Sen. Maria Ochs", who: "D, Nevada", b: 2, role: "Small Business Committee", w: 0.5, cares: ["Costs for small businesses", "Data centers in Nevada"], moves: "Evidence that one standard cuts compliance costs for small firms." },
+        { n: "Sen. Ruth Calloway", who: "D, Virginia", b: 2, role: "Energy Committee", w: 0.4, cares: ["Data centers in Virginia", "Grid and water"], moves: "Grid and water commitments from the companies the bill covers." },
+        { n: "Sen. Ellen Marquette", who: "D, Washington", b: 4, role: "Lead sponsor of the biodesign screening bill", why: "Says the bill would void state biosecurity rules before any federal ones exist.", pid: "marquette", owner: "nadia" }
+      ] },
+    biosafe: { body: "Senate Health Committee markup", d: "2027-04-14", seats: 23, need: 12, side: "no", n: [4, 3, 5, 4, 7], unit: "members",
+      issues: [["Biosecurity", 4], ["University and medical research", 3], ["Farm biotech", 2], ["Tools sold abroad", 2]],
+      people: [
+        { n: "Sen. Tom Ridley", who: "R, North Carolina", b: 0, role: "Committee member", why: "Backs the tiered rules in the Frontier Science Alliance letter; Research Triangle labs are in his state.", owner: "helen" },
+        { n: "Sen. Alicia Moreno", who: "D, California", b: 0, role: "Committee member", why: "Worries that screening every design would push research abroad.", owner: "nadia" },
+        { n: "Sen. Grant Hollis", who: "R, Kansas", b: 2, role: "Committee member", w: 0.45, cares: ["Biosecurity", "Farm biotech"], moves: "A clear exemption for agricultural and academic research." },
+        { n: "Sen. Naomi Feld", who: "D, Minnesota", b: 2, role: "Committee member", w: 0.4, cares: ["University and medical research"], moves: "Screening fast enough that it doesn’t slow drug discovery.", owner: "helen" },
+        { n: "Sen. Victor Lane", who: "R, Kentucky", b: 2, role: "Committee member", w: 0.35, cares: ["Biosecurity", "Tools sold abroad"], moves: "Tiered rules that still cover tools sold to foreign buyers." },
+        { n: "Sen. Ellen Marquette", who: "D, Washington", b: 4, role: "Lead sponsor", why: "Wants every design screened, whatever the tool.", pid: "marquette", owner: "nadia" }
+      ] },
+    casb271: { body: "California Senate Health Committee", d: "2027-04-08", seats: 11, need: 6, side: "no", n: [2, 1, 3, 2, 3], unit: "members",
+      issues: [["Costs for small labs", 2], ["Federal rules coming", 2], ["Biosafety", 1], ["Farm biotech", 1]],
+      people: [
+        { n: "Sen. Kevin Tran", who: "R, Orange County", b: 0, role: "Vice chair", why: "Says audits should wait for the federal rules." },
+        { n: "Sen. Diane Aguilar", who: "D, San Diego", b: 0, role: "Committee member", why: "Her district’s biotechs want audits limited to the largest models.", owner: "priya" },
+        { n: "Sen. Paul Mendez", who: "D, Fresno", b: 2, role: "Committee member", w: 0.5, cares: ["Farm biotech", "Costs for small labs"], moves: "Exempting labs with fewer than 50 people." },
+        { n: "Sen. Lena Hart", who: "D, Berkeley", b: 2, role: "Committee member", w: 0.35, cares: ["Biosafety"], moves: "Audits by universities rather than a new state office.", owner: "helen" },
+        { n: "Sen. Omar Said", who: "D, San Jose", b: 2, role: "Committee member", w: 0.55, cares: ["Federal rules coming", "Costs for small labs"], moves: "A clause that ends the audits if a federal law passes." },
+        { n: "Sen. Marisol Vega", who: "D, Los Angeles", b: 4, role: "Author", why: "Revived the bill after it died in Appropriations in August.", pid: "vega", owner: "nadia" }
+      ] },
+    txwater: { body: "Texas House floor vote", d: "2027-04-25", seats: 150, need: 76, side: "no", n: [38, 22, 24, 30, 36], unit: "representatives",
+      issues: [["Groundwater and drought", 14], ["Rural jobs", 11], ["Property taxes", 7], ["Transparency", 5]],
+      people: [
+        { n: "Rep. Dale Pruitt", who: "R, Midland", b: 0, role: "Energy Resources Committee", why: "Says the bill would chase data centers to other states." },
+        { n: "Rep. Ana Ybarra", who: "D, Laredo", b: 0, role: "Economic Development Committee", why: "Wants the jobs that expansions like Pell County bring.", owner: "sam" },
+        { n: "Rep. Hank Sorensen", who: "R, San Angelo", b: 2, role: "Natural Resources Committee", w: 0.5, cares: ["Groundwater and drought", "Rural jobs"], moves: "Exempting closed-loop cooling, which uses little water.", owner: "sam" },
+        { n: "Rep. Carla Muñoz", who: "D, El Paso", b: 2, role: "Natural Resources Committee", w: 0.45, cares: ["Groundwater and drought", "Transparency"], moves: "Publishing our water use without being made to." },
+        { n: "Rep. Wes Duffy", who: "R, Abilene", b: 2, role: "Ways and Means Committee", w: 0.55, cares: ["Rural jobs", "Property taxes"], moves: "Pell County’s commissioners vouching for the expansion." },
+        { n: "Rep. June Whitaker", who: "R, Hill Country", b: 4, role: "Author", why: "Her district draws on the aquifer the new data centers would tap." },
+        { n: "Rep. Cole Barrett", who: "R, Tyler", b: 3, role: "Incoming chair, State Affairs", why: "Leans toward the bill but would exempt closed-loop cooling.", pid: "barrett" }
+      ] },
+    maload: { body: "Joint Committee on Telecommunications, Utilities and Energy", d: "2027-06-30", seats: 17, need: 9, side: "no", n: [3, 3, 4, 3, 4], unit: "members",
+      issues: [["Grid reliability and rates", 3], ["North Calder voters", 2], ["Climate", 2], ["Local jobs", 2]],
+      people: [
+        { n: "Rep. Brian Costa", who: "D, Worcester", b: 0, role: "Committee member", why: "Wants the campus’s construction jobs for his district.", owner: "marcus" },
+        { n: "Sen. Helen Marsh", who: "R, Cape Cod", b: 0, role: "Committee member", why: "Says the bill would stall clean energy projects too." },
+        { n: "Rep. Tom Healey", who: "D, North Calder", b: 2, role: "Represents North Calder", w: 0.5, cares: ["North Calder voters", "Local jobs"], moves: "A public answer on the campus water plan before January 26.", pid: "healey", owner: "marcus" },
+        { n: "Sen. Joan Pereira", who: "D, Lowell", b: 2, role: "Committee member", w: 0.45, cares: ["Grid reliability and rates"], moves: "Data showing how the campus’s load fits the regional grid.", owner: "sam" },
+        { n: "Rep. Sam Whitley", who: "D, Amherst", b: 2, role: "Committee member", w: 0.35, cares: ["Climate", "Grid reliability and rates"], moves: "A commitment to buy new clean power for the campus." },
+        { n: "Sen. Rosa Delgado", who: "D, Springfield", b: 4, role: "Lead sponsor and Senate chair", why: "Wants a 20 MW threshold and a local vote on every large load.", pid: "delgado", owner: "nadia" }
+      ] },
+    malabs: { body: "Joint Committee on Public Health", d: "2027-07-15", seats: 17, need: 9, side: "no", n: [5, 3, 4, 2, 3], unit: "members",
+      issues: [["Patient safety", 2], ["Biotech jobs", 2], ["Costs for small labs", 2], ["AI oversight", 1]],
+      people: [
+        { n: "Sen. Robert Kaye", who: "D, Cambridge", b: 0, role: "Senate chair", why: "Wants Kendall Square labs kept out of a second layer of oversight.", owner: "helen" },
+        { n: "Rep. Maura Doyle", who: "D, Boston", b: 0, role: "Committee member", why: "Says the biosafety committees that exist already do the job." },
+        { n: "Rep. Grace Liu", who: "D, Newton", b: 2, role: "Incoming House chair, technology committee", w: 0.5, cares: ["AI oversight", "Biotech jobs"], moves: "Writing the bill with industry, which she has asked us to do.", pid: "liu" },
+        { n: "Sen. Ed Novak", who: "D, Framingham", b: 2, role: "Committee member", w: 0.45, cares: ["Patient safety"], moves: "Seeing how our lab logs every autonomous run.", owner: "helen" },
+        { n: "Rep. Priscilla Grant", who: "R, Plymouth", b: 2, role: "Committee member", w: 0.4, cares: ["Costs for small labs", "Biotech jobs"], moves: "Cost estimates for labs with fewer than 50 people." },
+        { n: "Rep. Leo Fitzgerald", who: "D, Somerville", b: 4, role: "Author", why: "Cites the Cambridge biosafety debate as proof that cities can’t do this alone." }
+      ] },
+    ilgipa: { body: "Illinois Senate Judiciary Committee", d: "2027-03-20", seats: 13, need: 7, side: "no", n: [3, 2, 3, 2, 3], unit: "members",
+      issues: [["Genetic privacy", 2], ["Lawsuits", 2], ["Hospital research", 1]],
+      people: [
+        { n: "Sen. Mark Ellison", who: "R, Naperville", b: 0, role: "Minority spokesperson", why: "Says the amendment would stall genomics research in Illinois." },
+        { n: "Sen. Teresa Quinn", who: "D, Champaign", b: 0, role: "Committee member", why: "Her district’s university labs use de-identified genetic data.", owner: "helen" },
+        { n: "Sen. Andre Wallace", who: "D, Chicago", b: 2, role: "Committee member", w: 0.45, cares: ["Genetic privacy"], moves: "Consent rules that match the federal rule for research." },
+        { n: "Sen. Kim Larsen", who: "D, Evanston", b: 2, role: "Committee member", w: 0.4, cares: ["Genetic privacy", "Hospital research"], moves: "Letting hospitals share de-identified data under contract." },
+        { n: "Sen. Doug Pratt", who: "R, Peoria", b: 2, role: "Committee member", w: 0.55, cares: ["Lawsuits"], moves: "Dropping the private right to sue." },
+        { n: "Sen. Lydia Moss", who: "D, Chicago", b: 4, role: "Sponsor", why: "Points to the state’s genetic privacy lawsuits as the reason for the bill." }
+      ] },
+    moratorium: { body: "Planning Board recommendation", d: "2027-01-12", seats: 5, need: 3, side: "no", n: [1, 1, 1, 1, 1], unit: "members",
+      issues: [["Calder Brook", 1], ["Traffic", 1]],
+      people: [
+        { n: "Anne Kessler", who: "Chair", b: 0, role: "Planning Board chair", why: "Says the zoning bylaw already covers the campus.", owner: "sam" },
+        { n: "Raj Patel", who: "Member", b: 1, role: "Civil engineer", why: "Open to our independent water study.", owner: "sam" },
+        { n: "Maureen Doherty", who: "Member", b: 2, role: "Lives on the Calder Brook side of town", w: 0.45, cares: ["Calder Brook", "Traffic"], moves: "An independent water study, finished before the vote." },
+        { n: "Jim Bowen", who: "Member", b: 3, role: "Lives near the site", why: "Worries about construction traffic on Route 9." },
+        { n: "Carol Finch", who: "Member", b: 4, role: "Signed the residents’ petition", why: "Wants the campus paused until the wetlands appeal is settled." }
+      ] },
+    abatement: { body: "Pell County Commissioners Court", d: "2027-02-08", seats: 5, need: 3, side: "yes", n: [2, 0, 2, 0, 1], unit: "members",
+      issues: [["Water", 1], ["School funding", 1], ["Local hiring", 1]],
+      people: [
+        { n: "Judge Wade Harlan", who: "County judge", b: 0, role: "Presides over the court", why: "Backs the tax break; worries about the water vote.", pid: "harlan", owner: "sam" },
+        { n: "Ray Tolliver", who: "Precinct 1", b: 0, role: "Commissioner", why: "The expansion sits in his precinct.", owner: "sam" },
+        { n: "Linda Ochoa", who: "Precinct 2", b: 2, role: "Commissioner", w: 0.55, cares: ["Water", "School funding"], moves: "The closed-loop cooling plan, in writing." },
+        { n: "Earl Simms", who: "Precinct 3", b: 2, role: "Commissioner", w: 0.5, cares: ["Local hiring"], moves: "A pledge to hire from the county." },
+        { n: "Dot Reeves", who: "Precinct 4", b: 4, role: "Commissioner", why: "Says tax breaks shift costs onto ranchers." }
+      ] },
+    cambridge: { body: "Cambridge City Council", d: "2027-03-08", seats: 9, need: 5, side: "no", n: [2, 2, 2, 2, 1], unit: "councillors",
+      issues: [["Lab safety", 2], ["Neighborhood trust", 1], ["Transparency", 1]],
+      people: [
+        { n: "Councillor Ben Adeyemi", who: "Council member", b: 0, role: "Chairs the health committee", why: "Says the Biosafety Committee already reviews our protocols.", owner: "helen" },
+        { n: "Councillor Sara Lindqvist", who: "Council member", b: 0, role: "Represents Kendall Square", why: "Wants the labs to stay in Cambridge." },
+        { n: "Councillor Mark Ferreira", who: "Council member", b: 2, role: "Council member", w: 0.5, cares: ["Lab safety", "Neighborhood trust"], moves: "Approving families of protocols rather than each run, as the committee suggests.", owner: "helen" },
+        { n: "Councillor Yuki Tanaka", who: "Council member", b: 2, role: "Council member", w: 0.45, cares: ["Lab safety", "Transparency"], moves: "Public reports on our autonomous runs." },
+        { n: "Vice Mayor Ellen Brandt", who: "Vice mayor", b: 4, role: "Vice mayor", why: "Pushed the amendment after a neighborhood meeting in October." }
+      ] }
+  };
+
   var ENG = {
     preempt: {
       past: [["2026-06-18", "comment", ["priya", "nadia"], "commerce", "Comments on the discussion draft", "Staff kept our definition of research use in the introduced bill."],
@@ -682,5 +790,5 @@ window.POLICY = (function () {
   ];
 
   return { ASSETS: ASSETS, M: M, TEAM: TEAM, COLLAB: COLLAB, PEOPLE: PEOPLE, STATEMENTS: STATEMENTS, INCOMING: INCOMING, GROUND: GROUND,
-    TURNOUT: TURNOUT, PETITION: PETITION, PETITION_PROJ: PETITION_PROJ, PETITION_GOAL: PETITION_GOAL, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history, PLACES: PLACES, HOT: HOT, GEO_NAME: GEO_NAME, ENG: ENG };
+    TURNOUT: TURNOUT, PETITION: PETITION, PETITION_PROJ: PETITION_PROJ, PETITION_GOAL: PETITION_GOAL, CAL: CAL, CALROW: CALROW, ASKS: ASKS, history: history, PLACES: PLACES, HOT: HOT, GEO_NAME: GEO_NAME, ENG: ENG, VOTES: VOTES };
 })();
