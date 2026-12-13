@@ -514,6 +514,8 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   apart with a thin line back to the true spot. Layer chips toggle each kind, and hovering one previews it (its pins swell, the rest fade; `data-pv` on `#stm-box`); selecting a pin or hot county opens it under the
   map with its stakeholders (which open in Who Matters) and measures. Pins not tied to the selected measure fade. North Calder
   sits in Worcester County; Pell County is drawn on Callahan County's outline (`GEO_NAME`).
+  A Federal block above the state tiles and a Who Matters section with a half-circle vote card for each measure's next
+  vote were tried on 2026-12-12 and undone at the user's request (in git history, d903d06).
   Engagement (2026-12-12, replacing Relationships at the user's request; row dividers there and in the lists are straight inset hairlines, `::before`, since a box-shadow on rounded rows curled at the ends): one card for the selected measure (`ENG` in
   policy-data.js) with touchpoints, last contact, stakeholders reached, and opportunities ahead; a timeline from June (older
   touchpoints counted at its left edge) with today marked, what we did in ink, opportunities red (filled when on our plan,
