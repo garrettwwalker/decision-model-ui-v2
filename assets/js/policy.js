@@ -206,16 +206,8 @@
     $("#map-legend").innerHTML = lg + '<span><i class="none"></i>None tracked</span>';
     var fed = M.filter(function (m) { return m.level === "federal"; });
     var fr = fed.reduce(function (s, m) { return s + Math.max(0, exp(m)); }, 0);
-    // federal measures get their own block above the states: the level as a whole (which filters the list), then each
-    // measure on the same ramp as the tiles, largest first, which opens it
-    fed.sort(function (a, b) { return Math.abs(exp(b)) - Math.abs(exp(a)); });
-    $("#map-fed").innerHTML = '<div class="fed__head"><button type="button" class="fedbtn' + (S.level === "federal" ? " is-sel" : "") + '" aria-pressed="' + (S.level === "federal") + '"><b>Federal</b><span>' + fed.length + " measures, " + money(fr) + " expected cost</span></button></div>" +
-      '<ul class="fed__list">' + fed.map(function (m) {
-        var e = exp(m), col = e > 0 ? RAMP[bin(e, COST_BINS)] : "#e9f3ec";
-        return '<li><button type="button" class="fedm' + (S.sel === m.id ? " is-sel" : "") + '" data-fm="' + m.id + '"><i style="background:' + col + '"></i><span>' + m.short + '</span><b class="' + (e < 0 ? "is-up" : "") + '">' + (e < 0 ? "+" : "") + money(e) + "</b></button></li>";
-      }).join("") + "</ul>";
+    $("#map-fed").innerHTML = '<button type="button" class="fedbtn' + (S.level === "federal" ? " is-sel" : "") + '"><b>Federal</b><span>' + fed.length + " measures, " + money(fr) + " expected cost</span></button>";
     $("#map-fed .fedbtn").onclick = function () { S.level = S.level === "federal" ? "all" : "federal"; S.state = null; drawFilters(); drawLand(); pickTop(); };
-    $("#map-fed .fed__list").onclick = function (e) { var b = e.target.closest("[data-fm]"); if (b) select(b.dataset.fm, false); };
     syncState();
   }
 
@@ -680,7 +672,7 @@
     S._anim = anim;
     if (!anim) { drawMatrix(); drawCal(); }
     drawGroundScope(anim);
-    go($("#votes"), drawVotes); go($("#eg"), drawEng); go($("#net"), drawNet); go($("#people .pp"), drawPeople); go($("#rec"), drawRecord); go($("#inc"), drawIncoming); go($("#asks"), drawAsks);
+    go($("#eg"), drawEng); go($("#net"), drawNet); go($("#people .pp"), drawPeople); go($("#rec"), drawRecord); go($("#inc"), drawIncoming); go($("#asks"), drawAsks);
     renumber();
   }
   // the selected measure's highlight moves on the elements already drawn, so it eases across rather than snapping
@@ -692,7 +684,7 @@
         if (extra) el.classList.toggle("is-dim", !on);
       });
     };
-    tog("#rows .row", "data-id"); tog("#rank .rank__row, #rank-up .rank__row", "data-m"); tog("#mx [data-col]", "data-col"); tog("#cal .cal__dot", "data-m", true); tog("#map-fed .fedm", "data-fm");
+    tog("#rows .row", "data-id"); tog("#rank .rank__row, #rank-up .rank__row", "data-m"); tog("#mx [data-col]", "data-col"); tog("#cal .cal__dot", "data-m", true);
   }
   // the strip under the top bar: the measure the page follows, and its figures
   function drawCtx() {
@@ -898,7 +890,7 @@
   }
 
 
-  // ---------- 6. engagement: our record on the selected measure, and the chances ahead ----------
+  // ---------- 5. engagement: our record on the selected measure, and the chances ahead ----------
   // A timeline from June (earlier touchpoints gather at its left edge) to the last opportunity, with today marked; our
   // history beside the opportunities, each selectable. Adding an opportunity to the plan (one button at the list's foot)
   // is kept in localStorage.
@@ -1003,109 +995,6 @@
     if (!shownPeople().some(function (p) { return p.id === id; })) S.ppAll = true;
     drawPeople();
     $("#pp-panel").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "nearest" });
-  }
-
-
-  // ---------- 5. who matters: the next vote, seat by seat ----------
-  // A half-circle of the body's seats, sorted from our firmest allies on the left to the members most against us on the
-  // right, with a line where the side that passes it reaches the votes it needs; then what the swing votes care about, and
-  // the named members in three columns. Hovering a member lights their seat, and a seat names its member.
-  var VOTES = P.VOTES || {};
-  var VB = ["With us", "Leaning our way", "Swing", "Leaning against us", "Against us"];
-  function hemi(N) {
-    var rows = N <= 7 ? 1 : N <= 17 ? 2 : N <= 30 ? 3 : N <= 80 ? 4 : N <= 120 ? 6 : 7;
-    var Ro = 180, Ri = rows === 1 ? 120 : 78, rad = [], i, k;
-    for (k = 0; k < rows; k++) rad.push(rows === 1 ? Ri : Ri + (Ro - Ri) * k / (rows - 1));
-    var tot = rad.reduce(function (a, b) { return a + b; }, 0), per = rad.map(function (r) { return Math.max(1, Math.round(N * r / tot)); });
-    per[rows - 1] += N - per.reduce(function (a, b) { return a + b; }, 0);
-    var seats = [];
-    rad.forEach(function (r, k) {
-      for (i = 0; i < per[k]; i++) {
-        var th = per[k] === 1 ? Math.PI / 2 : Math.PI * (1 - i / (per[k] - 1));
-        seats.push({ th: th, r: r, x: 200 + r * Math.cos(th), y: 196 - r * Math.sin(th) });
-      }
-    });
-    seats.sort(function (a, b) { return b.th - a.th || a.r - b.r; });
-    var gap = rows === 1 ? Math.PI * Ri / Math.max(N - 1, 1) : Math.min((Ro - Ri) / (rows - 1), Math.PI * Ro / per[rows - 1]);
-    return { seats: seats, dot: Math.min(gap * 0.4, 13), Ri: Ri, Ro: Ro };
-  }
-  function drawVotes() {
-    var m = cur(), v = VOTES[m.id], host = $("#votes");
-    host.hidden = !v; if (!v) { host.innerHTML = ""; return; }
-    var H = hemi(v.seats), b = 0, cum = v.n.map(function (x) { return (b += x) - x; });
-    H.seats.forEach(function (st, i) { for (var g = 4; g >= 0; g--) if (i >= cum[g]) { st.g = g; break; } });
-    // named members sit spread through their group's seats
-    v.people.forEach(function (p, j) {
-      var grp = H.seats.filter(function (st) { return st.g === p.b; }), mine = v.people.filter(function (q) { return q.b === p.b; }), k = mine.indexOf(p);
-      var st = grp[Math.min(grp.length - 1, Math.floor((k + 0.5) * grp.length / mine.length))]; if (st) st.p = j;
-    });
-    var yes = v.side === "yes" ? v.n[0] + v.n[1] : v.n[3] + v.n[4], sw = v.n[2], short = v.need - yes;
-    var cut = v.side === "yes" ? v.need : v.seats - v.need; // the seat index where the passing side reaches the votes it needs
-    var a0 = H.seats[cut - 1], a1 = H.seats[cut], th = a0 && a1 ? (a0.th + a1.th) / 2 : Math.PI / 2;
-    var lx = function (r) { return (200 + r * Math.cos(th)).toFixed(1); }, ly = function (r) { return (196 - r * Math.sin(th)).toFixed(1); };
-    var lab = v.need + (v.side === "yes" ? " needed" : " to pass"), anc = th > Math.PI / 2 + 0.2 ? "end" : th < Math.PI / 2 - 0.2 ? "start" : "middle";
-    var svg = '<svg class="hemi" viewBox="0 0 400 214" role="img" aria-label="' + v.seats + " seats: " + VB.map(function (t, g) { return v.n[g] + " " + t.toLowerCase(); }).join(", ") + '">' +
-      '<line class="hemi__cut" x1="' + lx(H.Ri - 24) + '" y1="' + ly(H.Ri - 24) + '" x2="' + lx(H.Ro + 14) + '" y2="' + ly(H.Ro + 14) + '"/>' +
-      '<text class="hemi__cutt" x="' + lx(H.Ro + 20) + '" y="' + ly(H.Ro + 20) + '" text-anchor="' + anc + '">' + lab + "</text>" +
-      H.seats.map(function (st, i) {
-        return '<circle class="seat seat--' + st.g + (st.p != null ? " seat--named" : "") + '" style="--i:' + i + '" cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="' + H.dot.toFixed(1) + '"' + (st.p != null ? ' data-p="' + st.p + '"' : "") + ' data-g="' + st.g + '"/>';
-      }).join("") +
-      '<text class="hemi__n" x="200" y="186" text-anchor="middle">' + v.seats + "</text><text class=\"hemi__u\" x=\"200\" y=\"204\" text-anchor=\"middle\">" + v.unit + "</text></svg>";
-    var swn = function (k) { return k >= sw ? (sw === 1 ? "the one swing vote" : "all " + sw + " swing votes") : k + " of the " + sw + " swing votes"; };
-    var lead = v.side === "yes"
-      ? (short > 0 ? "We need " + v.need + " of " + v.seats + " votes. " + yes + " are with us or leaning our way, so we need " + swn(short) + "."
-        : yes + " " + v.unit + " are with us or leaning our way, more than the " + v.need + " we need. The work is keeping them.")
-      : (short > 0 ? "It needs " + v.need + " of " + v.seats + " votes to pass, and " + yes + " lean toward it. Its backers need " + swn(short) + ", so it fails if we win over " +
-          (short >= sw ? (sw === 1 ? "that vote" : "any one of them") : (sw - short + 1) + " of them") + "."
-        : yes + " " + v.unit + " already lean toward it, more than the " + v.need + " it needs. Stopping it means turning " + (yes - v.need + 1) + " of them.");
-    var st = m.chain.filter(function (c) { return c.d === v.d; })[0], p = st && st.p != null ? st.p : null;
-    var mx = Math.max.apply(null, v.issues.map(function (x) { return x[1]; }));
-    var person = function (pp) {
-      var j = v.people.indexOf(pp), t = pp.owner ? teamById[pp.owner] : null;
-      return '<li class="vp' + (pp.pid ? " vp--link" : "") + '" data-p="' + j + '"' + (pp.pid ? ' tabindex="0" role="button" aria-label="' + pp.n + ', open their profile"' : "") + ">" +
-        '<div class="vp__top"><p class="vp__n">' + pp.n + '</p><span class="vp__who">' + pp.who + "</span>" +
-        (pp.b === 2 ? '<span class="pill pill--amber vp__w">' + pct(pp.w) + " with us</span>" : pp.b === 1 ? '<span class="pill pill--green vp__w">Leaning our way</span>' : pp.b === 3 ? '<span class="pill pill--red vp__w">Leaning against</span>' : "") + "</div>" +
-        '<p class="vp__r">' + pp.role + "</p>" +
-        (pp.cares ? '<p class="vp__c">' + pp.cares.map(function (c) { return '<span class="pill">' + c + "</span>"; }).join("") + "</p>" : "") +
-        '<p class="vp__l">' + (pp.moves ? "<b>What would move them:</b> " + pp.moves : pp.why) + "</p>" +
-        '<p class="vp__o">' + (t ? av(t, true) + "<span>" + t.name + " covers this office</span>" : '<span class="vp__gap">No one at Corvane knows this office yet</span>') + "</p></li>";
-    };
-    var col = function (title, gs, note) {
-      var ps = v.people.filter(function (pp) { return gs.indexOf(pp.b) >= 0; });
-      return '<div class="vt__col"><h4 class="vt__ch">' + title + '<span>' + gs.reduce(function (s2, g) { return s2 + v.n[g]; }, 0) + " of " + v.seats + "</span></h4>" + (note ? '<p class="vt__cn">' + note + "</p>" : "") +
-        (ps.length ? '<ul class="vp__list">' + ps.map(person).join("") + "</ul>" : '<p class="vt__cn">No one named yet.</p>') + "</div>";
-    };
-    host.innerHTML =
-      '<div class="vt__head"><div><p class="vt__k">The next vote</p><h3 class="vt__title">' + v.body + ", " + md(v.d) + '</h3><p class="vt__lead">' + lead + "</p></div>" +
-      (p != null ? '<div class="vt__fig"><b class="' + (m.kind === "up" ? "" : "is-red") + '">' + pct(p) + "</b><span>chance it passes</span></div>" : "") + "</div>" +
-      '<div class="vt__main"><div class="vt__chart">' + svg + '<ul class="vt__key">' + VB.map(function (t, g) { return '<li data-g="' + g + '"><i class="seat--' + g + '"></i>' + t + "<b>" + v.n[g] + "</b></li>"; }).join("") + "</ul></div>" +
-      '<div class="vt__iss"><p class="vt__sk">' + (sw === 1 ? "What the swing vote cares about" : "What the " + sw + " swing votes care about") + "</p><ul>" + v.issues.map(function (x) {
-        return '<li><span>' + x[0] + '</span><i><b style="width:' + (x[1] / mx * 100).toFixed(0) + '%"></b></i><em>' + x[1] + "</em></li>";
-      }).join("") + "</ul></div></div>" +
-      '<div class="vt__cols">' + col("Key Allies", [0, 1]) + col("Swing Votes", [2]) + col("Leading the Other Side", [3, 4]) + "</div>";
-    var svgEl = host.querySelector(".hemi");
-    var hl = function (j, g) {
-      svgEl.classList.toggle("has-hl", j != null || g != null);
-      svgEl.querySelectorAll(".seat").forEach(function (c) { c.classList.toggle("is-hl", (j != null && c.dataset.p === String(j)) || (g != null && c.dataset.g === String(g))); });
-      host.querySelectorAll(".vp").forEach(function (r) { r.classList.toggle("is-hl", j != null && r.dataset.p === String(j)); });
-    };
-    host.onmouseover = function (e) {
-      var seat = e.target.closest(".seat"), row = e.target.closest(".vp"), key = e.target.closest(".vt__key li");
-      if (seat) {
-        var pp = seat.dataset.p != null ? v.people[+seat.dataset.p] : null;
-        hl(pp ? +seat.dataset.p : null, pp ? null : +seat.dataset.g);
-        showPop(seat, pp ? "<b>" + pp.n + "</b><span>" + pp.who + ", " + VB[pp.b].toLowerCase() + (pp.b === 2 ? ", " + pct(pp.w) + " with us" : "") + "</span>" : "<b>" + VB[+seat.dataset.g] + "</b><span>" + v.n[+seat.dataset.g] + " of " + v.seats + " " + v.unit + "</span>");
-      } else if (row) hl(+row.dataset.p, null);
-      else if (key) hl(null, +key.dataset.g);
-    };
-    host.onmouseout = function (e) {
-      var to = e.relatedTarget;
-      if (!to || !host.contains(to) || !to.closest(".seat, .vp, .vt__key li")) { hl(null, null); hidePop(); }
-      else if (e.target.closest(".seat") && !to.closest(".seat")) hidePop();
-    };
-    var open = function (e) { var r = e.target.closest(".vp--link"); if (r) openPerson(v.people[+r.dataset.p].pid); };
-    host.onclick = open;
-    host.onkeydown = function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".vp--link")) { e.preventDefault(); open(e); } };
   }
 
   // ---------- 5. people ----------

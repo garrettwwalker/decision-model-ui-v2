@@ -514,17 +514,6 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   apart with a thin line back to the true spot. Layer chips toggle each kind, and hovering one previews it (its pins swell, the rest fade; `data-pv` on `#stm-box`); selecting a pin or hot county opens it under the
   map with its stakeholders (which open in Who Matters) and measures. Pins not tied to the selected measure fade. North Calder
   sits in Worcester County; Pell County is drawn on Callahan County's outline (`GEO_NAME`).
-  Federal (2026-12-12, the user found it mashed in with the states): the map card opens with its own Federal block (the
-  level's button, which filters the list, then each federal measure largest first with its swatch on the tile ramp and its
-  expected cost, which opens it), a hairline, then "States" over the tiles.
-  Who Matters (2026-12-12, its own section before Engagement): for a measure with a vote ahead (`VOTES` in policy-data.js:
-  the body, date, seats, votes needed, which way we want it, the seats in five groups from with us to against us, the
-  swing votes' issues, and named members, fictional, linked to `PEOPLE` by `pid` where we track them), a card with a
-  half-circle of seats (green with us, amber swing, red against; named seats ringed; a line where the passing side
-  reaches the votes it needs), a lead saying how many swing votes each side needs, the chance it passes from the chain,
-  what the swing votes care about, and Key Allies, Swing Votes (chance with us, cares, what would move them), and Leading
-  the Other Side, each with who at Corvane covers the office; hovering a member lights their seat. Rules, suits, and laws
-  have no vote card. The team row and stakeholder list follow.
   Engagement (2026-12-12, replacing Relationships at the user's request; row dividers there and in the lists are straight inset hairlines, `::before`, since a box-shadow on rounded rows curled at the ends): one card for the selected measure (`ENG` in
   policy-data.js) with touchpoints, last contact, stakeholders reached, and opportunities ahead; a timeline from June (older
   touchpoints counted at its left edge) with today marked, what we did in ink, opportunities red (filled when on our plan,

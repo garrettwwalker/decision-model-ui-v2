@@ -88,12 +88,12 @@
       <div class="land">
         <div class="map h-card" id="map">
           <div class="map__v map__us" id="map-us">
-            <div class="map__fed" id="map-fed"></div>
             <div class="map__head">
-              <p class="map__k" id="map-k">States</p>
+              <p class="map__k" id="map-k">Expected cost at risk by state</p>
             </div>
             <div class="tiles" id="tiles" role="group" aria-label="Map of US states"></div>
             <div class="map__legend" id="map-legend"></div>
+            <div class="map__fed" id="map-fed"></div>
           </div>
           <div class="map__v stm" id="map-st" hidden></div>
         </div>
@@ -144,13 +144,14 @@
       </div>
     </section>
 
-    <!-- 5. Who matters -->
+    <!-- 5. People -->
     <section class="sec" id="people" aria-labelledby="pp-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="pp-title"><span aria-hidden="true">5</span>Who Matters</h2>
-        <p class="sec__note" id="pp-note"></p>
+        <h2 class="sec__title" id="pp-title"><span aria-hidden="true">5</span>Engagement</h2>
+        <p class="sec__note" id="eg-note"></p>
       </div>
-      <div class="vt h-card" id="votes"></div>
+      <div class="eg h-card" id="eg"></div>
+      <div class="pp__head"><h3 class="pp__title">Who Matters</h3><p class="pp__note" id="pp-note"></p></div>
       <div class="net h-card" id="net"></div>
       <div class="pp">
         <div class="pp__col"><ul class="pp__list" id="pp-list" role="listbox" aria-label="Stakeholders"></ul><p class="more"><button type="button" class="btn-q" id="pp-all"></button></p></div>
@@ -158,19 +159,10 @@
       </div>
     </section>
 
-    <!-- 6. Engagement -->
-    <section class="sec" id="engage" aria-labelledby="eg-title">
-      <div class="sec__head">
-        <h2 class="sec__title" id="eg-title"><span aria-hidden="true">6</span>Engagement</h2>
-        <p class="sec__note" id="eg-note"></p>
-      </div>
-      <div class="eg h-card" id="eg"></div>
-    </section>
-
     <!-- 6. Newsroom -->
     <section class="sec" id="record" aria-labelledby="rec-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="rec-title"><span aria-hidden="true">7</span>Newsroom</h2>
+        <h2 class="sec__title" id="rec-title"><span aria-hidden="true">6</span>Newsroom</h2>
         <p class="sec__note" id="rec-note"></p>
       </div>
       <div class="rec" id="rec"></div>
@@ -179,7 +171,7 @@
     <!-- 7. Incoming -->
     <section class="sec" id="incoming" aria-labelledby="in-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="in-title"><span aria-hidden="true">8</span>Incoming Officials</h2>
+        <h2 class="sec__title" id="in-title"><span aria-hidden="true">7</span>Incoming Officials</h2>
         <p class="sec__note" id="inc-note"></p>
       </div>
       <ul class="inc" id="inc"></ul>
@@ -188,7 +180,7 @@
     <!-- 8. Calendar -->
     <section class="sec" id="calendar" aria-labelledby="cal-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="cal-title"><span aria-hidden="true">9</span>2027 Calendar</h2>
+        <h2 class="sec__title" id="cal-title"><span aria-hidden="true">8</span>2027 Calendar</h2>
         <p class="sec__note">Legislative sessions, deadlines, and the key dates for each measure.</p>
       </div>
       <div class="cal h-card">
@@ -200,7 +192,7 @@
     <!-- 9. Related questions -->
     <section class="sec" id="related" aria-labelledby="rel-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="rel-title"><span aria-hidden="true">10</span>You Might Also Ask</h2>
+        <h2 class="sec__title" id="rel-title"><span aria-hidden="true">9</span>You Might Also Ask</h2>
         <p class="sec__note">Each query opens the Totality engine.</p>
       </div>
       <ul class="asks" id="asks"></ul>
