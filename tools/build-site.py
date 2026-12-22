@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 DOMAIN = "penumbra.co"
-FORMSPREE = ""  # the form's endpoint from formspree.io, e.g. "https://formspree.io/f/abcdwxyz"; empty keeps the mockup message
+FORMSPREE = "https://formspree.io/f/mljnpqek"  # the form's endpoint from formspree.io, e.g. "https://formspree.io/f/abcdwxyz"; empty keeps the mockup message
 
 HERE = Path(__file__).resolve().parent.parent
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE
