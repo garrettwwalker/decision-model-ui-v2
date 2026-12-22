@@ -642,6 +642,15 @@ model, leakage controls, competitor names and patent issues. The Hormuz example'
 keep them in sync. The team page reuses the brief's actions, dates and probabilities, so keep those in sync too. The landing page deliberately spans industries: an automaker's
 strike question (engines), a tech company's launch (the moon chart), and mixed-sector gray swans.
 
+## Public website
+
+- The landing alone is live at **penumbra.co** (2026-12-21; domain at Dynadot, hosted on GitHub Pages). `site/` is
+  the published copy, built by `python3 tools/build-site.py` from the root `index.html` and the assets it uses; the
+  workflow `.github/workflows/pages.yml` deploys `site/` whenever it changes on `main`. So after changing the landing,
+  rerun the build and commit `site/`. In `index.html`, anything wrapped in `<!-- demo -->` ... `<!-- /demo -->` (the
+  demo-page links, the mockup note) is dropped from the public copy. The public contact form opens the visitor's email
+  app addressed to `EMAIL` in the build script (`data-to` on the form); the demo keeps its mockup message.
+
 ## Repository
 
 - Remote: https://github.com/garrettwwalker/decision-model-ui-v2 (public), default branch `main`.

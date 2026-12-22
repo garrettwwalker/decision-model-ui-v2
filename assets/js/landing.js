@@ -865,7 +865,7 @@
     }
   });
 
-  /* ---------- Contact form (mockup: no backend) ---------- */
+  /* ---------- Contact form (the demo has no backend; the public site opens an email, data-to) ---------- */
   var form = document.querySelector(".contact__form");
   // the message starts as one line, like the fields above it, and grows with what's typed
   var note = form.querySelector("textarea");
@@ -886,7 +886,17 @@
       bad.focus();
       return;
     }
-    msg.textContent = "Thanks. This is a mockup, so nothing was sent, but a real request would reach the team.";
-    form.reset();
+    var to = form.getAttribute("data-to"); // set on the public site by tools/build-site.py
+    if (!to) {
+      msg.textContent = "Thanks. This is a mockup, so nothing was sent, but a real request would reach the team.";
+      form.reset();
+      return;
+    }
+    var f = function (n) { return form.elements[n].value.trim(); };
+    var body = "Name: " + f("name") + "\nEmail: " + f("email") + "\nOrganization: " + f("organization") +
+      (f("message") ? "\n\n" + f("message") : "");
+    location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Briefing request: " + f("organization")) +
+      "&body=" + encodeURIComponent(body);
+    msg.textContent = "Your email app should open with the request ready to send. If it doesn’t, write to " + to + ".";
   });
 })();

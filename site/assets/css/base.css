@@ -1,0 +1,371 @@
+/* Penumbra — shared tokens, type, and components.
+   Visual direction follows references/convodesign101-full-page.png (see CLAUDE.md). */
+
+/* Switzer (Fontshare, ITF Free Font License), self-hosted so file:// previews work */
+@font-face {
+  font-family: "Switzer";
+  src: url("../fonts/switzer-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("../fonts/switzer-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("../fonts/switzer-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("../fonts/switzer-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("../fonts/switzer-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette: Penumbra. Moon-dark ground, moonlight type, one warm accent from the light at an eclipse's edge.
+     The old dawn names are kept as aliases so the product pages' rules carry over: --ink is now the moonlight
+     everything is written in (and the fill of selected controls), --paper the glass every card sits on. */
+  --void: #07080b;       /* page ground */
+  --space: #0d0f13;
+  --night: #07080b;
+  --night-2: #0d0f13;
+  --moon: #eceef2;
+  --moon-2: #a9aeb9;
+  --moon-3: #7f8592;
+  --ink: #eceef2;        /* headlines and read copy */
+  --ink-2: #a9aeb9;      /* body copy */
+  --ink-3: #7f8592;      /* captions */
+  --on-ink: #07080b;     /* text on a moonlit (selected) fill */
+  --paper: rgba(30, 33, 42, 0.76); /* dark glass over a blur: cards and panels */
+  --card: rgba(30, 33, 42, 0.76);
+  --card-solid: #181b22; /* where a diagram needs an opaque ground */
+  --card-low: rgba(255, 255, 255, 0.04); /* a well inside a card */
+  --glass: blur(14px);
+  --cream: #1a1d24;
+  --mist: #15171d;
+  /* the penumbra: pink, rose, red, orange, amber, pale gold. No blues, greens or violets on the page */
+  --a-pink: #ff7aaa;
+  --a-rose: #ff5478;
+  --a-red: #ff4438;
+  --a-orange: #ff7a3c;
+  --a-amber: #ffaa40;
+  --a-gold: #ffd25a;
+  --a-yellow: #ffe07a;
+  --dawn: var(--a-amber);
+  --dawn-deep: var(--a-orange);
+  --dawn-pale: rgba(255, 170, 64, 0.14);
+  --dawn-rose: var(--a-rose);
+  --ember: var(--a-amber);      /* the one accent */
+  --ember-deep: var(--a-orange);
+  --amber: var(--a-amber);
+  --loss: #ff6b81;       /* money at risk: rose-red */
+  --loss-tint: rgba(255, 107, 129, 0.14);
+  --safe: #ffd56b;       /* money protected: pale gold */
+  --safe-tint: rgba(255, 213, 107, 0.14);
+  --warn: #ffb35c;
+  --warn-tint: rgba(255, 170, 64, 0.14);
+  --line: rgba(236, 238, 242, 0.1);
+  --line-strong: rgba(236, 238, 242, 0.2);
+
+  /* Type */
+  --font: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* code only */
+
+  /* Major-third scale (×1.25) from a 16px body */
+  --fs-display: clamp(3.052rem, 10.5vw, 9.313rem);
+  --fs-h2: clamp(2.441rem, 6.6vw, 5.96rem);
+  --fs-h3: clamp(1.563rem, 2.4vw, 1.953rem);
+  --fs-prose: clamp(1.25rem, 2.4vw, 1.953rem);
+  --fs-lead: 1.25rem;
+  --fs-body: 1rem;
+  --fs-small: 0.8rem;
+  --fs-micro: 0.75rem;
+
+  --focus: var(--a-yellow);
+
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow-card: none; /* a black shadow on a black ground does nothing */
+  --gutter: clamp(1rem, 4vw, 3rem);
+
+  /* the logo keeps its own full-spectrum ring, as the user chose; the page around it stays warm */
+  --logo-ring: conic-gradient(#3aa8ff 0deg, #a77bff 25deg, #ff4fa8 45deg, #a77bff 75deg, #3aa8ff 125deg,
+    #3ef0c6 175deg, #ffd25a 235deg, #ff8a4c 280deg, #ff4fa8 320deg, #a77bff 345deg, #3aa8ff 360deg);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  word-spacing: 0.03em; /* Switzer's space runs narrow at small sizes */
+  color: var(--ink);
+  background: var(--void);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img, svg { max-width: 100%; display: block; }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Checkboxes: a soft rounded square that fills with the page's control color and draws a check, instead of the
+   browser's own box. --cb-on and --cb-mark can be set per page; the workbench's switches hide theirs (.switch input) */
+input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none;
+  display: inline-grid; place-content: center;
+  width: 1.15rem; height: 1.15rem; margin: 0;
+  border-radius: 0.35rem; border: 1.5px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: transparent; cursor: pointer; vertical-align: -0.2em;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input[type="checkbox"]::before {
+  content: ""; width: 0.72rem; height: 0.72rem; background: var(--cb-mark, #0b0c10);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.4 2.4 5.2-5.4' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.3l2.4 2.4 5.2-5.4' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: scale(0.4); opacity: 0; transition: transform 0.15s ease, opacity 0.15s ease;
+}
+input[type="checkbox"]:hover { border-color: color-mix(in srgb, currentColor 70%, transparent); }
+input[type="checkbox"]:checked { background: var(--cb-on, var(--ctl, var(--a-amber))); border-color: var(--cb-on, var(--ctl, var(--a-amber))); }
+input[type="checkbox"]:checked::before { transform: none; opacity: 1; }
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--cb-on, var(--ctl, var(--a-amber))); outline-offset: 2px; border-radius: 0.35rem; }
+@media (prefers-reduced-motion: reduce) { input[type="checkbox"], input[type="checkbox"]::before { transition: none; } }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Film grain over flat color, as in the reference */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Type ---------- */
+.display {
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.h2 {
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.h3 {
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.prose {
+  font-size: var(--fs-prose);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+}
+/* Small labels: sentence case, same family, carried by weight rather than caps */
+.eyebrow {
+  font-size: var(--fs-small);
+  letter-spacing: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.eyebrow::first-letter { text-transform: uppercase; }
+.mono { font-variant-numeric: tabular-nums; } /* data set in the text face with tabular figures */
+.num { font-variant-numeric: tabular-nums; }
+
+/* Tone-on-tone watermark titles (reference: "emerging trends") */
+.watermark {
+  color: var(--tone, var(--moon));
+}
+
+/* ---------- Wordmark ---------- */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.045em;
+  text-decoration: none;
+}
+.wordmark svg { width: 26px; height: 26px; flex: none; }
+/* The mark: the logo's ring and spark as white SVG shapes (ring r44 centered in a 128 box, spark at 45°, its two
+   long points equal and its sides curving in tangent to the ring's edges so it grows out of the ring), inlined
+   as masks so file:// previews load them, filled with the site's own spectrum so it matches the corona. This is
+   the small weight, with a longer spark, for the wordmark. The glow sits on the wrapper because a mask
+   would clip it. */
+.logo { filter: drop-shadow(0 0 5px rgba(167, 123, 255, 0.5)); }
+.logo::before {
+  content: ""; position: absolute; inset: 0;
+  /* the spark burns white at its heart (74.3% 25.7% is where it crosses the ring) and fades back into the ring's color */
+  background: radial-gradient(circle at 74.3% 25.7%, #fff 0, #fff 4%, rgba(255, 255, 255, 0.7) 8%, rgba(255, 255, 255, 0) 15%), var(--logo-ring);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-68 -68 136 136'%3E%3Ccircle r='44' fill='none' stroke='%23fff' stroke-width='7.5'/%3E%3Cpath d='M47.38 -47.38 Q33.26 -35.81 24.31 -41.10 L18.85 -35.57 Q28.11 -30.66 14.85 -14.85 Q30.66 -28.11 35.57 -18.85 L41.10 -24.31 Q35.81 -33.26 47.38 -47.38Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-68 -68 136 136'%3E%3Ccircle r='44' fill='none' stroke='%23fff' stroke-width='7.5'/%3E%3Cpath d='M47.38 -47.38 Q33.26 -35.81 24.31 -41.10 L18.85 -35.57 Q28.11 -30.66 14.85 -14.85 Q30.66 -28.11 35.57 -18.85 L41.10 -24.31 Q35.81 -33.26 47.38 -47.38Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.logo { position: relative; display: block; width: 34px; height: 34px; margin: -3px -2px -3px -4px; flex: none; }
+/* the small mark's box is 136 units (room for its longer spark), so its spark crosses the ring at 72.9% 27.1% */
+.logo::before { background: radial-gradient(circle at 72.9% 27.1%, #fff 0, #fff 4%, rgba(255, 255, 255, 0.7) 8%, rgba(255, 255, 255, 0) 15%), var(--logo-ring); }
+/* the spark white from point to point, laid over the ring (the glow above only whitened its heart, and its two long points
+   faded into the ring's pink and violet); a hard white edge where it crossed the ring was disliked */
+.logo::after {
+  content: ""; position: absolute; inset: 0; background: #fff;
+  /* white along the spark's axis, fading out across it, so where its sides meet the ring the ring's color comes back smoothly */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-68 -68 136 136'%3E%3Cpath d='M47.38 -47.38 Q33.26 -35.81 24.31 -41.10 L18.85 -35.57 Q28.11 -30.66 14.85 -14.85 Q30.66 -28.11 35.57 -18.85 L41.10 -24.31 Q35.81 -33.26 47.38 -47.38Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat, linear-gradient(135deg, transparent 42%, #000 47.5%, #000 52.5%, transparent 58%);
+  -webkit-mask-composite: source-in;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-68 -68 136 136'%3E%3Cpath d='M47.38 -47.38 Q33.26 -35.81 24.31 -41.10 L18.85 -35.57 Q28.11 -30.66 14.85 -14.85 Q30.66 -28.11 35.57 -18.85 L41.10 -24.31 Q35.81 -33.26 47.38 -47.38Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat, linear-gradient(135deg, transparent 42%, #000 47.5%, #000 52.5%, transparent 58%);
+  mask-composite: intersect;
+}
+
+/* ---------- Inline widgets in prose (reference: "Buttons ↗", "Sliders") ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.12em 0.55em;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 700;
+  vertical-align: 0.12em;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  border: 1.5px solid currentColor;
+}
+.chip--solid {
+  background: var(--moon);
+  color: var(--on-ink);
+  border-color: var(--moon);
+}
+.chip .dot {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--ember);
+}
+.chip--toggle .knob {
+  width: 1.5em;
+  height: 0.9em;
+  border-radius: 999px;
+  background: var(--ink);
+  position: relative;
+}
+.chip--toggle .knob::after {
+  content: "";
+  position: absolute;
+  right: 0.12em;
+  top: 0.12em;
+  width: 0.66em;
+  height: 0.66em;
+  border-radius: 50%;
+  background: var(--on-ink);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+/* Actions are moonlight; the warm accent is kept for what matters */
+.btn--primary { background: var(--moon); color: var(--on-ink); }
+.btn--primary:hover { background: #fff; box-shadow: 0 0 22px -6px rgba(255, 255, 255, 0.5); }
+.btn--ink { background: var(--moon); color: var(--on-ink); }
+.btn--ghost { background: transparent; border-color: currentColor; }
+.btn--light { background: var(--moon); color: var(--on-ink); }
+.btn--sm { min-height: 36px; padding: 0.35rem 0.85rem; font-size: 0.8125rem; }
+
+/* ---------- Hairline divider (solid: dashes were the dawn site's paper look) ---------- */
+.dash {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+
+/* ---------- Note card: dark glass, no pin ---------- */
+.note {
+  position: relative;
+  background: var(--paper);
+  -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.25rem 1.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Page-to-page slides (see assets/js/nav.js) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .bar { view-transition-name: bar; }
+  html[data-slide] body { overflow-x: clip; }
+  html[data-slide="fwd"] body > main, html[data-slide="fwd"] body > footer { animation: page-in-r 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  html[data-slide="back"] body > main, html[data-slide="back"] body > footer { animation: page-in-l 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  html:active-view-transition-type(fwd)::view-transition-old(root) { animation: page-out-l 0.42s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  html:active-view-transition-type(fwd)::view-transition-new(root) { animation: page-in-r 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  html:active-view-transition-type(back)::view-transition-old(root) { animation: page-out-r 0.42s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  html:active-view-transition-type(back)::view-transition-new(root) { animation: page-in-l 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+@keyframes page-in-r { from { opacity: 0; transform: translateX(72px); } }
+@keyframes page-in-l { from { opacity: 0; transform: translateX(-72px); } }
+@keyframes page-out-l { to { opacity: 0; transform: translateX(-72px); } }
+@keyframes page-out-r { to { opacity: 0; transform: translateX(72px); } }
