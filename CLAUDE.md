@@ -644,12 +644,16 @@ strike question (engines), a tech company's launch (the moon chart), and mixed-s
 
 ## Public website
 
-- The landing alone is live at **penumbra.co** (2026-12-21; domain at Dynadot, hosted on GitHub Pages). `site/` is
-  the published copy, built by `python3 tools/build-site.py` from the root `index.html` and the assets it uses; the
-  workflow `.github/workflows/pages.yml` deploys `site/` whenever it changes on `main`. So after changing the landing,
-  rerun the build and commit `site/`. In `index.html`, anything wrapped in `<!-- demo -->` ... `<!-- /demo -->` (the
-  demo-page links, the mockup note) is dropped from the public copy. The public contact form opens the visitor's email
-  app addressed to `EMAIL` in the build script (`data-to` on the form); the demo keeps its mockup message.
+- Two versions of the landing come from one file. The root `index.html` is the one to edit; served locally it keeps
+  its demo links. The public copy, live at **penumbra.co** (2026-12-21; domain at Dynadot, hosted on GitHub Pages from
+  the `gh-pages` branch), is built from it by `tools/build-site.py`, which drops anything wrapped in `<!-- demo -->` ...
+  `<!-- /demo -->` (the "product demo" link, the footer's demo links, the mockup note), so mark any new demo-only
+  element that way. The public form posts to Formspree (`FORMSPREE` in the build script, `data-formspree` on the form);
+  the demo's keeps its mockup message. Never put a personal email on the public page.
+- Publishing is automatic: `tools/githooks/pre-push` (enabled with `git config core.hooksPath tools/githooks`, set in
+  this clone) builds the site from the commit being pushed to `main` and pushes it to `gh-pages` when it changed. A
+  new asset the landing uses must be added to `FILES` in the build script (the build fails, and says so, if one is
+  missing). `python3 tools/build-site.py` previews the public copy in `site/` (git-ignored).
 
 ## Repository
 
