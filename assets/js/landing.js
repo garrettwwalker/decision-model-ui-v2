@@ -865,7 +865,7 @@
     }
   });
 
-  /* ---------- Contact form (the demo has no backend; the public site opens an email, data-to) ---------- */
+  /* ---------- Contact form (the demo has no backend; the public site sends it to Formspree, data-formspree) ---------- */
   var form = document.querySelector(".contact__form");
   // the message starts as one line, like the fields above it, and grows with what's typed
   var note = form.querySelector("textarea");
@@ -886,17 +886,19 @@
       bad.focus();
       return;
     }
-    var to = form.getAttribute("data-to"); // set on the public site by tools/build-site.py
+    var to = form.getAttribute("data-formspree"); // set on the public site by tools/build-site.py
     if (!to) {
       msg.textContent = "Thanks. This is a mockup, so nothing was sent, but a real request would reach the team.";
       form.reset();
       return;
     }
-    var f = function (n) { return form.elements[n].value.trim(); };
-    var body = "Name: " + f("name") + "\nEmail: " + f("email") + "\nOrganization: " + f("organization") +
-      (f("message") ? "\n\n" + f("message") : "");
-    location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Briefing request: " + f("organization")) +
-      "&body=" + encodeURIComponent(body);
-    msg.textContent = "Your email app should open with the request ready to send. If it doesn’t, write to " + to + ".";
+    var send = form.querySelector(".contact__send");
+    send.disabled = true;
+    msg.textContent = "Sending…";
+    fetch(to, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw r; })
+      .then(function () { msg.textContent = "Thanks. We’ll be in touch soon."; form.reset(); })
+      .catch(function () { msg.textContent = "That didn’t go through. Please try again in a moment."; })
+      .then(function () { send.disabled = false; });
   });
 })();

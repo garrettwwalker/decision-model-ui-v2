@@ -1,0 +1,33 @@
+#!/bin/sh
+# On a push of main to origin, rebuild the public site (penumbra.co) from the landing as committed and publish it to
+# the gh-pages branch, which GitHub Pages serves. Enabled per clone with: git config core.hooksPath tools/githooks
+[ -n "$PENUMBRA_PUBLISHING" ] && exit 0
+[ "$1" = origin ] || exit 0
+
+main=""
+while read -r lref lsha rref rsha; do
+  [ "$rref" = refs/heads/main ] && [ "$lsha" != 0000000000000000000000000000000000000000 ] && main=$lsha
+done
+[ -n "$main" ] || exit 0
+
+tmp=$(mktemp -d) || exit 0
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/src" "$tmp/out"
+git archive "$main" index.html assets tools/build-site.py | tar -x -C "$tmp/src"
+python3 "$tmp/src/tools/build-site.py" "$tmp/src" "$tmp/out" >/dev/null || { echo "public site: build failed, not published" >&2; exit 0; }
+
+export GIT_INDEX_FILE="$tmp/index"
+git --work-tree="$tmp/out" add -A . && tree=$(git write-tree) || exit 0
+unset GIT_INDEX_FILE
+
+git fetch -q origin gh-pages 2>/dev/null
+parent=$(git rev-parse -q --verify refs/remotes/origin/gh-pages)
+[ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ] && exit 0   # public site unchanged
+
+commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Publish penumbra.co from main $(git rev-parse --short "$main")")
+if PENUMBRA_PUBLISHING=1 git push -q origin "$commit:refs/heads/gh-pages"; then
+  echo "public site: published to penumbra.co"
+else
+  echo "public site: publishing to gh-pages failed" >&2
+fi
+exit 0
