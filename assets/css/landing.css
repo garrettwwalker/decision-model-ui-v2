@@ -506,7 +506,7 @@ main, .footer { position: relative; z-index: 2; }
 .lune__lit { fill: #c9ccd3; }
 .lune.is-best .lune__lit { fill: #eceef2; }
 .lune.is-best .lune__moon { filter: drop-shadow(0 0 14px rgba(255, 224, 170, 0.55)) drop-shadow(0 0 40px rgba(255, 150, 90, 0.3)); }
-.lune__flag { font-size: 0.72rem; font-weight: 700; color: var(--a-amber); }
+.lune__flag { font-size: 0.72rem; font-weight: 700; line-height: 1.3; color: var(--a-amber); }
 .lune:not(.is-best) .lune__name { margin-top: calc(0.72rem * 1.3 + 0.35rem); } /* names line up with the flagged one */
 .lune__name { font-size: 0.9rem; font-weight: 600; line-height: 1.3; color: var(--moon-2); max-width: 15rem; min-height: 2.6em; }
 .lune__ev { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--moon-2); }
@@ -698,4 +698,38 @@ main, .footer { position: relative; z-index: 2; }
    the transition, nav.js's CSS entrance slides main and the footer in, and the fixed nav simply appears in place. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: none; }
+}
+
+/* the mark on the landing is plain white (2026-12-30, the user's call; over the sun the nav's difference blend turns it
+   black with the links) */
+.pn .logo { filter: none; }
+.pn .logo::before { background: #fff; }
+.pn .logo::after { display: none; }
+
+/* phones and tablets: a lighter page (2026-12-30, the user found mobile laggy; landing.js's `lite` matches the same query).
+   No film grain or glass blur (cards stand on a darker fill instead), the burst's blur is lighter and its rays still, and the
+   constellation's stars hold still without their glow */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .pn { --glass: none; --card: rgba(22, 24, 31, 0.92); }
+  .grain::after, .hero__stage::after { display: none; }
+  .pn .note, .swan, .split__q, .part, .contact__form { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .eclipse__corona { filter: blur(12px); }
+  .eclipse__rays { filter: none; animation: none; }
+  .cst__star { filter: none; animation: none; }
+  .cst__dust { animation: none; }
+  .pv-orb__glow { animation: none; }
+}
+
+/* phones: nothing under about 13px, and the charts' labels scaled up with them (audit 2026-12-30) */
+@media (max-width: 600px) {
+  .rigor__foot, .footer__legal, .hero__cue, .lune__unit { font-size: 0.82rem; }
+  .lune__flag { font-size: 0.8rem; }
+  .lune:not(.is-best) .lune__name { margin-top: calc(0.8rem * 1.3 + 0.35rem); }
+  .pv-st { font-size: 0.75rem; }
+  .pv-stat span { font-size: 0.82rem; }
+  .calib text { font-size: 10px; }
+  .horizon__ax { font-size: 10px; }
+  .horizon__lab, .edge__lab { font-size: 11px; }
+  .contact__title { font-size: clamp(2.2rem, 9.6vw, 3.4rem); }
+  .engine__title { font-size: min(9.2vw, 2.45rem); } /* "Best-in-the-business" holds together (non-breaking hyphens) and fits */
 }

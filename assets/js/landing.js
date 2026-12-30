@@ -5,6 +5,10 @@
 
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var smooth = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  // phones and tablets: a lighter page (2026-12-30, the user found mobile laggy). The starfield draws at 1x with fewer
+  // stars and twinkles at ~10fps, the nebulae paint once without their flowing sway, and landing.css drops the grain,
+  // the glass blur, and the heaviest filters under the same query
+  var lite = window.matchMedia && window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
 
   /* ---------- Hero: the moon slides across a screen-filling sun; at totality the rim lights, then bursts
      outward into the page's colors as the second headline arrives ---------- */
@@ -544,11 +548,11 @@
   var pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, seen: false };
   var TINTS = ["255,255,255", "255,255,255", "255,255,255", "255,236,214", "255,224,190", "255,214,220"];
   function seed() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = lite ? 1 : Math.min(2, window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var n = Math.min(650, Math.round(W * H / 2600)), rnd = DB_rng(7);
+    var n = Math.min(lite ? 220 : 650, Math.round(W * H / (lite ? 1800 : 2600))), rnd = DB_rng(7);
     stars = [];
     for (var i = 0; i < n; i++) {
       var depth = 0.15 + rnd() * 0.85;
@@ -595,8 +599,9 @@
   // one loop for everything that eases toward the pointer; ~30fps, paused when the tab is hidden
   var lastSky = 0;
   function loop(t) {
-    if (!document.hidden && t - lastSky > 32) {
+    if (!document.hidden && t - lastSky > (lite ? 100 : 32)) {
       lastSky = t;
+      if (lite) { drawStars(t); requestAnimationFrame(loop); return; } // no pointer to follow
       pointer.x = lerp(pointer.x, pointer.tx, 0.08); pointer.y = lerp(pointer.y, pointer.ty, 0.08);
       drawStars(t);
       glow.style.transform = "translate(" + (pointer.x * window.innerWidth).toFixed(1) + "px," + (pointer.y * window.innerHeight).toFixed(1) + "px)";
@@ -819,7 +824,7 @@
     // time (a few overlapping long waves, zero on average), each layer with its own wavelengths, speeds and phases,
     // so the wisps sway and curl against each other while the cloud as a whole stays put. ~15 frames a second,
     // only while on screen.
-    if (reduceMotion) return;
+    if (reduceMotion || lite) return;
     // a: sway in painting px (1px is ~6 screen px); w: rad/s, so a full sway takes ~20-35s. Slower and smaller than this
     // was invisible on a soft, blurred cloud.
     var FLOW = [{ cv: gasA, a: 6.5, f: [0.042, 0.031, 0.037, 0.028], w: [0.27, 0.2, 0.24, 0.18], p: [0.3, 2.1, 4.0, 5.2] },
