@@ -587,8 +587,10 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   keeps its color), their links, the facts on each with the system and time it came from (`SYS`), the work open on each
   across the platform (`WORK`), and the ways around (`WAYS`). Its flow model takes objects offline per question (`off`),
   adds costs outside the flow (`fixed`), and runs stock (`cover`) down day by day through each object's `inputs`; plants
-  restart after `ramp` days. Under the Hormuz closure the losses add to the brief's $38.0M; products and customers count
-  revenue at risk, kept apart. New pages should read objects from it rather than keep their own copies.
+  restart after `ramp` days. Calibrated to the brief: the Hormuz closure costs about $140.7M if it happens, which at 27%
+  is the brief's $38.0M expected, split by cause as the brief splits it ($16.9M, $9.8M, $6.7M, $4.5M); products' revenue
+  at risk matches the brief's product table, and Jubail force majeure its $3.4M. Products and customers count revenue at
+  risk, kept apart from losses. New pages should read objects from it rather than keep their own copies.
 - `explore.html` + `assets/css/explore.css` + `assets/js/explore.js` ("explorer"), in the house style: Penumbra's object
   explorer, ordered by what your questions could cost each thing rather than searched cold. 1 How It Connects: the
   network in five columns (suppliers, routes and ports, our sites, products, customers) on one white card, under

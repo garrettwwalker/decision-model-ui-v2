@@ -6,7 +6,8 @@
    takes objects offline for a number of days (`off`) and adds costs outside the flow (`fixed`). An object's input runs
    short once its stock (`cover`, in days of full use) is spent; a plant needs `ramp` days to restart after. Money is in
    $M; `rate` is what a day fully stopped costs. Products and customers count revenue at risk, kept apart from losses.
-   Under the Hormuz closure the losses add to the brief's $38.0M. */
+   Under the Hormuz closure the losses come to about $140.7M, which at the brief's 27% is its $38.0M expected loss,
+   split as the brief splits it: line stops $16.9M, stock-outs $9.8M, war-risk and bunker $6.7M, trapped cargo $4.5M. */
 (function () {
   var H = 60; // days simulated
 
@@ -14,14 +15,14 @@
   var QUESTIONS = [
     { id: "hormuz", name: "Hormuz closes", long: "The Strait of Hormuz closes for a week or more", p: 0.27, move: "+3% overnight",
       next: "War-risk quote expires Wed Oct 7", page: "briefing.html#bottom-line", off: { hormuz: 21 },
-      fixed: { warrisk: 3.0, bunker: 1.4 }, span: "a closure of about three weeks" },
+      fixed: { warrisk: 17.1, bunker: 8.0 }, span: "a closure of about three weeks" },
     { id: "redsea", name: "Red Sea shuts", long: "Ships stop using the Red Sea and go round the Cape", p: 0.31, move: "−1% overnight",
-      next: "Cape space hold expires Fri Oct 9", page: "redsea.html", off: { redsea: 14 }, fixed: { bunker: 2.9 },
+      next: "Cape space hold expires Fri Oct 9", page: "redsea.html", off: { redsea: 14 }, fixed: { bunker: 6.2 },
       span: "two extra weeks at sea round the Cape" },
     { id: "strike", name: "Gebze strike", long: "Metalworkers strike at the Gebze plant", p: 0.16, move: "No change",
       next: "Union strike vote Tue Oct 20", page: "agents.html", off: { gebze: 10 }, fixed: {}, span: "a ten-day strike" },
     { id: "feeders", name: "Feeder sanctions", long: "The two chartered feeders are sanctioned", p: 0.15, move: "+2% overnight",
-      next: "Flag registry review Thu Oct 8", page: "memo.html", off: { feeders: 21 }, fixed: { feeders: 1.1 },
+      next: "Flag registry review Thu Oct 8", page: "memo.html", off: { feeders: 21 }, fixed: { feeders: 2.4 },
       span: "three weeks without the feeders" },
     { id: "jubailfm", name: "Jubail force majeure", long: "The Jubail resin supplier declares force majeure", p: 0.08, move: "Outside your watchlist",
       next: "Plant restart due Mon Oct 19", page: "briefing.html", off: { jubail: 30 }, fixed: {}, span: "a month without Jubail" }
@@ -52,7 +53,7 @@
   // ---------- the systems facts come from (named for Halvorsen's own stack) ----------
   var SYS = {
     sap: "SAP S/4HANA", mes: "Siemens Opcenter", kin: "Kinaxis RapidResponse", ais: "Spire Maritime AIS", wd: "Workday",
-    sf: "Salesforce", lloyds: "Lloyd’s List Intelligence", fin: "Finance plan, FY26", tms: "Oracle Transportation", plan: "Totality"
+    sf: "Salesforce", lloyds: "Lloyd’s List Intelligence", fin: "Anaplan, FY26 plan", tms: "Oracle Transportation", plan: "Totality"
   };
 
   /* ---------- objects ----------
@@ -63,12 +64,12 @@
     { id: "jubail", kind: "supplier", col: 0, name: "Jubail resin supplier", place: "Jubail, Saudi Arabia", owner: "aylin",
       about: "Supplies PP resin to Gebze from a plant inside the Gulf. Takes feedstock from an Iranian joint venture.",
       agents: ["Resin suppliers", "Supplier risk monitor"], rate: 0,
-      facts: [["Share of Gebze’s PP resin", "45%", "sap", "06:00"], ["Contract runs to", "June 2027", "sap", "Sep 30"], ["Plant running at", "70% (maintenance)", "plan", "04:05"]],
+      facts: [["Share of Gebze’s PP resin", "38%", "sap", "06:00"], ["Contract runs to", "June 2027", "sap", "Sep 30"], ["Plant running at", "70% (maintenance)", "plan", "04:05"]],
       events: [["Sep 28", "Cut runs at its Jubail plant for maintenance"], ["Oct 6", "Resin suppliers agent now checks twice a day"]] },
     { id: "mesaieed", kind: "supplier", col: 0, name: "Mesaieed resin supplier", place: "Mesaieed, Qatar", owner: "aylin",
       about: "Supplies PP resin to Gebze and HDPE to Pune, shipped out through the strait.",
       agents: ["Resin suppliers"], rate: 0,
-      facts: [["Share of Gebze’s PP resin", "55%", "sap", "06:00"], ["Share of Pune’s HDPE", "75%", "sap", "06:00"], ["Contract runs to", "March 2027", "sap", "Sep 30"]] },
+      facts: [["Share of Gebze’s PP resin", "62%", "sap", "06:00"], ["Share of Pune’s HDPE", "75%", "sap", "06:00"], ["Contract runs to", "March 2027", "sap", "Sep 30"]] },
     { id: "kits", kind: "supplier", col: 0, name: "Compressor kit supplier", place: "Guangzhou, China", owner: "aylin",
       about: "Ships compressor kits for Gebze’s dryer line, transshipped at Jebel Ali.", agents: ["Customs filings"], rate: 0,
       facts: [["Kits a month", "18,000", "sap", "06:00"], ["Transshipped at", "Jebel Ali", "tms", "05:40"]] },
@@ -113,7 +114,7 @@
       facts: [["Our calls this month", "4", "tms", "06:00"]] },
     { id: "feeders", kind: "ship", col: 1, name: "Two chartered feeders", place: "Khor Fakkan to Jebel Ali", owner: "farah",
       about: "Shuttle about a quarter of the Dubai DC’s boxes in from Khor Fakkan. Their technical manager also runs tankers named in September.",
-      agents: ["Sanctions lists", "Vessel registry", "Feeder rebooking"], rate: 0.03,
+      agents: ["Sanctions lists", "Vessel registry", "Feeder rebooking"], rate: 0.15,
       inputs: [{ what: "Passage through the strait", from: [{ id: "hormuz", share: 1 }], cover: 0, frac: 1 }],
       facts: [["Containers a week", "About 1,100", "tms", "06:00"], ["Flag registry review", "Thu Oct 8", "plan", "Oct 5"]],
       events: [["Sep 18", "Five tankers sharing their manager named"], ["Oct 8", "Flag registry review", "future"]] },
@@ -121,47 +122,47 @@
     // our sites
     { id: "gebze", kind: "site", col: 2, name: "Gebze plant", place: "Gebze, Türkiye", owner: "murat",
       about: "Makes washers, dishwashers, and dryers for Europe and the Middle East on three lines. All of its PP resin comes from inside the Gulf.",
-      agents: ["Resin suppliers", "Union channels", "Local press", "Stock planner", "Labour relations"], rate: 1.1, ramp: 2,
+      agents: ["Resin suppliers", "Union channels", "Local press", "Stock planner", "Labour relations"], rate: 3.3, ramp: 2,
       inputs: [
-        { what: "PP resin", from: [{ id: "jubail", share: 0.45, via: ["hormuz", "redsea"] }, { id: "mesaieed", share: 0.55, via: ["hormuz", "redsea"] }], cover: 11, frac: 1 },
+        { what: "PP resin", from: [{ id: "jubail", share: 0.378, via: ["hormuz", "redsea"] }, { id: "mesaieed", share: 0.622, via: ["hormuz", "redsea"] }], cover: 11, frac: 1 },
         { what: "Compressor kits", from: [{ id: "kits", share: 1, via: ["jebelali"] }], cover: 5, frac: 0.2 }
       ],
       facts: [["PP resin on hand", "11 days", "sap", "06:00"], ["Compressor kits on hand", "5 days", "sap", "06:00"], ["Lines running", "3 of 3", "mes", "06:02"],
-        ["A day fully stopped costs", "$1.1M", "fin", "Oct 1"], ["People", "1,240", "wd", "Oct 5"]],
+        ["A day fully stopped costs", "$3.3M, $1.1M a line", "fin", "Oct 1"], ["People", "1,240", "wd", "Oct 5"]],
       events: [["Sep 28", "Jubail supplier cuts runs for maintenance"], ["Oct 6", "Cell 4 runs AP-340 trials"], ["Oct 9", "Last day to order Singapore resin", "future"], ["Oct 20", "Union strike vote", "future"]] },
     { id: "pune", kind: "site", col: 2, name: "Pune plant", place: "Pune, India", owner: "vikram",
       about: "Builds fridges and air conditioners. Three-quarters of its HDPE resin comes from Mesaieed, through the strait.",
-      agents: ["Resin suppliers", "Stock planner"], rate: 1.0, ramp: 2,
+      agents: ["Resin suppliers", "Stock planner"], rate: 2.05, ramp: 2,
       inputs: [
         { what: "HDPE resin", from: [{ id: "mesaieed", share: 0.75, via: ["hormuz"] }], cover: 8, frac: 1 },
         { what: "Aluminum coil", from: [{ id: "jebelali", share: 1 }], cover: 12, frac: 0.3 }
       ],
-      facts: [["HDPE resin on hand", "8 days", "sap", "06:00"], ["Aluminum coil on hand", "12 days", "sap", "06:00"], ["A day fully stopped costs", "$1.0M", "fin", "Oct 1"], ["People", "980", "wd", "Oct 5"]] },
+      facts: [["HDPE resin on hand", "8 days", "sap", "06:00"], ["Aluminum coil on hand", "12 days", "sap", "06:00"], ["A day fully stopped costs", "$2.05M", "fin", "Oct 1"], ["People", "980", "wd", "Oct 5"]] },
     { id: "dubaidc", kind: "site", col: 2, name: "Dubai distribution center", place: "Jebel Ali, UAE", owner: "farah",
       about: "Serves the Gulf states and our key accounts, and sells through three Dubai traders. Its stock comes in through Jebel Ali and the feeders.",
-      agents: ["Port agents’ inboxes", "Customer letters", "Stock planner"], rate: 0.52,
+      agents: ["Port agents’ inboxes", "Customer letters", "Stock planner"], rate: 2.0,
       inputs: [{ what: "Finished goods", from: [{ id: "jebelali", share: 0.75 }, { id: "feeders", share: 0.25 }], cover: 9, frac: 1 }],
       facts: [["Stock on hand", "9 days", "kin", "06:00"], ["Share of group revenue", "11%", "fin", "Oct 1"], ["Orders shipping this week", "412", "sap", "06:00"]],
       events: [["Oct 8", "Khor Fakkan booking closes", "future"]] },
     { id: "dammamdc", kind: "site", col: 2, name: "Dammam distribution center", place: "Dammam, Saudi Arabia", owner: "farah",
-      about: "Serves eastern Saudi Arabia. Nothing can be diverted to it from outside the strait.", agents: ["Port agents’ inboxes"], rate: 0.1,
+      about: "Serves eastern Saudi Arabia. Nothing can be diverted to it from outside the strait.", agents: ["Port agents’ inboxes"], rate: 0.82,
       inputs: [{ what: "Finished goods", from: [{ id: "dammamport", share: 1 }], cover: 6, frac: 1 }],
       facts: [["Stock on hand", "6 days", "kin", "06:00"]] },
 
     // products (revenue at risk)
-    { id: "wm8", kind: "product", col: 3, rev: true, name: "HV-WM8 front-load washer", place: "Built in Gebze", owner: "murat", agents: ["Stock planner"], rate: 0.6,
+    { id: "wm8", kind: "product", col: 3, rev: true, name: "HV-WM8 front-load washer", place: "Built in Gebze", owner: "murat", agents: ["Stock planner"], rate: 1.01,
       about: "Our best-selling washer in Europe and the Gulf.", inputs: [{ what: "Washers", from: [{ id: "gebze", share: 1 }], cover: 6, frac: 1 }],
       facts: [["Weeks of finished stock", "Under 1", "kin", "06:00"], ["Revenue a month", "$18M", "sf", "Oct 1"]] },
-    { id: "dw45", kind: "product", col: 3, rev: true, name: "HV-DW45 dishwasher", place: "Built in Gebze", owner: "murat", agents: ["Stock planner"], rate: 0.3,
+    { id: "dw45", kind: "product", col: 3, rev: true, name: "HV-DW45 dishwasher", place: "Built in Gebze", owner: "murat", agents: ["Stock planner"], rate: 0.56,
       about: "Built on Gebze’s Line 2.", inputs: [{ what: "Dishwashers", from: [{ id: "gebze", share: 1 }], cover: 8, frac: 1 }],
       facts: [["Revenue a month", "$9M", "sf", "Oct 1"]] },
-    { id: "fr90", kind: "product", col: 3, rev: true, name: "HV-FR90 French-door fridge", place: "Built in Pune", owner: "vikram", agents: ["Stock planner"], rate: 0.55,
+    { id: "fr90", kind: "product", col: 3, rev: true, name: "HV-FR90 French-door fridge", place: "Built in Pune", owner: "vikram", agents: ["Stock planner"], rate: 1.43,
       about: "Our premium fridge, sold across India and the Gulf.", inputs: [{ what: "Fridges", from: [{ id: "pune", share: 1 }], cover: 5, frac: 1 }],
       facts: [["Revenue a month", "$16M", "sf", "Oct 1"]] },
-    { id: "ac24", kind: "product", col: 3, rev: true, name: "HV-AC24 air conditioner", place: "Built in Pune", owner: "vikram", agents: ["Stock planner"], rate: 0.25,
-      about: "Split air conditioner, sold mostly in the Gulf.", inputs: [{ what: "Air conditioners", from: [{ id: "pune", share: 1 }], cover: 10, frac: 1 }],
+    { id: "ac24", kind: "product", col: 3, rev: true, name: "HV-AC24 air conditioner", place: "Built in Pune", owner: "vikram", agents: ["Stock planner"], rate: 0.75,
+      about: "Split air conditioner, sold mostly in the Gulf.", inputs: [{ what: "Air conditioners", from: [{ id: "pune", share: 1 }], cover: 6, frac: 1 }],
       facts: [["Revenue a month", "$7M", "sf", "Oct 1"]] },
-    { id: "oled55", kind: "product", col: 3, rev: true, name: "HV-OLED55 TV", place: "Made in Ningbo", owner: "layla", agents: ["Customs filings"], rate: 0.32,
+    { id: "oled55", kind: "product", col: 3, rev: true, name: "HV-OLED55 TV", place: "Made in Ningbo", owner: "layla", agents: ["Customs filings"], rate: 0.345,
       about: "Made under contract in Ningbo and landed at Jebel Ali.", inputs: [{ what: "TVs", from: [{ id: "ningbo", share: 1, via: ["jebelali"] }], cover: 10, frac: 1 }],
       facts: [["Revenue a month", "$10M", "sf", "Oct 1"]] },
 
@@ -177,20 +178,20 @@
       facts: [["Share of MENA volume", "14%", "sf", "Oct 1"], ["Onward sales we can trace", "About 60%", "plan", "Oct 5"]] },
 
     // ships and orders (list only)
-    { id: "asterion", kind: "ship", name: "Asterion Dawn", place: "Loading at Jubail, inside the strait", owner: "farah", agents: ["Strait traffic"], rate: 0.02,
+    { id: "asterion", kind: "ship", name: "Asterion Dawn", place: "Loading at Jubail, inside the strait", owner: "farah", agents: ["Strait traffic"], rate: 0.2,
       about: "Carrying PO 7731-044, 4,200 t of PP resin for Gebze.", inputs: [{ what: "Passage", from: [{ id: "hormuz", share: 1 }], cover: 0, frac: 1 }],
       facts: [["Position", "Jubail, loading", "ais", "05:58"], ["Due at Gebze", "October 24", "tms", "05:40"]] },
-    { id: "kestrel", kind: "ship", name: "Kestrel Bay", place: "At anchor, inside the strait", owner: "farah", agents: ["Strait traffic"], rate: 0.02,
+    { id: "kestrel", kind: "ship", name: "Kestrel Bay", place: "At anchor, inside the strait", owner: "farah", agents: ["Strait traffic"], rate: 0.2,
       about: "Carrying PO 7731-051, 2,800 t of HDPE resin for Pune.", inputs: [{ what: "Passage", from: [{ id: "hormuz", share: 1 }], cover: 0, frac: 1 }],
       facts: [["Position", "Off Mesaieed, at anchor", "ais", "05:58"]] },
-    { id: "sable", kind: "ship", name: "Sable Orchid", place: "Inbound, inside the strait", owner: "farah", agents: ["Strait traffic", "Cover broker"], rate: 0.02,
+    { id: "sable", kind: "ship", name: "Sable Orchid", place: "Inbound, inside the strait", owner: "farah", agents: ["Strait traffic", "Cover broker"], rate: 0.2,
       about: "Carrying PO 4471-240, 2,150 fridges for the Dammam DC. Treasury needs its hull value to bind war-risk cover.",
       inputs: [{ what: "Passage", from: [{ id: "hormuz", share: 1 }], cover: 0, frac: 1 }],
       facts: [["Position", "Gulf, 40 nm past the strait", "ais", "05:58"], ["Hull value", "Not sent yet", "plan", "07:10"]] },
-    { id: "corvane", kind: "ship", name: "Corvane Tessaly", place: "Gulf of Oman, can divert", owner: "farah", agents: ["Booking agent"], rate: 0.005,
+    { id: "corvane", kind: "ship", name: "Corvane Tessaly", place: "Gulf of Oman, can divert", owner: "farah", agents: ["Booking agent"], rate: 0.025,
       about: "Carrying PO 4471-208, 1,920 OLED TVs for Jebel Ali. One of the four sailings the diversion would move.",
       inputs: [{ what: "Passage", from: [{ id: "hormuz", share: 1 }], cover: 0, frac: 1 }], facts: [["Position", "Gulf of Oman", "ais", "05:58"]] },
-    { id: "lumen", kind: "ship", name: "Lumen Strait", place: "Gulf of Oman, can divert", owner: "farah", agents: ["Booking agent"], rate: 0.005,
+    { id: "lumen", kind: "ship", name: "Lumen Strait", place: "Gulf of Oman, can divert", owner: "farah", agents: ["Booking agent"], rate: 0.025,
       about: "Carrying PO 4471-233, 3,400 washers for Jebel Ali. One of the four sailings the diversion would move.",
       inputs: [{ what: "Passage", from: [{ id: "hormuz", share: 1 }], cover: 0, frac: 1 }], facts: [["Position", "Gulf of Oman", "ais", "05:58"]] },
     { id: "po044", kind: "order", name: "PO 7731-044", place: "PP resin, 4,200 t, Jubail to Gebze", owner: "aylin", agents: ["Resin buyer"], rate: 0, value: 4.9,
