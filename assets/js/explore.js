@@ -237,7 +237,7 @@
         : x.chance ? pct(x.chance) + " chance it’s hit" : "Not hit by your questions";
       return '<li><button type="button" class="xr' + (o.id === state.o ? " is-on" : "") + '" data-id="' + o.id + '" aria-pressed="' + (o.id === state.o) + '">' +
         (grp ? av(o.id) : "") + '<span class="xr__m"><span class="xr__n">' + esc(o.name) + '</span><span class="xr__s">' + KIND[o.kind] + " · " + sub + "</span></span>" +
-        '<span class="xr__v' + (s > 0.005 && !o.rev ? " red" : "") + '">' + v + "</span></button></li>";
+        '<span class="xr__v' + (s > 0.005 && !o.rev ? " red" : "") + '"' + (/\$/.test(v) ? ' data-mark="finance"' : "") + ">" + v + "</span></button></li>";
     }).join("") : '<li class="xl__none">Nothing matches. Try a place or a kind, such as “resin” or “port”.</li>';
   }
   $("#list").addEventListener("click", function (e) { var b = e.target.closest(".xr"); if (b) pick(b.dataset.id); });
@@ -275,6 +275,8 @@
     else swap(el, render);
   }
 
+  // a fact carries the marking of where it came from (roles.js masks it for roles not cleared for it)
+  function mark(f) { var m = /price|premium|offer|contract|terms/i.test(f[0]) ? "commercial" : f[2] === "fin" ? "finance" : f[2] === "wd" ? "personnel" : ""; return m ? ' data-mark="' + m + '"' : ""; }
   function objHTML(o) {
     var x = EXP[o.id], grp = o.kind === "person" || o.kind === "agent", run = state.q === "exp" ? null : W.runs[state.q];
     var h = '<header class="ob__h"><p class="ob__k"><span class="pill">' + KIND[o.kind] + "</span>" + (o.alt ? '<span class="pill pill--green">A way around</span>' : "") +
@@ -282,9 +284,9 @@
       '<h3 class="ob__t">' + esc(o.name) + '</h3><p class="ob__p">' + esc(o.place) + "</p>" + (o.about ? '<p class="ob__about">' + esc(o.about) + "</p>" : "");
     // figures
     var cover = o.inputs.length ? Math.min.apply(null, o.inputs.map(function (i) { return i.cover; })) : null;
-    h += '<dl class="ob__fig">' + (o.rate || o.rev || grp || x.exp > 0.005 ? "<div><dt>" + (o.rev ? "Revenue at risk, expected" : "Expected loss, all questions") + "</dt><dd>" + money(x.exp) + "</dd></div>" : "") +
+    h += '<dl class="ob__fig">' + (o.rate || o.rev || grp || x.exp > 0.005 ? "<div><dt>" + (o.rev ? "Revenue at risk, expected" : "Expected loss, all questions") + '</dt><dd data-mark="finance">' + money(x.exp) + "</dd></div>" : "") +
       "<div><dt>Chance something hits it</dt><dd>" + pct(x.chance) + "</dd></div>";
-    if (!o.rate && stake(o.id) > 0.005) h += "<div><dt>Riding on it, expected</dt><dd>" + money(stake(o.id)) + "</dd></div>";
+    if (!o.rate && stake(o.id) > 0.005) h += "<div><dt>Riding on it, expected</dt><dd data-mark=\"finance\">" + money(stake(o.id)) + "</dd></div>";
     if (grp) h += "<div><dt>" + (o.kind === "person" ? "Things they own" : "Things it watches") + "</dt><dd>" + (o.kind === "person" ? W.owned(o.id) : W.watched(o.name)).length + "</dd></div>";
     else if (cover != null && o.kind !== "order" && o.kind !== "ship" && o.inputs[0].cover) h += "<div><dt>" + esc(o.inputs[0].what) + " on hand</dt><dd>" + plural(o.inputs[0].cover, "day") + "</dd></div>";
     if (o.agents && o.agents.length) h += '<div class="ob__ag"><dt>Agents on it</dt><dd>' + o.agents.map(function (n) { var a = W.get(W.agentId(n)); return '<button type="button" class="avb" data-go="' + a.id + '" aria-label="' + esc(n) + '">' + av(a.id) + "</button>"; }).join("") + "</dd></div>";
@@ -332,7 +334,7 @@
 
     // facts and timeline
     if (o.facts && o.facts.length) h += '<section class="op"><h4 class="op__t">Facts</h4><table class="fx"><tbody>' + o.facts.map(function (f, n) {
-      return '<tr data-trace="fact:' + o.id + ":" + n + '"><th>' + esc(f[0]) + "</th><td>" + esc(f[1]) + '</td><td class="fx__s">' + esc(W.SYS[f[2]] || f[2]) + (f[3] && f[3] !== "—" ? ", " + esc(f[3]) : "") + "</td></tr>";
+      return '<tr data-trace="fact:' + o.id + ":" + n + '"><th>' + esc(f[0]) + "</th><td" + mark(f) + ">" + esc(f[1]) + '</td><td class="fx__s">' + esc(W.SYS[f[2]] || f[2]) + (f[3] && f[3] !== "—" ? ", " + esc(f[3]) : "") + "</td></tr>";
     }).join("") + "</tbody></table></section>";
     var ev = (o.events || []).slice();
     x.rows.forEach(function (r) {

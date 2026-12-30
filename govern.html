@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Access · Penumbra</title>
+  <meta name="description" content="Who sees what on Penumbra: roles and their limits, the markings that travel with Halvorsen’s data, what each agent may read, draft, or write, and a log of every action.">
+  <link rel="preload" href="assets/fonts/switzer-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/house.css">
+  <link rel="stylesheet" href="assets/css/work.css">
+  <link rel="stylesheet" href="assets/css/connect.css">
+  <link rel="stylesheet" href="assets/css/govern.css">
+  <script src="assets/js/nav.js"></script>
+</head>
+<body class="app house connect-page govern-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="wordmark" href="index.html" aria-label="Penumbra home">
+      <span class="logo" aria-hidden="true"></span>
+      Penumbra
+    </a>
+    <nav class="tabs" aria-label="Product">
+      <a href="briefing.html">daily brief</a>
+      <a href="memo.html">sample memo</a>
+      <a href="team.html">workflows</a>
+      <a href="agents.html">agents</a>
+      <a href="desk.html">desk</a>
+      <a href="ask.html">ask</a>
+      <span class="tabs__group">Platform</span>
+      <a href="explore.html">explorer</a>
+      <a href="connect.html">systems</a>
+      <a href="govern.html" aria-current="page">access</a>
+      <span class="tabs__group">Red Sea demo</span>
+      <a href="redsea.html">at a glance</a>
+      <a href="redsea-report.html">report</a>
+      <a href="redsea-tree.html">tree</a>
+      <span class="tabs__group">Policy demo</span>
+      <a href="policy.html">tracker</a>
+    </nav>
+    <p class="bar__meta"><b>Halvorsen Group</b><span>Tue Oct 6, 06:00 GST</span></p>
+  </header>
+
+  <main id="main" class="page">
+    <header class="xh">
+      <p class="h-kicker">Halvorsen Group, as of Tuesday, October 6, 2026, 09:05 GST</p>
+      <h1 class="xh__title">Who Sees What</h1>
+      <p class="xh__lede">Who can see and do what on Penumbra: each role’s sign-off limit, the markings that travel with
+        Halvorsen’s data into every figure drawn from it, what each agent may read, draft, or write in your systems, and
+        a log of every action taken today.</p>
+      <dl class="cf" id="figs"></dl>
+    </header>
+
+    <!-- 1. roles, and viewing the platform as one -->
+    <section class="sec" id="roles" aria-labelledby="r-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="r-title"><span aria-hidden="true">1</span>Roles</h2>
+        <p class="sec__note">Pick a role to see what it’s cleared for, then view the platform as that person: figures they
+          aren’t cleared for are masked on every page until you switch back.</p>
+      </div>
+      <div class="gr" id="rcards" role="radiogroup" aria-label="Roles"></div>
+      <article class="h-card gr__d" id="rpanel" aria-live="polite"></article>
+    </section>
+
+    <!-- 2. markings -->
+    <section class="sec" id="marks" aria-labelledby="m-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="m-title"><span aria-hidden="true">2</span>Markings</h2>
+        <p class="sec__note">A marking starts on a field in one of your systems and follows it into every forecast, loss,
+          and draft that uses it, so a figure built from contract prices is masked wherever it appears.</p>
+      </div>
+      <div class="h-card gm"><table class="gm__t" id="mtable"></table></div>
+    </section>
+
+    <!-- 3. agent permissions -->
+    <section class="sec" id="agents" aria-labelledby="g-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="g-title"><span aria-hidden="true">3</span>What Agents May Do</h2>
+        <p class="sec__note">For each agent that acts, what it may do in each system and the most it may spend on its own.
+          Drafts wait for a person; writes happen within the limit and are logged under Written Back Today.</p>
+      </div>
+      <div class="cs">
+        <div class="h-card cs__l"><ol class="cs__list" id="alist" aria-label="Agents"></ol></div>
+        <article class="h-card cs__d" id="apanel" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- 4. audit log -->
+    <section class="sec" id="log" aria-labelledby="l-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="l-title"><span aria-hidden="true">4</span>Everything Done Today</h2>
+        <p class="sec__note">Every action by a person or an agent, with what it touched and the figure or decision it
+          belongs to. Changes made on this page are logged too.</p>
+      </div>
+      <div class="cw h-card">
+        <div class="gl__top"><div id="lfilter"></div></div>
+        <table class="cw__t gl__t">
+          <thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Where</th><th>Marking</th></tr></thead>
+          <tbody id="llist"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="gpop" id="pop" role="tooltip"></div>
+
+  <footer class="app-foot">
+    <p>A Penumbra mockup. Halvorsen Group is fictional and every figure is illustrative.</p>
+    <a href="index.html">back to the home page</a>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+
+  <script src="assets/js/roles.js"></script>
+  <script src="assets/js/reveal.js"></script>
+  <script src="assets/js/work.js"></script>
+  <script src="assets/js/world.js"></script>
+  <script src="assets/js/systems.js"></script>
+  <script src="assets/js/govern.js"></script>
+</body>
+</html>

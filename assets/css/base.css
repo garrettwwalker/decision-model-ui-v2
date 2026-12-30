@@ -369,3 +369,13 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--cb-on, var(--ctl
 @keyframes page-in-l { from { opacity: 0; transform: translateX(-72px); } }
 @keyframes page-out-l { to { opacity: 0; transform: translateX(-72px); } }
 @keyframes page-out-r { to { opacity: 0; transform: translateX(72px); } }
+
+/* View as (roles.js): the strip under the top bar while previewing another role, and figures masked by marking */
+.viewas { position: relative; z-index: 4; background: var(--mist, #efe8dd); }
+.viewas__in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; max-width: var(--max, 76rem); margin: 0 auto; padding: 0.6rem var(--gutter, 1.5rem); }
+.viewas__k { font-size: 0.78rem; font-weight: 800; color: var(--accent-ink, #b02a1d); }
+.viewas__t { flex: 1; min-width: 14rem; font-size: 0.82rem; line-height: 1.45; color: var(--ink-2, #4a4540); }
+.viewas .btn-q { background: #fff; }
+.is-masked { position: relative; color: transparent !important; -webkit-text-fill-color: transparent; text-shadow: none !important; user-select: none; border-radius: 0.3em;
+  background: repeating-linear-gradient(135deg, rgba(60, 50, 40, 0.1) 0 4px, rgba(60, 50, 40, 0.04) 4px 8px) !important; }
+.is-masked * { visibility: hidden; }

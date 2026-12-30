@@ -46,12 +46,12 @@
           lead: "The draft in SAP still holds the first quote. Writing the agreed terms makes it the order you sign, and tells the systems that plan around it.",
           fields: [
             ["Quantity", "7,000 t", "4,000 t"],
-            ["Net price", "$1,180 a tonne", "$1,215 a tonne"],
-            ["Order value", "$8.26M", "$4.86M"],
+            ["Net price", "$1,180 a tonne", "$1,215 a tonne", "commercial"],
+            ["Order value", "$8.26M", "$4.86M", "commercial"],
             ["Plant split", "Gebze 4,000 t, Pune 3,000 t", "Gebze 2,400 t, Pune 1,600 t"],
             ["Delivery date", "October 30", "October 20"],
             ["Incoterms", "CIF", "CIF"],
-            ["Terms text", "Seller’s standard terms", "Demurrage free for five days, then shared; a Hormuz closure isn’t force majeure"]
+            ["Terms text", "Seller’s standard terms", "Demurrage free for five days, then shared; a Hormuz closure isn’t force majeure", "commercial"]
           ],
           ripple: [
             ["Kinaxis supply plan", "Gebze’s resin cover goes from 11 days to 26 once the order lands"],

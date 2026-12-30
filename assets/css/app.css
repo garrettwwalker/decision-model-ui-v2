@@ -134,7 +134,7 @@ body.app { min-height: 100vh; }
 /* the tabs tighten as the window narrows and scroll (no bar) rather than push the client name off screen */
 .tabs { display: flex; gap: clamp(0.75rem, 1.1vw, 1.75rem); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-@media (max-width: 1560px) and (min-width: 761px) { .tabs { gap: 0.6rem; } .tabs a { font-size: 0.88rem; } .tabs .tabs__group { padding-left: 0.6rem; font-size: 0.72rem; } .tabs .tabs__group + a { margin-left: -0.15rem; } }
+@media (max-width: 1560px) and (min-width: 761px) { .bar { column-gap: 1.6rem; } .tabs { gap: 0.5rem; } .tabs > a { font-size: 0.83rem; } .tabs .tabs__group { padding-left: 0.6rem; font-size: 0.72rem; } .tabs .tabs__group + a { margin-left: -0.15rem; } }
 .tabs a {
   position: relative;
   display: inline-flex; align-items: center;

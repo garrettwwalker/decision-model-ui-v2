@@ -36,6 +36,7 @@
       <span class="tabs__group">Platform</span>
       <a href="explore.html">explorer</a>
       <a href="connect.html">systems</a>
+      <a href="govern.html">access</a>
       <span class="tabs__group">Red Sea demo</span>
       <a href="redsea.html">at a glance</a>
       <a href="redsea-report.html">report</a>
@@ -117,8 +118,8 @@
         <div class="bl__money">
           <div class="cost">
             <p class="cost__k">If we do nothing</p>
-            <p class="cost__v red"><span data-trace="loss-hormuz">$38.0M</span></p>
-            <p class="cost__what">expected loss at a 27% chance of closure. If the strait does close, a particularly bad shortage (1 in 20 chance) would result in a <b class="red">$343M</b> loss.</p>
+            <p class="cost__v red"><span data-trace="loss-hormuz" data-mark="finance">$38.0M</span></p>
+            <p class="cost__what">expected loss at a 27% chance of closure. If the strait does close, a particularly bad shortage (1 in 20 chance) would result in a <b class="red" data-mark="finance">$343M</b> loss.</p>
             <div class="stack" role="img" aria-label="Expected loss by cause: plant line stops $16.9M, Middle East stock-outs $9.8M, war-risk premiums and bunker fuel $6.7M, and trapped cargo and demurrage $4.5M">
               <span style="--w:16.9"></span><span style="--w:9.8"></span><span style="--w:6.7"></span><span style="--w:4.5"></span>
             </div>
@@ -131,7 +132,7 @@
           </div>
           <div class="cost">
             <p class="cost__k">With the three decisions</p>
-            <p class="cost__v"><span data-trace="protect">$13.0M</span></p>
+            <p class="cost__v"><span data-trace="protect" data-mark="finance">$13.0M</span></p>
             <p class="cost__what">expected loss left once all three changes are made. Together they cost <b>$3.1M</b>.</p>
             <div class="left" role="img" aria-label="Of the $38.0M, the three decisions protect $25.0M and $13.0M is still at risk"><i class="left__risk"></i></div>
             <ul class="stack__key">
@@ -443,6 +444,8 @@
   </footer>
 
   <script src="assets/js/app.js"></script>
+
+  <script src="assets/js/roles.js"></script>
   <script src="assets/js/reveal.js"></script>
   <script src="assets/js/work.js"></script>
   <script src="assets/js/work-tasks.js"></script>

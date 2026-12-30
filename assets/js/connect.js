@@ -83,7 +83,7 @@
         (fixed ? '<div class="ci__foot"><button type="button" class="btn-q" data-reopen>Reopen</button></div>' :
         '<p class="ci__fk">Ways to fix it</p><div class="ci__fixes" role="radiogroup" aria-label="Ways to fix it">' + i.fixes.map(function (f, n) {
           return '<button type="button" role="radio" class="cfx' + (n === pickN ? " is-on" : "") + '" aria-checked="' + (n === pickN) + '" data-n="' + n + '"><i class="cfx__r" aria-hidden="true"></i><span><b>' + esc(f[0]) + "</b><small>" + esc(f[1]) + "</small></span></button>";
-        }).join("") + '</div><div class="ci__foot"><button type="button" class="btn btn--primary btn--sm" data-apply>Make this change</button></div>');
+        }).join("") + '</div><div class="ci__foot"><button type="button" class="btn btn--primary btn--sm" data-apply data-act>Make this change</button></div>');
     };
     if (soft) swap(el, render); else render();
   }
@@ -161,7 +161,7 @@
     if (w.replaced) { el.innerHTML = "<p><b>" + esc(w.rec) + ".</b> This first draft was replaced at " + w.replaced + " with the terms you agreed on your desk; SAP keeps it as the earlier version.</p>"; return; }
     if (w.mine) { el.innerHTML = "<p><b>" + esc(w.rec) + ".</b> Written from your desk. " + esc(w.undo) + '</p><a class="btn-q" href="' + w.link + '&from=systems">Open on your desk</a>'; return; }
     el.innerHTML = "<p><b>" + esc(w.rec) + ".</b> " + esc(undone ? "Undone. " + w.undo : w.status === "Draft" ? "Waits for your call. " + w.undo.replace(/^Deletes/, "Withdrawing it deletes") : w.undo.replace(/^/, "Undo: ")) + (w.protects && !undone ? " Part of a decision that protects $" + w.protects.toFixed(1) + "M." : "") + "</p>" +
-      (undone ? '<button type="button" class="btn-q" data-redo>Put it back</button>' : w.status === "Draft" ? '<a class="btn btn--primary btn--sm" href="' + w.link + '&from=systems">Open the decision</a>' : '<button type="button" class="btn-q" data-undo>Undo</button>');
+      (undone ? '<button type="button" class="btn-q" data-redo>Put it back</button>' : w.status === "Draft" ? '<a class="btn btn--primary btn--sm" href="' + w.link + '&from=systems">Open the decision</a>' : '<button type="button" class="btn-q" data-undo data-act>Undo</button>');
   }
   $("#wlist").addEventListener("click", function (e) { var r = e.target.closest(".cwr"); if (!r) return; st.write = +r.dataset.n; drawWrites(); });
   $("#wlist").addEventListener("keydown", function (e) { var r = e.target.closest(".cwr"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); st.write = +r.dataset.n; drawWrites(); $('#wlist .cwr[data-n="' + r.dataset.n + '"]').focus(); } });

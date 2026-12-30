@@ -260,7 +260,7 @@
         '<span class="dp__acts"><button type="button" class="btn-q" data-plan="back">Cancel</button><button type="button" class="btn btn--primary" data-plan="go">Confirm</button></span></div>';
     }
     return h + '<div class="dp__foot"><p class="dp__sum">' + (lock ? "Review the document above first." : on.length + (on.length > 1 ? " steps" : " step") + (hard ? ", " + hard + " that can’t be undone" : "")) + "</p>" +
-      '<button type="button" class="btn btn--primary"' + (lock ? " disabled" : "") + ' data-plan="' + (hard ? "ask" : "go") + '">' + p.verb + "</button></div>";
+      '<button type="button" class="btn btn--primary"' + (lock ? " disabled" : "") + ' data-act data-plan="' + (hard ? "ask" : "go") + '">' + p.verb + "</button></div>";
   };
   var LOCK = '<svg viewBox="0 0 16 16" width="22" height="22"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.2 7V5.3a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   H.plan = function (e, t, p, s, i) {
@@ -306,15 +306,15 @@
       '<div class="wb"><p class="wb__rec"><b>' + p.sys + "</b><span>" + p.rec + "</span>" + (s.done ? '<span class="pill pill--green">Updated</span>' : '<span class="pill">' + p.state.split(",")[0] + "</span>") + "</p>" +
       '<table class="wb__t"><thead><tr><th>Field</th><th>' + (s.done ? "Before" : "Now in SAP") + "</th><th>" + (s.done ? "In SAP now" : "After") + "</th></tr></thead><tbody>" +
       p.fields.map(function (f) {
-        var ch = f[1] !== f[2];
-        return '<tr class="' + (ch ? "is-ch" : "") + '"><th>' + f[0] + "</th><td>" + (ch ? '<span class="strk' + (after ? " is-on" : "") + (s.run ? " is-draw" : "") + '">' + f[1] + "</span>" : f[1]) + "</td><td>" + (ch ? "<b>" + f[2] + "</b>" : f[2]) + "</td></tr>";
+        var ch = f[1] !== f[2], mk = f[3] ? ' data-mark="' + f[3] + '"' : "";
+        return '<tr class="' + (ch ? "is-ch" : "") + '"><th>' + f[0] + "</th><td>" + (ch ? '<span class="strk' + (after ? " is-on" : "") + (s.run ? " is-draw" : "") + '"' + mk + ">" + f[1] + "</span>" : f[1]) + "</td><td>" + (ch ? "<b" + mk + ">" + f[2] + "</b>" : f[2]) + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
       '<div class="wb__cols"><div><h5>What Else It Changes</h5><ul class="wb__r">' + p.ripple.map(function (r) { return "<li><b>" + r[0] + "</b><span>" + r[1] + "</span></li>"; }).join("") + "</ul></div>" +
       '<div><h5>Checked Before Writing</h5><ul class="wb__c">' + p.checks.map(function (c) { return '<li class="' + (c[1] ? "is-ok" : "is-no") + '"><i aria-hidden="true"></i>' + c[0] + "</li>"; }).join("") + "</ul></div></div>";
-    if (s.done) return h + '<p class="dp__res">' + fill(p.after, t).replace("{time}", s.at || "") + "</p>" + (later ? "" : '<div class="dp__foot"><button type="button" class="btn-q" data-wb="undo">Undo</button></div>');
+    if (s.done) return h + '<p class="dp__res">' + fill(p.after, t).replace("{time}", s.at || "") + "</p>" + (later ? "" : '<div class="dp__foot"><button type="button" class="btn-q" data-wb="undo" data-act>Undo</button></div>');
     if (s.run) return h + busy("Writing to " + p.sys);
     return h + '<div class="dp__foot"><p class="dp__sum">' + (lock ? "Review the document above first." : p.fields.filter(function (f) { return f[1] !== f[2]; }).length + " fields change; nothing is sent to the supplier") + "</p>" +
-      '<button type="button" class="btn btn--primary"' + (lock ? " disabled" : "") + ' data-wb="go">Write to ' + p.sys.split(" ")[0] + "</button></div>";
+      '<button type="button" class="btn btn--primary"' + (lock ? " disabled" : "") + ' data-wb="go" data-act>Write to ' + p.sys.split(" ")[0] + "</button></div>";
   };
   H.write = function (e, t, p, s, i) {
     var b = e.target.closest("[data-wb]"); if (!b) return;

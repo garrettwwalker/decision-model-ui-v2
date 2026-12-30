@@ -620,7 +620,6 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   what it may write, what rides on it, its owner); 3 Written Back Today (every change in Halvorsen's systems, by which
   agent, within your limits or waiting for you; selecting a row gives Undo, or "Open the decision" for a draft); 4 Trace a
   Figure. Fixes and undos persist in `daybreak.connect`, which trace.js reads so a fixed source stops showing as late.
-  With four nav groups the tabs tighten below 1560px (gap 0.6rem, 0.88rem type) so all fit at 1440.
 - Write-back (2026-12-30, Platform phase 3): the desk has a `write` part kind (`R.write`/`H.write` in desk.js; data on
   the part: `sys`, `rec`, `state`, `fields` [field, now, after], `ripple`, `checks`, `after`): the record in Halvorsen's
   system as it is and as it will be (changed values struck through), what else it changes in the other systems, the
@@ -628,6 +627,18 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   version until the next part is done. The Singapore order's step 2 updates SAP draft PO 4500018842 from the 07:30 first
   quote (7,000 t at $1,180) to the agreed terms (4,000 t at $1,215). Written changes go to `daybreak.writes`, which the
   systems page adds to Written Back Today (the draft it replaced reads "Replaced").
+- View as and access (2026-12-30, Platform phase 3): `assets/js/roles.js` (`Roles`: `ROLES`, `MARKS`), loaded on every
+  product page. Roles: you (COO), Aylin (VP Procurement), Farah (port operations), Hanne (Treasurer), a board observer
+  (reads only); markings Commercial, Finance, and Personnel. Viewing as another role (`daybreak.role`) shows a cream
+  "Viewing as" strip under the top bar, masks `[data-mark]` figures the role isn't cleared for (a soft hatched block,
+  `.is-masked` in base.css), and disables `[data-act]` controls for a role that only reads. On Halvorsen's pages every
+  dollar figure in the text counts as Finance and is wrapped and masked as it's drawn (a MutationObserver; SVG charts are
+  left alone). `govern.html` + `govern.css` + `govern.js` ("access" in the Platform nav; "governance" didn't fit):
+  1 Roles (cards like the agents page's question cards; the panel says what each is cleared for, what's masked page by
+  page, and "View as ..."), 2 Markings (where each starts, who's cleared), 3 What Agents May Do (each acting agent's level
+  in each system, None, Read, Draft, or Write, and its own spending limit, as sliding tracks), 4 Everything Done Today
+  (the audit log, filtered by people, agents, or this page; desk write-backs and changes here are logged). State in
+  `daybreak.govern`. The tabs tighten below 1560px (bar column gap 1.6rem, tab gap 0.5rem, 0.83rem type) to fit at 1440.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`
