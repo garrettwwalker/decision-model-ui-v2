@@ -398,7 +398,8 @@
     "brief-map": ["the daily brief", "briefing.html#exposure"],
     "memo-map": ["the options memo", "memo.html#reach"],
     "systems": ["systems", "connect.html#writes"],
-    "govern": ["access", "govern.html"]
+    "govern": ["access", "govern.html"],
+    "rollout": ["rollout", "rollout.html#value"]
   };
   function arrive(notes) {
     var k = new URLSearchParams(location.search).get("from"); if (!k) return null;

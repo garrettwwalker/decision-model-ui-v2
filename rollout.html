@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rollout · Penumbra</title>
+  <meta name="description" content="Halvorsen’s six-week Penumbra rollout: where it stands, what each week must prove, the forecast track record so far, and the decisions it has carried.">
+  <link rel="preload" href="assets/fonts/switzer-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/house.css">
+  <link rel="stylesheet" href="assets/css/work.css">
+  <link rel="stylesheet" href="assets/css/connect.css">
+  <link rel="stylesheet" href="assets/css/govern.css">
+  <link rel="stylesheet" href="assets/css/rollout.css">
+  <script src="assets/js/nav.js"></script>
+</head>
+<body class="app house connect-page govern-page rollout-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="wordmark" href="index.html" aria-label="Penumbra home">
+      <span class="logo" aria-hidden="true"></span>
+      Penumbra
+    </a>
+    <nav class="tabs" aria-label="Product">
+      <a href="briefing.html">daily brief</a>
+      <a href="memo.html">sample memo</a>
+      <a href="team.html">workflows</a>
+      <a href="agents.html">agents</a>
+      <a href="desk.html">desk</a>
+      <a href="ask.html">ask</a>
+      <span class="tabs__group">Platform</span>
+      <a href="explore.html">explorer</a>
+      <a href="connect.html">systems</a>
+      <a href="govern.html">access</a>
+      <a href="rollout.html" aria-current="page">rollout</a>
+      <span class="tabs__group">Red Sea</span>
+      <a href="redsea.html">at a glance</a>
+      <a href="redsea-report.html">report</a>
+      <a href="redsea-tree.html">tree</a>
+      <span class="tabs__group">Policy</span>
+      <a href="policy.html">tracker</a>
+    </nav>
+    <p class="bar__meta"><b>Halvorsen Group</b><span>Tue Oct 6, 06:00 GST</span></p>
+  </header>
+
+  <main id="main" class="page">
+    <header class="xh">
+      <p class="h-kicker">Halvorsen Group, as of Tuesday, October 6, 2026, 09:05 GST</p>
+      <h1 class="xh__title">From Pilot to Every Desk</h1>
+      <p class="xh__lede">Halvorsen’s Penumbra rollout runs six weeks, from reading your systems to agents writing back
+        within limits. It’s in week 4. Each week has to prove something before the next begins, and the forecasts and
+        decisions made so far are scored against what happened.</p>
+      <dl class="cf" id="figs"></dl>
+    </header>
+
+    <!-- 1. the six weeks -->
+    <section class="sec" id="plan" aria-labelledby="p-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="p-title"><span aria-hidden="true">1</span>The Six Weeks</h2>
+        <p class="sec__note">Pick a week to see what it delivers, what it must prove before the next begins, and who
+          signs it off.</p>
+      </div>
+      <div class="h-card rw">
+        <div class="rw__track" id="weeks" role="radiogroup" aria-label="Weeks"></div>
+        <div class="rw__d" id="week" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 2. track record -->
+    <section class="sec" id="record" aria-labelledby="t-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="t-title"><span aria-hidden="true">2</span>Track Record</h2>
+        <p class="sec__note">Every question that has resolved since the first ones went live on September 21, with the chance Totality gave a week
+          before and the planners’ own call at the time.</p>
+      </div>
+      <div class="rt">
+        <div class="h-card rt__cal"><h3 class="rt__h">How Often It Happened</h3><div id="cal"></div><p class="rt__k" id="calk"></p></div>
+        <div class="h-card rt__list">
+          <table class="cw__t rt__t"><thead><tr><th>Question</th><th>Totality</th><th>Planners</th><th>What happened</th></tr></thead><tbody id="res"></tbody></table>
+          <div class="cw__foot" id="resd" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. decisions carried -->
+    <section class="sec" id="value" aria-labelledby="v-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="v-title"><span aria-hidden="true">3</span>Decisions Carried So Far</h2>
+        <p class="sec__note">What each decision made through Penumbra cost, what it was expected to protect, and what it
+          has protected as events played out. Money still riding on an open question is counted at its chance.</p>
+      </div>
+      <div class="cw h-card"><table class="cw__t rv__t"><thead><tr><th>Decided</th><th>Decision</th><th>Cost</th><th>Expected to protect</th><th>Protected so far</th><th>Status</th></tr></thead><tbody id="dec"></tbody><tfoot id="dect"></tfoot></table></div>
+    </section>
+  </main>
+
+  <div class="gpop" id="pop" role="tooltip"></div>
+
+  <footer class="app-foot">
+    <p>A Penumbra mockup. Halvorsen Group is fictional and every figure is illustrative.</p>
+    <a href="index.html">back to the home page</a>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+
+  <script src="assets/js/roles.js"></script>
+  <script src="assets/js/reveal.js"></script>
+  <script src="assets/js/work.js"></script>
+  <script src="assets/js/world.js"></script>
+  <script src="assets/js/systems.js"></script>
+  <script src="assets/js/rollout.js"></script>
+</body>
+</html>

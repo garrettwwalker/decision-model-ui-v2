@@ -639,6 +639,16 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   in each system, None, Read, Draft, or Write, and its own spending limit, as sliding tracks), 4 Everything Done Today
   (the audit log, filtered by people, agents, or this page; desk write-backs and changes here are logged). State in
   `daybreak.govern`. The tabs tighten below 1560px (bar column gap 1.6rem, tab gap 0.5rem, 0.83rem type) to fit at 1440.
+- `rollout.html` + `rollout.css` + `rollout.js` ("rollout", Platform phase 4), in the house style: Halvorsen's six-week
+  rollout, in week 4 (weeks start Sep 14: Connect, First Questions, Agents Report, Agents Draft, Managers' Workflows,
+  Agents Act Within Limits). Head figures; 1 The Six Weeks (a track of weeks, done ink, now red, ahead pale; the chosen
+  week's panel: what it delivers, what it must prove with each check's status linking to where it's checked, e.g. the
+  failing Kinaxis–SAP check on the systems page, and who signs it off); 2 Track Record (twelve resolved questions since
+  September 21, Totality's chance a week before against the planners' call, a calibration chart with both, the average
+  miss in plain words, and selecting a row says what the forecast changed); 3 Decisions Carried So Far (cost, expected,
+  protected so far, status; the resin order joins once it's signed on the desk). Penumbra's take: a rollout is judged by
+  forecasts and decisions, not datasets connected. To fit five Platform tabs at 1440 the nav's group labels read "Red
+  Sea" and "Policy" (no "demo").
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

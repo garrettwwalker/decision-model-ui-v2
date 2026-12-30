@@ -1,0 +1,69 @@
+/* Rollout (rollout.html), after connect.css and govern.css, whose sections, lists, and panels it shares. */
+.cf dd small { font-family: var(--font); font-size: 0.9rem; font-weight: 600; color: var(--ink-3); }
+
+/* 1. the six weeks: a track of week buttons above the chosen week's panel */
+.rw { padding: clamp(1rem, 2vw, 1.5rem); }
+.rw__track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+.rwk { display: grid; align-content: start; gap: 0.25rem; padding: 0.75rem 0.8rem 0.85rem; border: 0; border-radius: var(--r-sm); text-align: left; font: inherit; color: var(--ink); background: none; cursor: pointer; transition: background-color 0.2s ease; }
+.rwk:hover { background: var(--mist); }
+.rwk.is-on { background: var(--accent-soft); }
+.rwk__bar { display: block; height: 6px; margin-bottom: 0.45rem; border-radius: 3px; background: var(--mist-2); }
+.rwk.is-done .rwk__bar { background: var(--ink); }
+.rwk.is-now .rwk__bar { background: linear-gradient(90deg, var(--accent) 40%, var(--mist-2) 40%); }
+.rwk__n { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); }
+.rwk__t { font-family: var(--display); font-size: 1.15rem; line-height: 1.15; }
+.rwk__d { font-size: 0.76rem; color: var(--ink-3); }
+.rwk.is-ahead:not(.is-on):not(:hover) .rwk__t { color: var(--ink-2); }
+.rw__d { padding-top: 1.3rem; }
+.rw__h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem 2.5rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+.rw__h > div { flex: 1; min-width: 18rem; }
+.rw__sign { display: grid; gap: 0.15rem; margin: 0.3rem 0 0; font-size: 0.76rem; font-weight: 600; color: var(--ink-3); text-align: right; }
+.rw__sign b { font-size: 0.92rem; color: var(--ink); }
+.gr__cols h4 small { margin-left: 0.4rem; font-family: var(--font); font-size: 0.76rem; font-weight: 700; color: var(--ink-3); }
+.rw__p { display: grid; margin: 0; padding: 0; list-style: none; }
+.rw__p li + li { border-top: 1px solid var(--line); }
+.rw__p a { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; gap: 0.15rem 0.7rem; padding: 0.7rem 0.4rem; border-radius: var(--r-sm); color: var(--ink); text-decoration: none; font-size: 0.88rem; line-height: 1.4; transition: background-color 0.2s ease; }
+.rw__p a:hover { background: var(--mist); }
+.rw__p .pill { justify-self: start; }
+.rw__p small { grid-column: 2; font-size: 0.78rem; color: var(--ink-3); }
+.rw__after { margin: 1.3rem 0 0; padding: 0.85rem 1rem; border-radius: var(--r-sm); font-size: 0.9rem; line-height: 1.5; color: var(--ink-2); background: var(--mist); }
+.rw__after b { color: var(--ink); }
+
+/* 2. track record */
+.rt { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.rt__cal { position: sticky; top: 5.5rem; padding: 1.2rem 1.3rem 1.3rem; }
+.rt__h { margin: 0 0 0.6rem; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+.rt__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rt__grid { stroke: var(--line); }
+.rt__ax, .rt__lab { font-size: 10px; fill: var(--ink-3); font-family: var(--font); }
+.rt__lab { font-weight: 600; }
+.rt__diag { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: none; opacity: 0.5; }
+.rt__tl { fill: none; stroke: var(--accent); stroke-width: 2; }
+.rt__pl { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.rt__dt { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.rt__dpl { fill: #fff; stroke: var(--ink-2); stroke-width: 1.5; }
+.rv .rt__cal:not(.is-in) .rt__tl, .rv .rt__cal:not(.is-in) .rt__pl { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.rt__tl, .rt__pl { transition: stroke-dashoffset 1.1s cubic-bezier(.3,.7,.3,1); }
+.rt__k { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.8rem 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--ink-2); }
+.rt__key { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--ink); }
+.rt__kt, .rt__kp { width: 10px; height: 10px; border-radius: 50%; }
+.rt__kt { background: var(--accent); }
+.rt__kp { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.rt__list { padding: 0.6rem clamp(0.8rem, 1.8vw, 1.4rem) 1rem; overflow-x: auto; }
+.rt__t { min-width: 560px; }
+.rt__t td small { display: block; margin-top: 0.15rem; font-size: 0.74rem; color: var(--ink-3); }
+.rt__p { font-family: var(--display); font-size: 1.1rem; color: var(--ink-3); white-space: nowrap; }
+.rt__p.is-best { color: var(--ink); }
+
+/* 3. decisions carried */
+.rv__t a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.rv__t a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rv__t td:nth-child(n+3):nth-child(-n+5), .rv__t th:nth-child(n+3):nth-child(-n+5) { text-align: right; font-variant-numeric: tabular-nums; }
+.rv__so { font-weight: 700; }
+.rv__t tfoot td { padding: 0.85rem 0.7rem; border-top: 1px solid var(--line-strong); font-weight: 700; }
+
+@media (max-width: 1000px) {
+  .rw__track { grid-template-columns: repeat(6, minmax(9rem, 1fr)); overflow-x: auto; scrollbar-width: none; }
+  .rt { grid-template-columns: 1fr; }
+  .rt__cal { position: static; }
+}
