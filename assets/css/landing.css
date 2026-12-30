@@ -739,3 +739,9 @@ main, .footer { position: relative; z-index: 2; }
 
 /* phones and tablets: every section heading flush with the gutter, as "Out of the shadow." is (the hang read as a stagger) */
 @media (max-width: 760px) { .engine, .modes, .rigor { --hang: 0rem; } }
+
+/* phones: the rays on a canvas the size of the screen (landing.js, drawRays) in place of the CSS layer, which a phone
+   rastered at low resolution and stretched into stair-steps */
+.has-raycv .eclipse__rays { display: none; }
+.eclipse > .eclipse__raycv { border-radius: 0; pointer-events: none; opacity: calc(var(--burst) * 0.9); }
+.hero__stage:not(.is-burst) .eclipse__raycv { visibility: hidden; }

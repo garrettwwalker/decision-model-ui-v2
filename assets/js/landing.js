@@ -34,6 +34,64 @@
     // out, as if pushed clear of it)
     stage.style.setProperty("--gone", smooth(clamp((p - 0.52) / 0.1, 0, 1)).toFixed(3));
     stage.style.setProperty("--after", (1 - Math.pow(1 - clamp((p - 0.66) / 0.26, 0, 1), 2)).toFixed(3));
+    if (rayCv && b > 0) drawRays(1 - Math.pow(1 - b, 3));
+  }
+
+  /* Phones: the burst's rays drawn on a canvas the size of the screen. As CSS (.eclipse__rays, a conic-gradient mask on a
+     layer over 2,000px square) a phone rastered the mask at low resolution and stretched it, so the rays came out in
+     stair-steps (the user's screenshot, references/10179.png, 2026-12-30). Here the same pattern, the same colors, sectors,
+     thin rays, and radial falloff, is painted at the screen's own density: the angular pattern once per size, then each
+     frame of the burst only the falloff, which grows with it. */
+  var rayCv = null, rayPat = null, rayKey = "", rayK = -1, rayGeo = null;
+  if (lite && window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.createConicGradient) {
+    var raysEl = stage.querySelector(".eclipse__rays");
+    rayCv = document.createElement("canvas"); rayCv.className = "eclipse__raycv"; rayCv.setAttribute("aria-hidden", "true");
+    raysEl.parentNode.insertBefore(rayCv, raysEl.nextSibling);
+    stage.classList.add("has-raycv");
+  }
+  var MARK = [[0, "#ffaa40"], [25, "#ff7a3c"], [45, "#ff5478"], [85, "#ff4438"], [130, "#ff7a3c"], [180, "#ffd25a"], [220, "#ffe07a"],
+              [260, "#ffaa40"], [305, "#ff7aaa"], [335, "#ff5478"], [360, "#ffaa40"]];
+  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+  function markAt(d) { for (var i = 1; i < MARK.length; i++) if (d <= MARK[i][0]) { var a = MARK[i - 1], b = MARK[i], t = (d - a[0]) / (b[0] - a[0]), ca = hex(a[1]), cb = hex(b[1]); return [0, 1, 2].map(function (k) { return Math.round(ca[k] + (cb[k] - ca[k]) * t); }); } return hex(MARK[0][1]); }
+  function tri(d, stops) { // a repeating profile: stops [[deg, alpha] ...] over one period, linear between
+    var per = stops[stops.length - 1][0], x = ((d % per) + per) % per;
+    for (var i = 1; i < stops.length; i++) if (x <= stops[i][0]) { var a = stops[i - 1], b = stops[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / Math.max(1e-6, b[0] - a[0]); }
+    return stops[0][1];
+  }
+  function rayAlpha(d) { // the CSS mask's three conic layers: sectors x (thin rays + offset rays)
+    var sector = tri(d - 10, [[0, 1], [11, 0.3], [19, 1], [31, 0.55], [43, 1]]);
+    var thin = tri(d, [[0, 1], [0.5, 1], [1.3, 0], [4.1, 0]]);
+    var off = tri(d - 1.7, [[0, 0.7], [1.1, 0.7], [2, 0], [7.3, 0]]);
+    return sector * Math.min(1, thin + off * (1 - thin));
+  }
+  function layoutRays() {
+    var er = rayCv.parentNode.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (w * h * dpr * dpr > 4.2e6) dpr = Math.sqrt(4.2e6 / (w * h));
+    rayGeo = { cx: er.left + er.width / 2 - sr.left, cy: er.top + er.height / 2 - sr.top, D: er.height, dpr: dpr };
+    var key = w + "x" + h + "@" + dpr.toFixed(2) + ":" + Math.round(rayGeo.cx) + "," + Math.round(rayGeo.cy);
+    rayCv.style.left = (sr.left - er.left) + "px"; rayCv.style.top = (sr.top - er.top) + "px";
+    rayCv.style.width = w + "px"; rayCv.style.height = h + "px";
+    if (key === rayKey) return;
+    rayKey = key; rayK = -1;
+    rayCv.width = Math.round(w * dpr); rayCv.height = Math.round(h * dpr);
+    rayPat = rayPat || document.createElement("canvas");
+    rayPat.width = rayCv.width; rayPat.height = rayCv.height;
+    var g = rayPat.getContext("2d"), cg = g.createConicGradient(-Math.PI / 2, rayGeo.cx * dpr, rayGeo.cy * dpr);
+    for (var d = 0; d <= 360; d += 0.1) { var c = markAt(d), al = rayAlpha(d); cg.addColorStop(Math.min(1, d / 360), "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + al.toFixed(3) + ")"); }
+    g.clearRect(0, 0, rayPat.width, rayPat.height); g.fillStyle = cg; g.fillRect(0, 0, rayPat.width, rayPat.height);
+  }
+  function drawRays(burst) {
+    var k = 0.62 + burst * 0.62;
+    if (!rayGeo || Math.abs(k - rayK) > 0.002 || rayKey.indexOf(stage.clientWidth + "x") !== 0) layoutRays(); else return;
+    rayK = k;
+    var G = rayGeo, x = rayCv.getContext("2d"), R = 1.1 * k * G.D * G.dpr;
+    x.globalCompositeOperation = "copy"; x.drawImage(rayPat, 0, 0);
+    x.globalCompositeOperation = "destination-in";
+    var rg = x.createRadialGradient(G.cx * G.dpr, G.cy * G.dpr, 0, G.cx * G.dpr, G.cy * G.dpr, R);
+    [[0, 0], [0.18, 0], [0.22, 1], [0.4, 1], [0.62, 0.5], [0.94, 0], [1, 0]].forEach(function (st) { rg.addColorStop(st[0], "rgba(0,0,0," + st[1] + ")"); });
+    x.fillStyle = rg; x.fillRect(0, 0, rayCv.width, rayCv.height);
+    x.globalCompositeOperation = "source-over";
   }
 
   // is the nav's button over the white sun (and not yet under the moon)? Its hover glow is inverted there

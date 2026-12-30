@@ -708,8 +708,10 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   on the split and on the horizon chart alike. (A calibration chart redrawn for the 0.078 Brier score was undone at the
   user's request.) Phones and touch tablets get a lighter page (`lite` in landing.js, the same query at the end of
   landing.css): starfield at 1x with fewer stars at ~10fps, nebulae painted once without their sway, no page grain or
-  glass blur, and still constellation stars; the burst's rays and corona lose their blur and spin there, since as huge
-  blurred or spinning layers they outgrew what a 3x phone rasters at full resolution and came out pixelated. On phones
+  glass blur, and still constellation stars; the burst's corona loses its blur there, and the rays are drawn on a canvas
+  the size of the screen at its own density (`drawRays()` in landing.js, `.eclipse__raycv`; the same colors, sectors,
+  thin rays, and falloff as the CSS mask), since phones rastered the CSS layer's conic-gradient mask at low resolution and
+  stretched it into stair-steps (references/10179.png); removing its blur and spin didn't help. On phones
   and tablets every section heading sits flush with the gutter (`--hang: 0`; the hang read as a stagger), and nothing
   reads under about 13px on phones.
 
