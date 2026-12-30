@@ -61,3 +61,48 @@
   .gr__cols { grid-template-columns: 1fr; }
   .gr__cols > div + div { padding-left: 0; border-left: 0; padding-top: 1.2rem; border-top: 1px solid var(--line); }
 }
+
+/* 4. standing rules: the list with a switch per rule, beside the chosen rule */
+.rul { position: relative; display: flex; align-items: center; gap: 0.3rem; }
+.cs__list .rul + .rul::before { content: ""; position: absolute; top: 0; left: 0.75rem; right: 0.75rem; height: 1px; background: var(--line); }
+.cs__list .rul.is-on::before, .cs__list .rul.is-on + .rul::before { opacity: 0; }
+.rul .csr { flex: 1; min-width: 0; }
+.rul .csr::before { display: none; }
+.rul .csr__m b { font-weight: 700; line-height: 1.35; }
+.rul.is-off .csr__m { opacity: 0.55; }
+.rul__sw { flex: none; padding-right: 0.5rem; }
+.rr__t span { color: var(--ink-3); }
+.rr__lvl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-top: 1rem; }
+.rr__lvl > span { font-size: 0.8rem; font-weight: 700; color: var(--ink-3); }
+.govern-page .nd { display: inline-flex; align-items: center; gap: 0.2rem; padding: 3px; border-radius: 999px; background: var(--track); }
+.govern-page .nd button { width: 30px; height: 30px; border: 0; border-radius: 50%; font: inherit; font-size: 1rem; font-weight: 700; color: var(--ink); background: #fff; box-shadow: var(--shadow-sm); cursor: pointer; touch-action: manipulation; user-select: none; transition: transform 0.15s ease; }
+.govern-page .nd button:active { transform: scale(0.92); }
+.govern-page .nd button:disabled { opacity: 0.5; cursor: default; }
+.nd__v { min-width: 5.4rem; font-size: 0.82rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.rr__sec { margin-top: 1.3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.rr__sec h4 { margin: 0 0 0.7rem; font-family: var(--display); font-weight: 400; font-size: 1.3rem; }
+.rr__svg { display: block; width: 100%; height: auto; }
+.rr__z { fill: var(--accent-soft); opacity: 0.7; }
+.rr__lv { stroke: var(--accent); stroke-width: 1.5; }
+.rr__ln { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.rv #rpane:not(.is-in) .rr__ln { stroke-dasharray: 1; stroke-dashoffset: 1; }
+#rpane .rr__ln { transition: stroke-dashoffset 1.1s cubic-bezier(.3,.7,.3,1); }
+.rr__f { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+.rr__ax { font-size: 10px; fill: var(--ink-3); font-family: var(--font); }
+.rr__sum { margin: 0.7rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink-2); }
+.rr__sum b { color: var(--ink); }
+.rr__then { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: rt; }
+.rr__then li { display: grid; grid-template-columns: 1.6rem 1fr auto; align-items: baseline; gap: 0.15rem 0.7rem; padding: 0.65rem 0; font-size: 0.9rem; line-height: 1.4; counter-increment: rt; }
+.rr__then li + li { border-top: 1px solid var(--line); }
+.rr__then li::before { content: counter(rt); grid-row: span 2; font-family: var(--display); font-size: 1.1rem; color: var(--ink-3); }
+.rr__then .pill { grid-column: 3; grid-row: 1; }
+.rr__by { grid-column: 2; font-size: 0.8rem; color: var(--ink-3); }
+.rr__who { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; }
+.rr__who > div + div { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.rr__who p { margin: 0; font-size: 0.92rem; }
+.rr__who .rr__note { margin-top: 0.6rem; font-size: 0.82rem; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .rr__who { grid-template-columns: 1fr; }
+  .rr__who > div + div { padding-left: 0; border-left: 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+}
+.rul__sw input:not(:checked) + .switch__ui { background: var(--mist-3); }

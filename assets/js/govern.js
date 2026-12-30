@@ -215,6 +215,7 @@
   seg($("#lfilter"), [["all", "All"], ["person", "People"], ["agent", "Agents"], ["gov", "This page"]], st.filter, function (v) { st.filter = v; drawLog(true); }, "Filter the log");
   $("#lfilter").querySelectorAll("button").forEach(function (b) { b.removeAttribute("data-act"); });
 
+  window.GovLog = log; // the standing rules (rules.js) log their changes here
   drawFigs(); drawCards(); drawRole(); drawMarks(); drawAgents(); drawAgent(); drawLog();
   if (window.CountIn) CountIn("#figs dd");
   if (window.Work) Work.arrive({});

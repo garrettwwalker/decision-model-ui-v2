@@ -39,7 +39,7 @@
     { n: 6, name: "Agents Act Within Limits", dates: "Oct 19 to 23",
       lead: "Writes go live for three agents within the limits set on the access page, every change logged and reversible, and the audit committee reviews the controls.",
       gives: [["Writes", "The booking agent, customer letters, and feeder rebooking"], ["Automations", "Standing rules, each with an owner"], ["Board report", "The track record and decisions carried"]],
-      prove: [["Undo tested on every kind of write", "todo", "connect.html#writes"], ["The audit committee signs off on the controls", "todo", "govern.html"]],
+      prove: [["Undo tested on every kind of write", "todo", "connect.html#writes"], ["Each standing rule replayed and signed off by its owner", "todo", "govern.html#rules-sec"], ["The audit committee signs off on the controls", "todo", "govern.html"]],
       sign: "You and the audit committee" }
   ];
   var STAT = { done: ["Done", "pill--green"], doing: ["Under way", "pill--amber"], fail: ["Failing", "pill--red"], todo: ["Ahead", ""] };

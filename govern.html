@@ -92,10 +92,20 @@
       </div>
     </section>
 
-    <!-- 4. audit log -->
+    <!-- 4. standing rules -->
+    <section class="sec" id="rules-sec" aria-labelledby="u-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="u-title"><span aria-hidden="true">4</span>Standing Rules</h2>
+        <p class="sec__note">Rules that run when something crosses a level, including a forecast. Each has an owner, asks
+          first or runs on its own within the agents’ limits, and can be replayed against the last 90 days.</p>
+      </div>
+      <div class="cs" id="rules"></div>
+    </section>
+
+    <!-- 5. audit log -->
     <section class="sec" id="log" aria-labelledby="l-title">
       <div class="sec__head">
-        <h2 class="sec__title" id="l-title"><span aria-hidden="true">4</span>Everything Done Today</h2>
+        <h2 class="sec__title" id="l-title"><span aria-hidden="true">5</span>Everything Done Today</h2>
         <p class="sec__note">Every action by a person or an agent, with what it touched and the figure or decision it
           belongs to. Changes made on this page are logged too.</p>
       </div>
@@ -124,5 +134,6 @@
   <script src="assets/js/world.js"></script>
   <script src="assets/js/systems.js"></script>
   <script src="assets/js/govern.js"></script>
+  <script src="assets/js/rules.js"></script>
 </body>
 </html>

@@ -637,8 +637,15 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   1 Roles (cards like the agents page's question cards; the panel says what each is cleared for, what's masked page by
   page, and "View as ..."), 2 Markings (where each starts, who's cleared), 3 What Agents May Do (each acting agent's level
   in each system, None, Read, Draft, or Write, and its own spending limit, as sliding tracks), 4 Everything Done Today
-  (the audit log, filtered by people, agents, or this page; desk write-backs and changes here are logged). State in
+  (the audit log, filtered by people, agents, or this page; desk write-backs and changes here are logged; it's section
+  5 now, after Standing Rules). State in
   `daybreak.govern`. The tabs tighten below 1560px (bar column gap 1.6rem, tab gap 0.5rem, 0.83rem type) to fit at 1440.
+- Standing rules (2026-12-30, Platform phase 5): `assets/js/rules.js`, section 4 of the access page (the nav had no room
+  for a page). "When X, then Y": X can be a forecast crossing a level (Hormuz above 35%), a source late, a stock level,
+  a price, or a listing. Each has an owner, Ask first or Run on its own (a sliding track), steps marked Draft or Write,
+  and "If It Had Been On": the last 90 days (Jul 9 to Oct 6) charted against the level with where it would have fired,
+  the level on a −/+ nudge (held to repeat) that replays it. Each rule has a switch in the list. State in
+  `daybreak.rules`; changes go to the log through `window.GovLog`.
 - `rollout.html` + `rollout.css` + `rollout.js` ("rollout", Platform phase 4), in the house style: Halvorsen's six-week
   rollout, in week 4 (weeks start Sep 14: Connect, First Questions, Agents Report, Agents Draft, Managers' Workflows,
   Agents Act Within Limits). Head figures; 1 The Six Weeks (a track of weeks, done ink, now red, ahead pale; the chosen
