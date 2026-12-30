@@ -393,7 +393,10 @@
     "memo": ["the options memo", "memo.html#respond"],
     "workflows": ["workflows", "team.html#waiting"],
     "agents": ["Agents at Work", "agents.html#work"],
-    "agents-queue": ["your agents’ queue", "agents.html#waiting"]
+    "agents-queue": ["your agents’ queue", "agents.html#waiting"],
+    "explore": ["the explorer", "explore.html"],
+    "brief-map": ["the daily brief", "briefing.html#exposure"],
+    "memo-map": ["the options memo", "memo.html#reach"]
   };
   function arrive(notes) {
     var k = new URLSearchParams(location.search).get("from"); if (!k) return null;

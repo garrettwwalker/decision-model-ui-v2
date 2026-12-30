@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Explorer · Penumbra</title>
+  <meta name="description" content="Everything Penumbra tracks for Halvorsen Group, from suppliers and routes to plants, products, and customers, ranked by what your questions could cost each one.">
+  <link rel="preload" href="assets/fonts/switzer-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/house.css">
+  <link rel="stylesheet" href="assets/css/work.css">
+  <link rel="stylesheet" href="assets/css/explore.css">
+  <script src="assets/js/nav.js"></script>
+</head>
+<body class="app house explore-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="wordmark" href="index.html" aria-label="Penumbra home">
+      <span class="logo" aria-hidden="true"></span>
+      Penumbra
+    </a>
+    <nav class="tabs" aria-label="Product">
+      <a href="briefing.html">daily brief</a>
+      <a href="memo.html">sample memo</a>
+      <a href="team.html">workflows</a>
+      <a href="agents.html">agents</a>
+      <a href="desk.html">desk</a>
+      <a href="ask.html">ask</a>
+      <span class="tabs__group">Platform</span>
+      <a href="explore.html" aria-current="page">explorer</a>
+      <span class="tabs__group">Red Sea demo</span>
+      <a href="redsea.html">at a glance</a>
+      <a href="redsea-report.html">report</a>
+      <a href="redsea-tree.html">tree</a>
+      <span class="tabs__group">Policy demo</span>
+      <a href="policy.html">tracker</a>
+    </nav>
+    <p class="bar__meta"><b>Halvorsen Group</b><span>Tue Oct 6, 06:00 GST</span></p>
+  </header>
+
+  <main id="main" class="page">
+    <header class="xh">
+      <p class="h-kicker">Halvorsen Group, as of Tuesday, October 6, 2026, 06:00 GST</p>
+      <h1 class="xh__title">Everything We Run</h1>
+      <p class="xh__lede">Every supplier, route, plant, product, and customer Penumbra tracks for Halvorsen, joined by what
+        flows between them. Each is ranked by what your questions could cost it, so the things worth a look come first.</p>
+    </header>
+
+    <!-- 1. The network, under today's expected losses or one question's scenario -->
+    <section class="sec" id="network" aria-labelledby="n-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="n-title"><span aria-hidden="true">1</span>How It Connects</h2>
+        <p class="sec__note">Pick a question to see what it would stop, and when. Pick anything in the network to open it below.</p>
+      </div>
+      <div class="net h-card">
+        <div class="net__top">
+          <div id="scen"></div>
+          <p class="net__sum" id="net-sum" aria-live="polite"></p>
+        </div>
+        <div class="net__scroll">
+          <svg class="net__svg" id="net" role="img" aria-label="Halvorsen’s network, from suppliers to customers"></svg>
+        </div>
+        <ul class="net__key" aria-label="Key">
+          <li><i class="k k--off"></i>Where the question strikes</li>
+          <li><i class="k k--hit"></i>Runs short, deeper as the loss grows</li>
+          <li><i class="k k--line"></i>Supply that stops</li>
+          <li><i class="k k--alt"></i>A way around, not in use yet</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Everything we track: the list on the left, the chosen object across the rest -->
+    <section class="sec" id="objects" aria-labelledby="o-title">
+      <div class="sec__head">
+        <h2 class="sec__title" id="o-title"><span aria-hidden="true">2</span>Everything We Track</h2>
+      </div>
+      <div class="xo">
+        <div class="xl h-card">
+          <div class="xl__tools">
+            <input class="xl__q" id="q" type="search" placeholder="Search names and places" aria-label="Search names and places" autocomplete="off">
+            <div id="kinds"></div>
+          </div>
+          <ol class="xl__list" id="list" aria-label="Everything we track"></ol>
+        </div>
+        <article class="ob h-card" id="obj" aria-live="polite"></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="gpop" id="pop" role="tooltip"></div>
+
+  <footer class="app-foot">
+    <p>A Penumbra mockup. Halvorsen Group is fictional and every figure is illustrative.</p>
+    <a href="index.html">back to the home page</a>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/reveal.js"></script>
+  <script src="assets/js/work.js"></script>
+  <script src="assets/js/world.js"></script>
+  <script src="assets/js/explore.js"></script>
+</body>
+</html>

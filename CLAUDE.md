@@ -575,6 +575,33 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   queue's booking and cover; the brief reads the desk's state (`daybreak.desk`) for its progress and marks a decision made
   when its desk task is done. Section 2, priorities (drag or arrow keys to reorder) and risk appetite (three pickers), redraws
   what Totality recommends and reorders the queue. The memo, workflows, and the other agent asks still use the side panel.
+- Platform (2026-12-30): a fourth nav group, "Platform", for the layer under a real deployment, after the user asked to
+  move the demo closer to deployment and implementation, using the better parts of Palantir Foundry as inspiration (the
+  2022 Foundry demo and AIP) but not cloning it: each piece leans on what Penumbra does better (forecasts, money, decisions
+  as work, agents). The plan, in order: 1 the explorer, 2 lineage ("trace a figure") and a systems page, 3 write-back
+  steps and "View as" roles, 4 a rollout page with the track record, 5 automations. The user chose to keep deployment in
+  the demo and to name Halvorsen's real systems (SAP S/4HANA, Siemens Opcenter, Kinaxis, Workday, Salesforce, Spire AIS,
+  Lloyd's List; customer systems only, never Penumbra's own vendors or methods).
+- `assets/js/world.js` (`World`) is the single source for everything Penumbra tracks for Halvorsen: sites, suppliers, routes,
+  ports, ships, orders, products, customers, contracts, people, and agents (the agents page's pool, in its order, so each
+  keeps its color), their links, the facts on each with the system and time it came from (`SYS`), the work open on each
+  across the platform (`WORK`), and the ways around (`WAYS`). Its flow model takes objects offline per question (`off`),
+  adds costs outside the flow (`fixed`), and runs stock (`cover`) down day by day through each object's `inputs`; plants
+  restart after `ramp` days. Under the Hormuz closure the losses add to the brief's $38.0M; products and customers count
+  revenue at risk, kept apart. New pages should read objects from it rather than keep their own copies.
+- `explore.html` + `assets/css/explore.css` + `assets/js/explore.js` ("explorer"), in the house style: Penumbra's object
+  explorer, ordered by what your questions could cost each thing rather than searched cold. 1 How It Connects: the
+  network in five columns (suppliers, routes and ports, our sites, products, customers) on one white card, under
+  "Expected" or one question's scenario (a cream track): where the question strikes in ink, what runs short on the red
+  ramp, the supply it stops in red, the ways around pale; routes and suppliers show what rides on them. 2 Everything We
+  Track: the list (search, a kind track, rows ranked by expected loss, the chosen one the pale red wash) beside the
+  object's page: figures, What's Ahead (each question's chance, what it would do and when, the loss, Totality's read),
+  What It Draws On and What Draws on It, If It Goes Down (1, 3, or 6 weeks and a −/+ nudge, held to repeat), Ways Around,
+  Work Under Way (links into the desk, workflows, the brief, the memo), Facts with their source system, a timeline, and
+  questions for the Totality engine. People and agents get pages of what they own or watch. `?o=` and `?q=` pick the
+  object and question. The brief's section 3 ("See the whole network") and the memo map's places ("Open in the explorer")
+  lead in, with `from=brief-map` and `memo-map` strips back. The tabs tighten and scroll rather than push the client name
+  off screen now that the nav has four groups.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

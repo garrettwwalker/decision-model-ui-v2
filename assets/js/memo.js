@@ -645,6 +645,9 @@
       });
       side.appendChild(ul);
     }
+    // the same place in the explorer, where everything Penumbra tracks for Halvorsen has its own page
+    var XID = { gebze: "gebze", pune: "pune", hub: "dubaidc", feeders: "feeders", jubail: "jubail", mesaieed: "mesaieed", traders: "traders", sg: "sgresin", ulsan: "ulsan" };
+    if (XID[p.id]) { var xo = el("a", "btn-q atlas__x", "Open in the explorer"); xo.href = "explore.html?o=" + XID[p.id] + "&from=memo-map"; side.appendChild(xo); }
     var back = el("button", "atlas__back", "Back to the scenario"); back.type = "button";
     back.addEventListener("click", function () { pick(null); });
     side.appendChild(back);

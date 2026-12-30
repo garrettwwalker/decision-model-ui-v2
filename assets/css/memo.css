@@ -589,3 +589,6 @@
 /* an option's groundwork is worked in the shared Work panel (work.css); its button says how far along it is */
 .plan__go { display: grid; justify-items: end; gap: 0.35rem; flex: none; }
 .plan__go .btn.is-sent { background: var(--ink); }
+
+/* a place on the map opens its page in the explorer */
+.atlas__x { margin: 1rem 0 0; }

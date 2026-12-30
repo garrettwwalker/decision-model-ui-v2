@@ -131,7 +131,10 @@ body.app { min-height: 100vh; }
 }
 .bar .wordmark { font-size: 1.3rem; }
 
-.tabs { display: flex; gap: 1.75rem; }
+/* the tabs tighten as the window narrows and scroll (no bar) rather than push the client name off screen */
+.tabs { display: flex; gap: clamp(0.75rem, 1.1vw, 1.75rem); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 1560px) and (min-width: 761px) { .tabs a { font-size: 0.9rem; } .tabs__group { font-size: 0.74rem; } }
 .tabs a {
   position: relative;
   display: inline-flex; align-items: center;
@@ -142,7 +145,7 @@ body.app { min-height: 100vh; }
 }
 .tabs a:hover { opacity: 1; }
 .tabs__group { /* the Red Sea demo's pages, set apart from the main tour by a hairline and a small label */
-  display: inline-flex; align-items: center; min-height: 44px; padding-left: 1.75rem;
+  display: inline-flex; align-items: center; min-height: 44px; padding-left: clamp(0.75rem, 1.1vw, 1.75rem);
   border-left: 1px solid var(--line-strong); margin-left: -0.25rem;
   font-size: 0.78rem; color: var(--fg-2); white-space: nowrap;
 }
