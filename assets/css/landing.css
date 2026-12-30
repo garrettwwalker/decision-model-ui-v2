@@ -711,9 +711,13 @@ main, .footer { position: relative; z-index: 2; }
    constellation's stars hold still without their glow */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
   .pn { --glass: none; --card: rgba(22, 24, 31, 0.92); }
-  .grain::after, .hero__stage::after { display: none; }
+  .grain::after { display: none; }
   .pn .note, .swan, .split__q, .part, .contact__form { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .eclipse__corona { filter: blur(12px); }
+  /* the rays (over 2,000px square) and the corona (over 3,000px wide) are far larger than a phone's screen; blurred or
+     spinning, each became one offscreen surface, which at a phone's 3x density outgrew what the browser rasters at full
+     resolution, so the rays came out pixelated (the user's report, 2026-12-30). Unblurred and still, they paint in tiles
+     at full resolution; the masks' soft stops stand in for the blur */
+  .eclipse__corona { filter: none; }
   .eclipse__rays { filter: none; animation: none; }
   .cst__star { filter: none; animation: none; }
   .cst__dust { animation: none; }
@@ -731,5 +735,7 @@ main, .footer { position: relative; z-index: 2; }
   .horizon__ax { font-size: 10px; }
   .horizon__lab, .edge__lab { font-size: 11px; }
   .contact__title { font-size: clamp(2.2rem, 9.6vw, 3.4rem); }
-  .engine__title { font-size: min(9.2vw, 2.45rem); } /* "Best-in-the-business" holds together (non-breaking hyphens) and fits */
 }
+
+/* phones and tablets: every section heading flush with the gutter, as "Out of the shadow." is (the hang read as a stagger) */
+@media (max-width: 760px) { .engine, .modes, .rigor { --hang: 0rem; } }

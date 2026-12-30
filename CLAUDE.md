@@ -702,14 +702,16 @@ no tests. To preview, open `index.html` in a browser; there's no server.
 
 - Landing changes (2026-12-30, the user's list): the mark on the landing is plain white (`.pn .logo`), and every page's
   favicon is the black mark (`assets/img/favicon.svg`, in the build's `FILES`). The engine section is headed "The
-  foundation: Best-in-the-business forecasting." (non-breaking hyphens; on phones the heading shrinks to fit); its steps
-  say "we split" with no declining, "Three engines", and the platform "builds calibrated probabilities with causal chains
-  and error bars". The landing never names the engines: they're "Engine 1" (was judgment, peach), "Engine 2" (telemetry,
-  butter), and "Engine 3" (procedure, pink), on the split and on the horizon chart alike. The calibration chart is drawn
-  for its Brier score of 0.078 (1,336 forecasts, most near 0% or 100%: the end dots are largest, the sparse middle bands
-  scatter a little). Phones and touch tablets get a lighter page (`lite` in landing.js, the same query at the end of
-  landing.css): starfield at 1x with fewer stars at ~10fps, nebulae painted once without their sway, no grain or glass
-  blur, a lighter corona blur, still rays, and still constellation stars. On phones nothing reads under about 13px.
+  foundation: Best-in-class forecasting." (non-breaking hyphens); its steps say "we split" with no declining, "Three
+  engines", and the platform "builds calibrated probabilities with causal chains and error bars". The landing never names
+  the engines: they're "Engine 1" (was judgment, peach), "Engine 2" (telemetry, butter), and "Engine 3" (procedure, pink),
+  on the split and on the horizon chart alike. (A calibration chart redrawn for the 0.078 Brier score was undone at the
+  user's request.) Phones and touch tablets get a lighter page (`lite` in landing.js, the same query at the end of
+  landing.css): starfield at 1x with fewer stars at ~10fps, nebulae painted once without their sway, no page grain or
+  glass blur, and still constellation stars; the burst's rays and corona lose their blur and spin there, since as huge
+  blurred or spinning layers they outgrew what a 3x phone rasters at full resolution and came out pixelated. On phones
+  and tablets every section heading sits flush with the gutter (`--hang: 0`; the hang read as a stagger), and nothing
+  reads under about 13px on phones.
 
 ## Product messaging
 
