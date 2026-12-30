@@ -621,6 +621,13 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   agent, within your limits or waiting for you; selecting a row gives Undo, or "Open the decision" for a draft); 4 Trace a
   Figure. Fixes and undos persist in `daybreak.connect`, which trace.js reads so a fixed source stops showing as late.
   With four nav groups the tabs tighten below 1560px (gap 0.6rem, 0.88rem type) so all fit at 1440.
+- Write-back (2026-12-30, Platform phase 3): the desk has a `write` part kind (`R.write`/`H.write` in desk.js; data on
+  the part: `sys`, `rec`, `state`, `fields` [field, now, after], `ripple`, `checks`, `after`): the record in Halvorsen's
+  system as it is and as it will be (changed values struck through), what else it changes in the other systems, the
+  checks it passed (vendor, material, the agent's permission, your limit), then "Write to SAP"; Undo restores the earlier
+  version until the next part is done. The Singapore order's step 2 updates SAP draft PO 4500018842 from the 07:30 first
+  quote (7,000 t at $1,180) to the agreed terms (4,000 t at $1,215). Written changes go to `daybreak.writes`, which the
+  systems page adds to Written Back Today (the draft it replaced reads "Replaced").
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

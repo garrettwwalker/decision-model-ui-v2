@@ -67,7 +67,7 @@
   T.forEach(function (t) { BY[t.id] = t; });
   function st(t) {
     var s = S.t[t.id];
-    if (!s) s = S.t[t.id] = { p: t.parts.map(function () { return {}; }) };
+    if (!s || s.p.length !== t.parts.length) s = S.t[t.id] = { p: t.parts.map(function () { return {}; }) };
     return s;
   }
   function ps(t, i) { return st(t).p[i]; }
@@ -288,6 +288,41 @@
       });
     })(0);
   }
+
+  /* a write-back: the record in Halvorsen's system as it is and as it will be, what else it changes, the checks it
+     passed, then one button that writes it; Undo restores the earlier version until the next part is done. Written
+     changes are shared with the systems page (daybreak.writes). */
+  var WKEY = "daybreak.writes";
+  function logWrite(t, p, at, undo) {
+    try {
+      var list = JSON.parse(localStorage.getItem(WKEY) || "[]").filter(function (w) { return w.id !== t.id + ":" + p.rec; });
+      if (!undo) list.push({ id: t.id + ":" + p.rec, t: at, sys: p.sysId, rec: p.rec, change: p.fields.filter(function (f) { return f[1] !== f[2]; }).map(function (f) { return f[0] + " " + f[2]; }).slice(0, 2).join("; ").replace(/^./, function (c) { return c; }), by: "You, through " + p.by, ok: "Your call on the desk", undo: "Restores the version from " + p.state.replace(/^.*created (\d\d:\d\d).*$/, "$1") + ".", link: "desk.html?task=" + t.id });
+      localStorage.setItem(WKEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+  R.write = function (t, p, s, i, lock) {
+    var later = t.parts[i + 1] && ps(t, i + 1).done, after = s.done || s.run;
+    var h = '<p class="pl__lead">' + p.lead + "</p>" +
+      '<div class="wb"><p class="wb__rec"><b>' + p.sys + "</b><span>" + p.rec + "</span>" + (s.done ? '<span class="pill pill--green">Updated</span>' : '<span class="pill">' + p.state.split(",")[0] + "</span>") + "</p>" +
+      '<table class="wb__t"><thead><tr><th>Field</th><th>' + (s.done ? "Before" : "Now in SAP") + "</th><th>" + (s.done ? "In SAP now" : "After") + "</th></tr></thead><tbody>" +
+      p.fields.map(function (f) {
+        var ch = f[1] !== f[2];
+        return '<tr class="' + (ch ? "is-ch" : "") + '"><th>' + f[0] + "</th><td>" + (ch ? '<span class="strk' + (after ? " is-on" : "") + (s.run ? " is-draw" : "") + '">' + f[1] + "</span>" : f[1]) + "</td><td>" + (ch ? "<b>" + f[2] + "</b>" : f[2]) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<div class="wb__cols"><div><h5>What Else It Changes</h5><ul class="wb__r">' + p.ripple.map(function (r) { return "<li><b>" + r[0] + "</b><span>" + r[1] + "</span></li>"; }).join("") + "</ul></div>" +
+      '<div><h5>Checked Before Writing</h5><ul class="wb__c">' + p.checks.map(function (c) { return '<li class="' + (c[1] ? "is-ok" : "is-no") + '"><i aria-hidden="true"></i>' + c[0] + "</li>"; }).join("") + "</ul></div></div>";
+    if (s.done) return h + '<p class="dp__res">' + fill(p.after, t).replace("{time}", s.at || "") + "</p>" + (later ? "" : '<div class="dp__foot"><button type="button" class="btn-q" data-wb="undo">Undo</button></div>');
+    if (s.run) return h + busy("Writing to " + p.sys);
+    return h + '<div class="dp__foot"><p class="dp__sum">' + (lock ? "Review the document above first." : p.fields.filter(function (f) { return f[1] !== f[2]; }).length + " fields change; nothing is sent to the supplier") + "</p>" +
+      '<button type="button" class="btn btn--primary"' + (lock ? " disabled" : "") + ' data-wb="go">Write to ' + p.sys.split(" ")[0] + "</button></div>";
+  };
+  H.write = function (e, t, p, s, i) {
+    var b = e.target.closest("[data-wb]"); if (!b) return;
+    if (b.dataset.wb === "go") {
+      s.run = true; s.touched = true; redraw(t, i);
+      later(1100, function () { s.run = false; s.done = true; s.at = clock(1); logWrite(t, p, s.at); redraw(t, i); toast("Written to " + p.sys); });
+    } else { s.done = false; s.at = null; logWrite(t, p, null, true); redraw(t, i); toast("Restored the earlier version in " + p.sys); }
+  };
 
   /* QA Vision's images: a gallery of lids, a scan to play and scrub, marks you place, its call to agree with or overrule */
   var LIM = 1.2;
@@ -715,7 +750,8 @@
     "brief:bridge": "The bridge-buy is the Singapore resin order, ready for your signature.",
     "brief:divert": "The diversion is the Freight Broker’s plan, waiting for your approval.",
     "brief:cover": "The war-risk binder and Treasury’s plan to bind it.",
-    "agents-queue": "Bigger changes your agents queued, worked here in full."
+    "agents-queue": "Bigger changes your agents queued, worked here in full.",
+    "systems": "The draft written back to Halvorsen’s systems waits on this decision."
   });
   if (want && BY[want]) setTimeout(function () { var y = $("#waiting").getBoundingClientRect().top + scrollY - 80; scrollTo({ top: y, behavior: "auto" }); }, 0);
 })();

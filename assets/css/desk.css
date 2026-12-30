@@ -417,3 +417,31 @@
   .dp__foot--ok { animation: none; }
   .strk, .fc__ev li.is-new .strk, .fc__ev li.is-new .fc__w > *, .pa__t, .pa__dd { transition: none; animation: none; }
 }
+
+/* a write-back: the record in Halvorsen's system, before and after, what else it changes, and the checks it passed */
+.wb { padding: 0.2rem 0 0.4rem; }
+.wb__rec { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; margin: 0 0 0.4rem; font-size: 0.86rem; }
+.wb__rec b { font-weight: 700; }
+.wb__rec span:not(.pill) { color: var(--ink-2); }
+.wb__t { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.wb__t thead th { padding: 0.55rem 0.8rem 0.45rem 0; font-size: 0.72rem; font-weight: 600; text-align: left; color: var(--ink-3); }
+.wb__t tbody th { width: 24%; padding: 0.6rem 0.8rem 0.6rem 0; font-weight: 600; text-align: left; color: var(--ink-2); vertical-align: top; }
+.wb__t td { width: 38%; padding: 0.6rem 0.8rem 0.6rem 0; vertical-align: top; line-height: 1.45; }
+.wb__t tbody tr > * { border-top: 1px solid var(--line); }
+.wb__t tr.is-ch td:first-of-type { color: var(--ink-3); }
+.wb__t .strk.is-on { background-size: 100% 1.5px; }
+.wb__t .strk.is-draw { animation: dstrk 0.5s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.wb__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-top: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.wb__cols > div + div { padding-left: 1.6rem; border-left: 1px solid var(--line); }
+.wb__cols h5 { margin: 0 0 0.6rem; font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
+.wb__r, .wb__c { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; line-height: 1.45; }
+.wb__r li { display: grid; gap: 0.1rem; }
+.wb__r span { color: var(--ink-2); }
+.wb__c li { display: flex; gap: 0.55rem; color: var(--ink-2); }
+.wb__c i { flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: var(--green-soft); }
+.wb__c .is-ok i { background: var(--green-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='%232c6e48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.wb__c .is-no i { background: var(--accent-soft); }
+@media (max-width: 760px) {
+  .wb__cols { grid-template-columns: 1fr; }
+  .wb__cols > div + div { padding-left: 0; border-left: 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+}

@@ -41,6 +41,30 @@
             ["7", "Law", "English law; disputes go to arbitration in Singapore."]
           ],
           done: "The markup is back from Straits Polymer with both changes made." },
+        { kind: "write", title: "Update the Draft in SAP", by: "Resin Negotiator", sys: "SAP S/4HANA", sysId: "sap",
+          rec: "Purchase order 4500018842", state: "Draft, created 07:30 from the supplier’s first quote",
+          lead: "The draft in SAP still holds the first quote. Writing the agreed terms makes it the order you sign, and tells the systems that plan around it.",
+          fields: [
+            ["Quantity", "7,000 t", "4,000 t"],
+            ["Net price", "$1,180 a tonne", "$1,215 a tonne"],
+            ["Order value", "$8.26M", "$4.86M"],
+            ["Plant split", "Gebze 4,000 t, Pune 3,000 t", "Gebze 2,400 t, Pune 1,600 t"],
+            ["Delivery date", "October 30", "October 20"],
+            ["Incoterms", "CIF", "CIF"],
+            ["Terms text", "Seller’s standard terms", "Demurrage free for five days, then shared; a Hormuz closure isn’t force majeure"]
+          ],
+          ripple: [
+            ["Kinaxis supply plan", "Gebze’s resin cover goes from 11 days to 26 once the order lands"],
+            ["Anaplan, FY26 plan", "Committed spend for resin rises by $4.86M, inside the quarter’s $6M allowance"],
+            ["Treasury", "A $486,000 deposit is queued for the 14:00 run, sent only when you sign"]
+          ],
+          checks: [
+            ["Vendor 100482, Straits Polymer Trading, is active and approved", true],
+            ["Material HP-220 and plants 1100 (Gebze) and 2100 (Pune) exist in SAP", true],
+            ["The Resin Negotiator may edit drafts in SAP; signing stays with you", true],
+            ["$4.86M is inside your sign-off limit of $5M", true]
+          ],
+          doc: "0004471203", after: "Written to SAP at {time}. SAP returned change document 0004471203; the 07:30 version is kept, and Undo restores it until you sign." },
         { kind: "plan", title: "Sign It", by: "Resin Negotiator", verb: "Sign",
           lead: "When you sign, the Resin Negotiator does these in order. The first two can’t be undone.",
           acts: [

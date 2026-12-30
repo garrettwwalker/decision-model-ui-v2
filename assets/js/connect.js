@@ -49,7 +49,7 @@
 
   // ---------- head figures ----------
   function drawFigs(count) {
-    var waiting = S.WRITES.filter(function (w) { return w.status === "Draft" && !st.undone[w.t + w.rec]; }).length;
+    var waiting = S.WRITES.filter(function (w) { return w.status === "Draft" && !w.replaced && !st.undone[w.t + w.rec]; }).length;
     var done = S.WRITES.filter(function (w) { return !st.undone[w.t + w.rec]; }).length;
     var prev = [].map.call(document.querySelectorAll("#figs dd"), function (d) { return d.textContent; });
     $("#figs").innerHTML = [["Systems connected", S.SYSTEMS.length], ["Need attention", open().length], ["Records read today", "3.1M"],
@@ -130,9 +130,19 @@
   });
 
   // ---------- 3. written back today ----------
+  // writes made elsewhere on Penumbra (the desk logs them in daybreak.writes) join today's list in time order
+  try {
+    JSON.parse(localStorage.getItem("daybreak.writes") || "[]").forEach(function (w) {
+      w.status = "Done"; w.mine = true;
+      S.WRITES.forEach(function (x) { if (x.rec.indexOf(w.rec.replace(/^Purchase order /, "PO ")) === 0 && x.status === "Draft") x.replaced = w.t; });
+      S.WRITES.push(w);
+    });
+    S.WRITES.sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+  } catch (e) {}
   function wkey(w) { return w.t + w.rec; }
   function statusPill(w) {
     if (st.undone[wkey(w)]) return '<span class="pill">Undone</span>';
+    if (w.replaced) return '<span class="pill">Replaced ' + w.replaced + "</span>";
     if (w.status === "Draft") return '<span class="pill pill--red">Waiting for you</span>';
     return '<span class="pill pill--green">Done</span>';
   }
@@ -148,6 +158,8 @@
     var el = $("#wfoot"), w = S.WRITES[st.write];
     if (!w) { el.innerHTML = '<p>Select a change to undo it, or to open the decision it waits on.</p>'; return; }
     var k = wkey(w), undone = st.undone[k];
+    if (w.replaced) { el.innerHTML = "<p><b>" + esc(w.rec) + ".</b> This first draft was replaced at " + w.replaced + " with the terms you agreed on your desk; SAP keeps it as the earlier version.</p>"; return; }
+    if (w.mine) { el.innerHTML = "<p><b>" + esc(w.rec) + ".</b> Written from your desk. " + esc(w.undo) + '</p><a class="btn-q" href="' + w.link + '&from=systems">Open on your desk</a>'; return; }
     el.innerHTML = "<p><b>" + esc(w.rec) + ".</b> " + esc(undone ? "Undone. " + w.undo : w.status === "Draft" ? "Waits for your call. " + w.undo.replace(/^Deletes/, "Withdrawing it deletes") : w.undo.replace(/^/, "Undo: ")) + (w.protects && !undone ? " Part of a decision that protects $" + w.protects.toFixed(1) + "M." : "") + "</p>" +
       (undone ? '<button type="button" class="btn-q" data-redo>Put it back</button>' : w.status === "Draft" ? '<a class="btn btn--primary btn--sm" href="' + w.link + '&from=systems">Open the decision</a>' : '<button type="button" class="btn-q" data-undo>Undo</button>');
   }
