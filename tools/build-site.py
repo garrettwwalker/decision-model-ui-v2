@@ -28,6 +28,7 @@ FILES = [
     "assets/js/nav.js",       # also straightens quotes in the sans
     "assets/js/landing.js",
     "assets/img/sputnik.png",
+    "assets/img/favicon.svg",
 ]
 
 if OUT.exists():
