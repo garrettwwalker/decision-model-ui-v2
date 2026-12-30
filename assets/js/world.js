@@ -53,7 +53,7 @@
   // ---------- the systems facts come from (named for Halvorsen's own stack) ----------
   var SYS = {
     sap: "SAP S/4HANA", mes: "Siemens Opcenter", kin: "Kinaxis RapidResponse", ais: "Spire Maritime AIS", wd: "Workday",
-    sf: "Salesforce", lloyds: "Lloyd’s List Intelligence", fin: "Anaplan, FY26 plan", tms: "Oracle Transportation", plan: "Totality"
+    sf: "Salesforce", lloyds: "Lloyd’s List Intelligence", fin: "Anaplan, FY26 plan", tms: "Oracle Transportation", fuel: "S&P Global Platts", plan: "Totality"
   };
 
   /* ---------- objects ----------
@@ -142,7 +142,7 @@
       about: "Serves the Gulf states and our key accounts, and sells through three Dubai traders. Its stock comes in through Jebel Ali and the feeders.",
       agents: ["Port agents’ inboxes", "Customer letters", "Stock planner"], rate: 2.0,
       inputs: [{ what: "Finished goods", from: [{ id: "jebelali", share: 0.75 }, { id: "feeders", share: 0.25 }], cover: 9, frac: 1 }],
-      facts: [["Stock on hand", "9 days", "kin", "06:00"], ["Share of group revenue", "11%", "fin", "Oct 1"], ["Orders shipping this week", "412", "sap", "06:00"]],
+      facts: [["Stock on hand", "9 days", "sap", "06:00"], ["Stock on hand, by Kinaxis", "8.4 days", "kin", "06:00"], ["Share of group revenue", "11%", "fin", "Oct 1"], ["Orders shipping this week", "412", "sap", "06:00"]],
       events: [["Oct 8", "Khor Fakkan booking closes", "future"]] },
     { id: "dammamdc", kind: "site", col: 2, name: "Dammam distribution center", place: "Dammam, Saudi Arabia", owner: "farah",
       about: "Serves eastern Saudi Arabia. Nothing can be diverted to it from outside the strait.", agents: ["Port agents’ inboxes"], rate: 0.82,
@@ -214,7 +214,7 @@
       events: [["Oct 6", "Cover broker asks three more brokers"], ["Oct 7", "Today’s quote expires", "future"]] },
     { id: "bunker", kind: "contract", name: "Fourth-quarter bunker fuel", place: "80,000 t, Fujairah", owner: "hanne", agents: ["Freight and fuel"], rate: 0,
       about: "Unhedged. A closure would spike Fujairah prices, and the Cape route burns more fuel.",
-      facts: [["Fuel this quarter", "80,000 t", "sap", "Oct 1"], ["Fujairah VLSFO", "$690 a tonne", "plan", "06:00"]] }
+      facts: [["Fuel this quarter", "80,000 t", "sap", "Oct 1"], ["Fujairah VLSFO", "$690 a tonne", "fuel", "06:00"]] }
   ];
 
   // the work already open on each object, across the platform

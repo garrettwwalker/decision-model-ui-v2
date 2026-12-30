@@ -198,3 +198,9 @@ li + li > .ln::before, li + li > .mem__r::before, li + li > .rp__r::before, li +
 @media (prefers-reduced-motion: reduce) {
   .e, .n__b, .n__t, .n__v, .sg__thumb { transition: none; }
 }
+
+/* a fact opens its trace: where it was read, and what it feeds */
+.fx tr[data-trace]:hover { background: none; box-shadow: none; }
+.fx tr[data-trace]:hover > * { background: var(--mist); }
+.fx tr[data-trace] > th { border-radius: var(--r-sm) 0 0 var(--r-sm); padding-left: 0.5rem; }
+.fx tr[data-trace] > .fx__s { border-radius: 0 var(--r-sm) var(--r-sm) 0; padding-right: 0.5rem; }

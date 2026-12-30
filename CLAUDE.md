@@ -604,6 +604,23 @@ no tests. To preview, open `index.html` in a browser; there's no server.
   object and question. The brief's section 3 ("See the whole network") and the memo map's places ("Open in the explorer")
   lead in, with `from=brief-map` and `memo-map` strips back. The tabs tighten and scroll rather than push the client name
   off screen now that the nav has four groups.
+- Trace a figure (2026-12-30, Platform phase 2): `assets/js/trace.js` + `assets/css/trace.css`. Any element with
+  `data-trace="key"` (or a link to `trace:key`) opens a drawer from the right with the tree of where the number comes from,
+  down to the system and time it was read, each source's health as a soft pill (green Fresh, amber Late, red Check
+  failed), any open problem in amber, and "What it feeds" (decisions and money). Keys: `hormuz-p` (the 27% through the
+  three engines and the declined part; nothing on how they're fused), `loss-hormuz` (the $38.0M built live from world.js),
+  `protect` (the $25.0M), and `fact:<object>:<n>` for any fact in world.js. `Trace.html(key)` draws it inline. Wired to
+  the brief's 27%, $38.0M, and $13.0M, and to every fact row in the explorer. Penumbra's take on lineage: it runs through
+  the forecast as well as the business data, and says what a late source did to the figure.
+- `connect.html` + `assets/css/connect.css` + `assets/js/connect.js` ("systems"), data in `assets/js/systems.js`
+  (`Systems`: `SYSTEMS`, `ISSUES`, `WRITES`), in the house style. Head figures; 1 What Needs Attention (late or failing
+  sources: the Spire AIS gap that holds the transit count and widens the Hormuz band, Kinaxis and SAP disagreeing on the
+  Dubai DC's stock; what each touches, Totality's handling, fixes as radio rows with one "Make this change"); 2 Connected
+  Systems (eleven of Halvorsen's systems, the list beside the chosen one's page: what it supplies, what Penumbra reads,
+  what it may write, what rides on it, its owner); 3 Written Back Today (every change in Halvorsen's systems, by which
+  agent, within your limits or waiting for you; selecting a row gives Undo, or "Open the decision" for a draft); 4 Trace a
+  Figure. Fixes and undos persist in `daybreak.connect`, which trace.js reads so a fixed source stops showing as late.
+  With four nav groups the tabs tighten below 1560px (gap 0.6rem, 0.88rem type) so all fit at 1440.
 - Checkboxes (2026-11-03): the user found the browser's default boxes dated, so `base.css` draws every
   `input[type="checkbox"]` as a rounded square that fills with the page's control color (`--cb-on`, default
   `--ctl`) and draws a check (`--cb-mark`). But the user prefers switches as a general rule: use the `.switch`

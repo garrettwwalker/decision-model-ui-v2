@@ -270,7 +270,7 @@
 
   function drawObj(soft) {
     var el = $("#obj");
-    var render = function () { el.innerHTML = objHTML(W.get(state.o)); wireObj(); };
+    var render = function () { el.innerHTML = objHTML(W.get(state.o)); wireObj(); window.Trace && Trace.mark(el); };
     if (soft) { var prev = [].map.call(el.querySelectorAll(".ob__fig dd"), function (d) { return d.textContent; }); render(); el.querySelectorAll(".ob__fig dd").forEach(function (d, i) { window.CountFrom && CountFrom(d, prev[i]); }); }
     else swap(el, render);
   }
@@ -331,11 +331,15 @@
     h += workHTML([o.id]);
 
     // facts and timeline
-    if (o.facts && o.facts.length) h += '<section class="op"><h4 class="op__t">Facts</h4><table class="fx"><tbody>' + o.facts.map(function (f) {
-      return "<tr><th>" + esc(f[0]) + "</th><td>" + esc(f[1]) + '</td><td class="fx__s">' + esc(W.SYS[f[2]] || f[2]) + (f[3] && f[3] !== "—" ? ", " + esc(f[3]) : "") + "</td></tr>";
+    if (o.facts && o.facts.length) h += '<section class="op"><h4 class="op__t">Facts</h4><table class="fx"><tbody>' + o.facts.map(function (f, n) {
+      return '<tr data-trace="fact:' + o.id + ":" + n + '"><th>' + esc(f[0]) + "</th><td>" + esc(f[1]) + '</td><td class="fx__s">' + esc(W.SYS[f[2]] || f[2]) + (f[3] && f[3] !== "—" ? ", " + esc(f[3]) : "") + "</td></tr>";
     }).join("") + "</tbody></table></section>";
     var ev = (o.events || []).slice();
-    x.rows.forEach(function (r) { if (r.hit) ev.push([r.q.next.replace(/^.* (\w{3} \w{3} \d+)$/, "$1").replace(/^\w{3} /, ""), r.q.next.replace(/ \w{3} \w{3} \d+$/, "") + " (" + r.q.name + ")", "future"]); });
+    x.rows.forEach(function (r) {
+      if (!r.hit) return;
+      var what = r.q.next.replace(/ \w{3} \w{3} \d+$/, "");
+      ev.push([r.q.next.replace(/^.* (\w{3} \w{3} \d+)$/, "$1").replace(/^\w{3} /, ""), "Next on “" + r.q.name + "”: " + what, "future"]);
+    });
     var MO = { Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
     var when = function (e) { var m = String(e[0]).match(/(\w{3}) (\d+)/); return m ? (MO[m[1]] || 0) * 40 + +m[2] : 0; };
     ev.sort(function (a, b) { return when(a) - when(b); });

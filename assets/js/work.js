@@ -396,7 +396,8 @@
     "agents-queue": ["your agents’ queue", "agents.html#waiting"],
     "explore": ["the explorer", "explore.html"],
     "brief-map": ["the daily brief", "briefing.html#exposure"],
-    "memo-map": ["the options memo", "memo.html#reach"]
+    "memo-map": ["the options memo", "memo.html#reach"],
+    "systems": ["systems", "connect.html#writes"]
   };
   function arrive(notes) {
     var k = new URLSearchParams(location.search).get("from"); if (!k) return null;
